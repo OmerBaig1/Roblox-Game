@@ -7,7 +7,7 @@ name to use if a cover image is supplied. In-game names stay the parody names; o
 Use only allow uploading images you have the rights to, so none were downloaded or uploaded. Rows marked *(check)*
 have no single obvious cover.
 
-Reference folder `Games Reference Images` (4 files): Five Nights at Freddy's, Devil May Cry 5 and Fortnite covers,
+Reference folder `reference/Games Reference Images` (4 files): Five Nights at Freddy's, Devil May Cry 5 and Fortnite covers,
 plus one `.avif` file that could not be opened.
 
 ## Arcade

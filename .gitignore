@@ -9,3 +9,8 @@ sourcemap.json
 
 # Claude Code local config and skills
 .claude/
+!.claude/settings.json
+
+# Scratch mesh exports (models live in Studio)
+*.obj
+*.fbx

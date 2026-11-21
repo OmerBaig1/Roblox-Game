@@ -50,7 +50,10 @@ The hardest part has been fitting all the pieces together. Right now the focus i
 ## Repo layout
 
 - `Steal a Game.rbxl`: the full game file
-- `src/`: the game's scripts, extracted with [Rojo](https://github.com/rojo-rbx/rojo)
+- `src/`: the game's scripts, extracted with [Rojo](https://github.com/rojo-rbx/rojo) (a backup copy; Roblox Studio is the source of truth)
+- `docs/`: design notes for pets and game covers
+- `art/`, `music/`: scripts that generate UI art and music
+- `reference/`: reference images used for art
 
 ## Devlog
 

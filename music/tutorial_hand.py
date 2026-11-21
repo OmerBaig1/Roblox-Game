@@ -1,4 +1,4 @@
-# Tutorial pointer: traces "Pointer Finger Reference Image/Pointer finger.jpg" into a clean transparent image.
+# Tutorial pointer: traces "reference/Pointer Finger Reference Image/Pointer finger.jpg" into a clean transparent image.
 # The JPG has a checkerboard painted in as fake transparency, so: ink = the dark line, inside = anything the ink
 # encloses, everything else is dropped. The fingertip ends up on the vertical centre line, so turning the image keeps
 # it aimed.  python tutorial_hand.py REFERENCE.jpg OUT.png
