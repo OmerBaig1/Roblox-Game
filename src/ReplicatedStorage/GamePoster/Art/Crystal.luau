@@ -26,7 +26,7 @@ end
 
 local A = {}
 
-A["Crystal Clash"] = function(k, rng)
+A["Honkai: Star Snail"] = function(k, rng)
 	-- two crystal golems colliding, shards flying
 	cavern(k, rng)
 	for _, s in ipairs({-1, 1}) do
@@ -35,7 +35,7 @@ A["Crystal Clash"] = function(k, rng)
 	end
 	sparkle(k, rng, 6)
 end
-A["Gem Miner Gem"] = function(k, rng)
+A["Pet Stimulator 99"] = function(k, rng)
 	-- a miner with a pickaxe that's itself made of gems
 	cavern(k, rng)
 	P.person(k, 0.42, 0.85, 0.75, rgb(240, 180, 40), rgb(230, 190, 160), rgb(80, 70, 110))
@@ -43,7 +43,7 @@ A["Gem Miner Gem"] = function(k, rng)
 	k.rect(0.68, 0.38, 0.22, 0.05, PINKG, {rot = 30})
 	crystal(k, 0.85, 0.9, 1, CYANG)
 end
-A["Spelunky Spunk"] = function(k, rng)
+A["Spelunkey"] = function(k, rng)
 	-- an explorer dangling from a rope into a glittering cave
 	cavern(k, rng)
 	k.rect(0.5, 0.25, 0.01, 0.5, rgb(200, 170, 120))
@@ -52,7 +52,7 @@ A["Spelunky Spunk"] = function(k, rng)
 		crystal(k, 0.1 + i * 0.2, 0.93, 0.7 + (i % 2) * 0.3, ({AMETHYST, CYANG, PINKG})[i % 3 + 1], (i - 2) * 10)
 	end
 end
-A["Mole Mania"] = function(k, rng)
+A["Mole Manya"] = function(k, rng)
 	-- a mole in tiny glasses surrounded by dozens of mole holes
 	cavern(k, rng)
 	for i = 0, 5 do
@@ -64,7 +64,7 @@ A["Mole Mania"] = function(k, rng)
 		k.circle(x, 0.42, 0.06, rgb(40, 40, 50), {t = 0.2})
 	end
 end
-A["Geode Golf"] = function(k, rng)
+A["Box Fruits"] = function(k, rng)
 	-- a golf ball resting on the lip of a split geode, the hole glowing inside
 	cavern(k, rng)
 	k.circle(0.5, 0.6, 0.6, rgb(120, 110, 130))
@@ -76,7 +76,7 @@ A["Geode Golf"] = function(k, rng)
 	k.circle(0.72, 0.32, 0.07, W)
 	P.flag(k, 0.5, 0.42, 0.5)
 end
-A["Diamond Dash Deluxe"] = function(k, rng)
+A["Adopt Bee!"] = function(k, rng)
 	-- a diamond with legs sprinting out of a mine, a trail of sparkles behind
 	cavern(k, rng)
 	k.rect(0.55, 0.5, 0.26, 0.26, CYANG, {rot = 45})
@@ -87,7 +87,7 @@ A["Diamond Dash Deluxe"] = function(k, rng)
 	end
 	sparkle(k, rng, 5)
 end
-A["Prismatic Palace"] = function(k, rng)
+A["Grow a Gordon"] = function(k, rng)
 	-- a palace of prisms splitting light into rainbows
 	k.sky(rgb(240, 230, 255), rgb(200, 220, 255))
 	for i, c in ipairs({rgb(255, 80, 90), rgb(255, 170, 60), rgb(255, 230, 70), rgb(90, 220, 120), rgb(80, 160, 255), rgb(170, 100, 255)}) do
@@ -122,7 +122,7 @@ A["Ori and the Bland Forest"] = function(k, rng)
 	k.circle(0.5, 0.5, 0.12, W)
 	P.eyes(k, 0.5, 0.49, 0.015, 0.025)
 end
-A["Crystal Chronicles"] = function(k, rng)
+A["The Legend of Zelma: Breath of the Mild"] = function(k, rng)
 	-- a caravan escorting a giant glowing crystal chalice
 	k.sky(rgb(90, 60, 140), rgb(230, 170, 220))
 	k.rect(0.5, 0.88, 1, 0.2, rgb(110, 90, 80))
@@ -144,7 +144,7 @@ A["Monument Valet"] = function(k, rng)
 	P.kart(k, 0.5, 0.52, 0.6, rgb(255, 120, 120))
 	P.person(k, 0.25, 0.75, 0.35, W, rgb(230, 190, 160), B)
 end
-A["Kaleidoscope Kingdom"] = function(k, rng)
+A["Lethal Comedy"] = function(k, rng)
 	-- a crown at the centre of a spinning kaleidoscope of crystals
 	k.sky(rgb(40, 20, 80), rgb(120, 40, 140))
 	for i = 0, 11 do

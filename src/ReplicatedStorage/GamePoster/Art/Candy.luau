@@ -58,7 +58,7 @@ A["Cookie Crunch Run"] = function(k, rng)
 		k.rect(0.45, 0.58 + i * 0.03, 0.02, 0.02, rgb(255, 60, 60), {round = 1})
 	end
 end
-A["Sugar Rush Racers"] = function(k, rng)
+A["Need for Seed"] = function(k, rng)
 	-- go-karts racing down a candy-cane track
 	candyland(k, rng, rgb(255, 170, 210), rgb(255, 230, 160))
 	for i = 0, 9 do
@@ -68,7 +68,7 @@ A["Sugar Rush Racers"] = function(k, rng)
 	P.kart(k, 0.68, 0.66, 0.9, rgb(80, 180, 255))
 	lollipop(k, 0.88, 0.75, 1, rgb(255, 210, 60))
 end
-A["Gummy Bear Grylls"] = function(k, rng)
+A["Goat Stimulator"] = function(k, rng)
 	-- a survivalist gummy bear with a knife and backpack in a jelly jungle
 	k.sky(rgb(120, 220, 140), rgb(40, 140, 80))
 	for i = 0, 4 do
@@ -88,7 +88,7 @@ A["Lollipop Chainsoar"] = function(k, rng)
 		k.rect(0.62 + i * 0.03, 0.35, 0.02, 0.02, W)
 	end
 end
-A["Kirbo's Snack Land"] = function(k, rng)
+A["Stardew Volley"] = function(k, rng)
 	-- a round pink puffball inhaling a whole cake
 	candyland(k, rng, rgb(180, 230, 255), rgb(255, 230, 240))
 	k.circle(0.32, 0.55, 0.36, PINK)
@@ -101,7 +101,7 @@ A["Kirbo's Snack Land"] = function(k, rng)
 	k.rect(0.78, 0.52, 0.22, 0.04, rgb(255, 120, 160), {round = 0.5})
 	k.rect(0.78, 0.46, 0.015, 0.06, rgb(255, 220, 120))
 end
-A["Willy's Wonka Kart"] = function(k, rng)
+A["Forza Horizontal"] = function(k, rng)
 	-- a top-hatted chocolatier racing a kart across a chocolate river
 	k.sky(rgb(255, 210, 140), rgb(170, 230, 150))
 	k.waves(0.72, CHOC, 0.15)
@@ -124,7 +124,7 @@ A["Overbaked"] = function(k, rng)
 	P.person(k, 0.8, 0.8, 0.6, W, rgb(200, 150, 110), rgb(60, 60, 70))
 	k.text(0.5, 0.15, 0.4, 0.12, "!!", rgb(230, 40, 40), {stroke = true})
 end
-A["Choco Bombo"] = function(k, rng)
+A["Bomberdan"] = function(k, rng)
 	-- a round chocolate bomb with a candle fuse, about to burst into sprinkles
 	k.sky(rgb(255, 180, 120), rgb(120, 60, 40))
 	k.circle(0.5, 0.58, 0.48, CHOC)
@@ -135,7 +135,7 @@ A["Choco Bombo"] = function(k, rng)
 		k.rect(rng:NextNumber(0.1, 0.9), rng:NextNumber(0.1, 0.9), 0.04, 0.012, ({rgb(255, 90, 140), rgb(255, 220, 60), rgb(90, 160, 255), W})[rng:NextInteger(1, 4)], {rot = rng:NextNumber(0, 180)})
 	end
 end
-A["Marshmallow Mayhem"] = function(k, rng)
+A["Human: Fell Flat"] = function(k, rng)
 	-- a stampede of marshmallows charging over a campfire
 	k.sky(rgb(40, 30, 80), rgb(255, 140, 90))
 	k.stars(10, rng, 0.3)
@@ -148,7 +148,7 @@ A["Marshmallow Mayhem"] = function(k, rng)
 		P.eyes(k, x, y - 0.01, 0.02, 0.03)
 	end
 end
-A["Sweet Tooth Twisted"] = function(k, rng)
+A["Twisted Medal"] = function(k, rng)
 	-- a giant molar with a sweet tooth, wrapped in licorice like a twisted villain
 	k.sky(rgb(60, 20, 70), rgb(200, 60, 120))
 	k.rect(0.5, 0.55, 0.36, 0.42, W, {round = 0.35})

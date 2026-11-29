@@ -39,7 +39,7 @@ A["Cyberpunk 2078"] = function(k, rng)
 	k.text(0.5, 0.14, 0.7, 0.2, "2078", CYAN, {stroke = true})
 end
 
-A["Ghostjogger"] = function(k)
+A["Ghostrunna"] = function(k)
 	k.sky(rgb(10, 5, 30), rgb(40, 10, 70))
 	neonGrid(k, PINK)
 	P.ghost(k, 0.48, 0.38, 1.5, rgb(200, 255, 255))
@@ -186,7 +186,7 @@ A["Counter-Stroke"] = function(k)
 	k.rect(0.72, 0.62, 0.06, 0.05, rgb(230, 50, 80), {rot = 40, round = 0.3})
 end
 
-A["Dentistry"] = function(k, rng)
+A["Dentiny"] = function(k, rng)
 	k.sky(rgb(10, 10, 35), rgb(40, 20, 80))
 	k.stars(16, rng, 0.95)
 	P.planet(k, 0.15, 0.2, 0.14, rgb(255, 150, 200))

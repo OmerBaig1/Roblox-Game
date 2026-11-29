@@ -63,7 +63,7 @@ A["Finding Nemoji"] = function(k, rng)
 	k.text(0.75, 0.22, 0.25, 0.14, "\u{1F600}", W)
 end
 -- Subway Sharks: a shark in a cap surfing along a sunken subway track
-A["Subway Sharks"] = function(k, rng)
+A["Jetpack Toyride"] = function(k, rng)
 	underwater(k, rng, rgb(60, 170, 220), rgb(20, 60, 120))
 	for i = 0, 5 do
 		k.rect(0.1 + i * 0.16, 0.86, 0.03, 0.06, rgb(120, 90, 60))
@@ -78,7 +78,7 @@ A["Subway Sharks"] = function(k, rng)
 	k.circle(0.66, 0.53, 0.03, B)
 end
 -- Bioshark Infinite: a shark in a brass diving helmet in front of a glowing underwater city
-A["Bioshark Infinite"] = function(k, rng)
+A["Hungry Shark Evilution"] = function(k, rng)
 	underwater(k, rng, rgb(30, 90, 120), rgb(5, 20, 45))
 	for i = 0, 4 do
 		k.rect(0.1 + i * 0.2, 0.62 - (i % 2) * 0.1, 0.1, 0.5 + (i % 2) * 0.2, rgb(40, 70, 90))
@@ -113,7 +113,7 @@ A["Ecco the Dolphone"] = function(k, rng)
 	k.text(0.5, 0.15, 0.3, 0.12, "\u{1F4F6}", W)
 end
 -- Feeding Frenzy Fries: a school of fish swarming a giant carton of fries
-A["Feeding Frenzy Fries"] = function(k, rng)
+A["Feeding Frenzie"] = function(k, rng)
 	underwater(k, rng)
 	k.rect(0.5, 0.66, 0.3, 0.3, rgb(220, 30, 40), {round = 0.1})
 	for i = -3, 3 do
@@ -125,7 +125,7 @@ A["Feeding Frenzy Fries"] = function(k, rng)
 	end
 end
 -- God of Water: the sea god rising from a whirlpool, trident raised
-A["God of Water"] = function(k, rng)
+A["Undertail"] = function(k, rng)
 	k.sky(rgb(30, 60, 120), rgb(70, 180, 220))
 	for i = 0, 4 do
 		k.ellipse(0.5, 0.82, 0.9 - i * 0.16, 0.18 - i * 0.03, i % 2 == 0 and rgb(40, 140, 200) or rgb(140, 220, 240))
@@ -140,7 +140,7 @@ A["God of Water"] = function(k, rng)
 	P.lightning(k, 0.2, 0.2, 0.8, rgb(255, 240, 150))
 end
 -- Trident Turismo: a racing car shaped like a trident speeding across the waves
-A["Trident Turismo"] = function(k, rng)
+A["Grand Turismo"] = function(k, rng)
 	k.sky(rgb(255, 220, 140), rgb(90, 190, 240))
 	k.waves(0.7, SEA, 0.15)
 	P.kart(k, 0.45, 0.6, 1.4, rgb(40, 160, 170))
@@ -151,7 +151,7 @@ A["Trident Turismo"] = function(k, rng)
 	P.flag(k, 0.85, 0.35, 0.7)
 end
 -- Kraken Krossing: a frog-like boat hopping across the arms of a giant kraken
-A["Kraken Krossing"] = function(k, rng)
+A["Crossy Toad"] = function(k, rng)
 	k.sky(rgb(80, 60, 120), rgb(30, 90, 140))
 	k.waves(0.78, rgb(20, 70, 110), 0.14)
 	for i = 0, 3 do
@@ -178,7 +178,7 @@ A["Assassin's Greed: Odd-yssey"] = function(k, rng)
 	k.text(0.62, 0.26, 0.06, 0.06, "$", GOLD)
 end
 -- Tide Hunter Online: a party of heroes on a beach, a monstrous wave rising behind them
-A["Tide Hunter Online"] = function(k, rng)
+A["League of Leggings"] = function(k, rng)
 	k.sky(rgb(130, 200, 240), rgb(230, 240, 250))
 	k.ellipse(0.5, 0.5, 1.4, 0.9, rgb(40, 130, 190))
 	k.ellipse(0.5, 0.25, 1.2, 0.3, rgb(220, 245, 255))
@@ -188,7 +188,7 @@ A["Tide Hunter Online"] = function(k, rng)
 	end
 end
 -- Tsunami Dash: a runner sprinting along a pier as a huge wave curls over him
-A["Tsunami Dash"] = function(k, rng)
+A["Chill Climb Racing"] = function(k, rng)
 	k.sky(rgb(90, 160, 220), rgb(200, 230, 250))
 	k.circle(0.25, 0.35, 1.0, rgb(30, 110, 180))
 	k.circle(0.25, 0.35, 0.7, rgb(90, 190, 230))

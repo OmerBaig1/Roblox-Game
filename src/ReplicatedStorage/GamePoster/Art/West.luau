@@ -45,7 +45,7 @@ A["Red Dead Redemp-chin"] = function(k, rng)
 	k.ellipse(0.47, 0.42, 0.1, 0.07, rgb(220, 170, 130))
 	hat(k, 0.45, 0.31, 0.8)
 end
-A["Gun Slinger Slinky"] = function(k, rng)
+A["Steam Fortress 2"] = function(k, rng)
 	-- a slinky in a cowboy hat walking down the saloon steps, a toy pistol at its hip
 	prairie(k)
 	for i = 0, 3 do
@@ -70,7 +70,7 @@ A["Oregon Trail Mix"] = function(k, rng)
 		k.circle(rng:NextNumber(0.35, 0.65), rng:NextNumber(0.38, 0.55), 0.04, ({rgb(170, 110, 60), rgb(90, 40, 60), rgb(230, 200, 140)})[rng:NextInteger(1, 3)])
 	end
 end
-A["Tumbleweed Tycoon"] = function(k, rng)
+A["Crust"] = function(k, rng)
 	-- a tumbleweed in a top hat counting a stack of cash
 	prairie(k)
 	cactus(k, 0.88, 0.86, 1.1)
@@ -84,7 +84,7 @@ A["Tumbleweed Tycoon"] = function(k, rng)
 		k.rect(0.78, 0.8 - i * 0.04, 0.16, 0.035, rgb(80, 170, 80))
 	end
 end
-A["Wild Gun Fun"] = function(k, rng)
+A["Call of Booty"] = function(k, rng)
 	-- two water-pistol duellists at high noon, a splash between them
 	prairie(k, rgb(120, 190, 255), rgb(255, 230, 170))
 	for _, s in ipairs({-1, 1}) do
@@ -94,7 +94,7 @@ A["Wild Gun Fun"] = function(k, rng)
 	k.circle(0.5, 0.6, 0.12, rgb(120, 210, 255), {t = 0.2})
 	P.star(k, 0.5, 0.6, 0.08, W)
 end
-A["Saloon Showdown"] = function(k, rng)
+A["Boarderlands"] = function(k, rng)
 	-- swinging saloon doors bursting open, a piano player diving for cover
 	k.sky(rgb(80, 50, 30), rgb(160, 100, 60))
 	for _, s in ipairs({-1, 1}) do
@@ -105,7 +105,7 @@ A["Saloon Showdown"] = function(k, rng)
 	end
 	k.text(0.5, 0.15, 0.6, 0.14, "SALOON", GOLD, {stroke = true})
 end
-A["Gold Digger Deluxe"] = function(k, rng)
+A["Clash Royal-tea"] = function(k, rng)
 	-- a miner holding up a gold nugget the size of their head
 	mine(k)
 	P.person(k, 0.45, 0.82, 0.8, rgb(140, 70, 50), rgb(220, 175, 140), rgb(80, 70, 60))
@@ -113,7 +113,7 @@ A["Gold Digger Deluxe"] = function(k, rng)
 	k.circle(0.58, 0.41, 0.06, rgb(255, 240, 170))
 	P.star(k, 0.72, 0.36, 0.06, W)
 end
-A["Minecart Mania"] = function(k, rng)
+A["Harry's Mod"] = function(k, rng)
 	-- a minecart flying off the rails over a chasm, sparks everywhere
 	mine(k)
 	k.rect(0.3, 0.7, 0.5, 0.025, rgb(150, 150, 160), {rot = -15})
@@ -162,7 +162,7 @@ A["Steamworld Digg"] = function(k, rng)
 		k.circle(0.6 + i * 0.05, 0.2 - i * 0.04, 0.06 + i * 0.02, W, {t = 0.4})
 	end
 end
-A["Prospector's Paradise"] = function(k, rng)
+A["Gloom Eternal"] = function(k, rng)
 	-- a prospector's pan heaped with gold, a river glittering behind
 	prairie(k, rgb(120, 190, 240), rgb(240, 230, 190))
 	k.waves(0.78, rgb(80, 170, 220), 0.12)

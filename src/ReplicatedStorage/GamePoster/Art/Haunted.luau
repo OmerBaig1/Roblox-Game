@@ -93,7 +93,7 @@ A["Phasmophonia"] = function(k)
 	k.text(0.84, 0.18, 0.2, 0.18, "?!", rgb(150, 255, 200), {stroke = true})
 end
 
-A["Dead by Midnight"] = function(k, rng)
+A["Dead by Daylite"] = function(k, rng)
 	k.sky(rgb(10, 10, 30), rgb(40, 20, 60))
 	k.stars(10, rng, 0.4)
 	P.moon(k, 0.15, 0.15, 0.13)
@@ -214,7 +214,7 @@ A["Outpast"] = function(k)
 	k.text(0.13, 0.1, 0.14, 0.08, "REC", rgb(170, 255, 180))
 end
 
-A["Amnesiac"] = function(k)
+A["Amnesia: The Dark Dissent"] = function(k)
 	k.sky(rgb(20, 15, 30), rgb(50, 40, 60))
 	for i = 0, 3 do
 		k.rect(0.5, 0.5, 0.9 - i * 0.2, 0.9 - i * 0.2, rgb(60 - i * 10, 50 - i * 10, 70 - i * 10))

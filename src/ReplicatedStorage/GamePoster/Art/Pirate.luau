@@ -240,7 +240,7 @@ A["Battleshrimp"] = function(k)
 	k.circle(0.47, 0.3, 0.05, rgb(40, 40, 45))
 end
 
-A["Angry Parrots"] = function(k)
+A["Angry Birbs"] = function(k)
 	k.sky(rgb(90, 180, 255), rgb(200, 235, 255))
 	k.waves(0.88, SEA, 0.1)
 	k.rect(0.2, 0.5, 0.035, 1, WOOD)
@@ -326,7 +326,7 @@ A["Port Royalty"] = function(k)
 	k.circle(0.6, 0.28, 0.03, rgb(60, 200, 110))
 end
 
-A["Sea Hogs"] = function(k)
+A["Sea Dawgs"] = function(k)
 	k.sky(rgb(130, 200, 255), rgb(230, 245, 255))
 	k.waves(0.8, DEEP, 0.12)
 	local pink, darkPink = rgb(255, 170, 185), rgb(230, 120, 145)

@@ -412,7 +412,7 @@ G("Sanic the Hedgehog", "RETRO", "E", "platformer", "1 PLAYER", "Gotta go way to
 G("Castlevanilla", "RETRO", "T", "platformer", "1 PLAYER", "Die, monster. Then have dessert.", "Whip your way through a haunted castle of skeletons, bats and one very dramatic count.", "6 castle blocks|Sub-weapons|Boss gauntlet")
 G("Metro-Void", "RETRO", "E10+", "platformer", "1 PLAYER", "Alone on a planet that wants you gone.", "Explore a maze of alien caverns, collect upgrades and open the way to the creature at the core.", "Huge connected map|Morph ball|Secret endings")
 G("Space Raiders", "RETRO", "E", "space", "1-2 PLAYERS", "Defend the earth. Row by row.", "Hold the line as the invaders march lower and faster. Hide behind your bunkers while they last.", "Arcade classic|Mystery ship|2-player turns")
-G("Froggo", "RETRO", "E", "runner", "1-2 PLAYERS", "Why did the frog cross the road?", "Hop across a busy highway and a log-filled river to bring five frogs safely home.", "Timed levels|Lily-pad homes|Arcade classic")
+G("Froggerz", "RETRO", "E", "runner", "1-2 PLAYERS", "Why did the frog cross the road?", "Hop across a busy highway and a log-filled river to bring five frogs safely home.", "Timed levels|Lily-pad homes|Arcade classic")
 G("Mega Dan", "RETRO", "E", "platformer", "1 PLAYER", "Beat the boss. Take his power.", "Choose your stage, defeat eight robot masters and turn every weapon you win against the next.", "8 robot masters|Weapon swapping|Password saves")
 G("Prance Prance Revolution", "NOVA", "E", "rhythm", "1-2 PLAYERS • DANCE MAT", "Feet first. Rhythm second.", "Step on the arrows in time with the music and chase a perfect combo across over fifty tracks.", "50+ songs|Dance mat support|Workout mode")
 G("Mortal Wombat", "RETRO", "M", "fighting", "1-2 PLAYERS VERSUS", "Finish him. Gently.", "Seven marsupial warriors battle in a tournament of secret moves, hidden fighters and outrageous finishers.", "7 fighters|Secret moves|Tournament mode")
@@ -429,7 +429,7 @@ G("Okamee", "SWITCHBACK", "T", "adventure", "1 PLAYER", "Paint the world back to
 G("Gemshin Impact", "PC", "T", "rpg", "1 PLAYER • ONLINE CO-OP", "Seven nations. Infinite gacha.", "Explore a vast fantasy world, combine elemental powers and recruit a growing team of heroes.", "Elemental combat|Open world|4-player co-op")
 G("Cooking Mamma", "SWITCHBACK", "E", "party", "1-2 PLAYERS", "Don't worry. Mamma will fix it!", "Chop, stir and fry your way through dozens of recipes in quick motion-control mini-games.", "75 recipes|Motion controls|Mamma's approval")
 G("Total Bore: Shogun", "PC", "T", "sim", "1 PLAYER • ONLINE", "Unite Japan. Slowly.", "Command vast samurai armies on the battlefield and outwit rival clans on the campaign map.", "Real-time battles|Turn-based campaign|Clan diplomacy")
-G("Samurai Slowdown", "RETRO", "T", "fighting", "1-2 PLAYERS", "Draw your blade. Take your time.", "Sword duels where one clean strike can end the round. Patience wins.", "12 swordsmen|Rage meter|Weapon clashes")
+G("Samurai Showdown", "RETRO", "T", "fighting", "1-2 PLAYERS", "Draw your blade. Take your time.", "Sword duels where one clean strike can end the round. Patience wins.", "12 swordsmen|Rage meter|Weapon clashes")
 G("Ni-Oh No", "NOVA", "M", "fighting", "1 PLAYER • ONLINE CO-OP", "Yokai everywhere. Oh no.", "A sailor-turned-samurai fights demons across war-torn Japan with stances, spirits and stolen loot.", "Stance combat|Guardian spirits|Online co-op")
 G("Tekkon 8", "XENO", "T", "fighting", "1-2 PLAYERS • ONLINE", "The king of iron fists returns.", "Juggle combos, heat moves and breakable stages in the next round of the iron fist tournament.", "32 fighters|Heat system|Online ranked")
 G("Super Smush Bros", "SWITCHBACK", "E10+", "fighting", "1-8 PLAYERS", "Everyone is here. Again.", "Knock your friends off the stage with an enormous cast of fighters, items and chaotic arenas.", "80+ fighters|8-player smash|Spirit mode")
@@ -440,14 +440,14 @@ G("Resident Weevil", "NOVA", "M", "horror", "1 PLAYER", "Welcome to survival hor
 G("Ghostdusters", "XENO", "T", "shooter", "1-4 PLAYERS", "Who you gonna call? Them.", "Strap on a proton pack and wrangle ghosts across New York before the whole city gets slimed.", "Proton packs|Ghost trapping|4-player co-op")
 G("Luigo's Mansion", "SWITCHBACK", "E", "horror", "1-2 PLAYERS", "Scaredy-cat. Ghost vacuum.", "A nervous plumber explores a haunted mansion, sucking up ghosts with a souped-up vacuum cleaner.", "Ghost vacuum|Floor-by-floor puzzles|Co-op mode")
 G("Phasmophonia", "PC", "T", "horror", "1-4 PLAYERS ONLINE", "Say its name. Then run.", "Investigate haunted houses with your team, gather evidence and identify the ghost before it hunts.", "Voice recognition|Ghost evidence|4-player co-op")
-G("Dead by Midnight", "XENO", "M", "horror", "1-5 PLAYERS ONLINE", "Four survivors. One killer. No dawn.", "Repair generators and escape, or play the killer hunting four survivors through the fog.", "4v1 online|Dozens of killers|Perk builds")
+G("Dead by Daylite", "XENO", "M", "horror", "1-5 PLAYERS ONLINE", "Four survivors. One killer. No dawn.", "Repair generators and escape, or play the killer hunting four survivors through the fog.", "4v1 online|Dozens of killers|Perk builds")
 G("Little Nightmarez", "SWITCHBACK", "T", "horror", "1 PLAYER", "Small girl. Big hungry world.", "Sneak through a grotesque underwater resort full of giant guests in a tiny yellow raincoat.", "Stealth puzzles|Hand-crafted world|Unsettling chefs")
 G("Left 4 Bread", "PC", "M", "shooter", "1-4 PLAYERS • ONLINE", "The infected want your sandwich.", "Fight across a zombie apocalypse with three friends as the AI Director throws hordes at your team.", "4-player co-op|AI Director|Versus mode")
 G("Pants vs. Zombies", "POCKET", "E10+", "sim", "1 PLAYER", "Plant. Defend. Snack.", "Grow a garden of zombie-zapping plants to stop the shuffling undead from reaching your house.", "49 plants|Lawn defence|Zen garden")
 G("Dying Lite", "XENO", "M", "adventure", "1-4 PLAYERS", "Good night. Good luck.", "Parkour across a quarantined city by day. By night, the things in the dark come out to hunt.", "Free-running|Day and night|4-player co-op")
 G("Silent Bill", "NOVA", "M", "horror", "1 PLAYER", "The fog never lifts.", "Search a fog-drowned town for your missing daughter as the sirens sound and the world rusts away.", "Psychological horror|Radio static|Multiple endings")
 G("Outpast", "PC", "M", "horror", "1 PLAYER", "You can run. You can hide. You can't fight.", "Armed only with a night-vision camera, uncover the secrets of a remote asylum. Batteries not included.", "Night-vision camera|No weapons|Found footage")
-G("Amnesiac", "PC", "M", "horror", "1 PLAYER", "Remember nothing. Fear everything.", "Wake in a dark castle with no memory. Don't look at the monsters, and stay out of the dark.", "Sanity system|Physics puzzles|Lantern oil")
+G("Amnesia: The Dark Dissent", "PC", "M", "horror", "1 PLAYER", "Remember nothing. Fear everything.", "Wake in a dark castle with no memory. Don't look at the monsters, and stay out of the dark.", "Sanity system|Physics puzzles|Lantern oil")
 G("Vampire Thrivers", "PC", "T", "party", "1-4 PLAYERS LOCAL", "Survive thirty minutes. Then more.", "Wade through endless monster swarms as your weapons evolve into screen-filling chaos.", "Weapon evolutions|Endless waves|Local co-op")
 G("Floodborne", "NOVA", "M", "horror", "1 PLAYER • ONLINE", "Fear the old blood. And the water.", "A hunter stalks the cursed streets of a gothic city, trading blows with beasts in vicious combat.", "Trick weapons|Gothic city|Chalice dungeons")
 G("Vampurr", "XENO", "M", "rpg", "1 PLAYER", "A doctor. A vampire. A cat?", "A newly-turned vampire doctor must choose who to save and who to feed on in a plague-struck city.", "Choices matter|Feeding system|Gothic London")
@@ -474,7 +474,7 @@ G("Fall Toys", "SWITCHBACK", "E", "party", "1-60 PLAYERS ONLINE", "Stumble. Tumb
 G("Puppy Playtime", "PC", "T", "horror", "1 PLAYER", "Want to play with me?", "Explore an abandoned toy factory with a grab-pack while a very tall, very friendly toy follows you.", "Grab-pack puzzles|Abandoned factory|Chapter one")
 G("Kirbo's Dream Land", "POCKET", "E", "platformer", "1 PLAYER", "Inhale the competition.", "A round pink hero inhales enemies, floats over gaps and saves Dream Land's food from a greedy king.", "Float & inhale|5 worlds|Extra mode")
 G("Minecrate", "PC", "E10+", "sandbox", "1-8 PLAYERS ONLINE", "Mine the crates. Craft the crates.", "Survive the night, mine blocks and build anything you can imagine in an endless blocky world.", "Infinite worlds|Survival & creative|Online servers")
-G("Blocko Galaxy Wars", "XENO", "E10+", "platformer", "1-2 PLAYERS CO-OP", "A long time ago, in a box far away.", "Smash and rebuild your way through the galaxy's greatest battles as plastic brick heroes.", "2-player co-op|Free play|Studs to collect")
+G("LEGGO Star Warz", "XENO", "E10+", "platformer", "1-2 PLAYERS CO-OP", "A long time ago, in a box far away.", "Smash and rebuild your way through the galaxy's greatest battles as plastic brick heroes.", "2-player co-op|Free play|Studs to collect")
 G("Fortnut", "XENO", "T", "shooter", "1-100 PLAYERS ONLINE", "Drop in. Build up. Crack open.", "Drop onto the island with ninety-nine others, build forts in seconds and be the last nut standing.", "100-player battle|Instant building|Storm circle")
 G("Bayblade Burst", "SWITCHBACK", "E10+", "party", "1-2 PLAYERS", "3, 2, 1, let it rip!", "Customise your spinning top, launch it into the stadium and burst your rival's blade apart.", "Custom tops|Burst finishes|Tournaments")
 G("Super Donkey Ball", "SWITCHBACK", "E", "platformer", "1-4 PLAYERS", "Tilt the world. Mind the edge.", "Tilt the stage to roll a donkey in a ball to the goal, then play party games with three friends.", "100+ stages|Party games|4-player local")
@@ -482,13 +482,13 @@ G("Katamari Dramacy", "NOVA", "E", "party", "1-2 PLAYERS", "Roll it all up. Dram
 G("Five Nights at Teddy's", "PC", "T", "horror", "1 PLAYER", "Can you survive five nights?", "Watch the cameras, save your power and keep the doors shut. The animatronics move at night.", "Security cameras|Limited power|5 nights")
 G("Plushmon Go", "POCKET", "E", "rpg", "1 PLAYER • ONLINE", "Walk outside. Catch plushies.", "Explore your real neighbourhood to find, catch and battle plush critters with friends nearby.", "Real-world map|Raids with friends|Daily walks")
 G("Webkins Whirl", "PC", "E", "party", "1 PLAYER ONLINE", "Adopt. Dress up. Spin to win.", "Look after your plush pet's online twin, decorate its room and spin the wheel for daily prizes.", "Virtual pet|Room decorating|Daily wheel")
-G("Cup Hat", "XENO", "E10+", "platformer", "1-2 PLAYERS", "Don't deal with the devil.", "Run and gun through a hand-drawn 1930s cartoon world, one brutally hard boss fight at a time.", "Hand-drawn art|Boss rush|2-player co-op")
+G("Cuphed", "XENO", "E10+", "platformer", "1-2 PLAYERS", "Don't deal with the devil.", "Run and gun through a hand-drawn 1930s cartoon world, one brutally hard boss fight at a time.", "Hand-drawn art|Boss rush|2-player co-op")
 G("Wayman Legends", "SWITCHBACK", "E10+", "platformer", "1-4 PLAYERS", "No arms. No legs. No problem.", "Run, punch and sing through gorgeous musical levels with up to four friends.", "Musical levels|4-player co-op|120 levels")
 G("Little Big Plant", "NOVA", "E", "platformer", "1-4 PLAYERS", "Play. Create. Share.", "Guide a stitched sack hero through crafty worlds, then build and share levels of your own.", "Level creator|4-player co-op|Costumes")
 
 -- Cyber
 G("Cyberpunk 2078", "PC", "M", "shooter", "1 PLAYER", "The future. Just one year late.", "A mercenary with a chip in their head chases immortality through a sprawling neon megacity.", "Open city|Cyberware|Branching quests")
-G("Ghostjogger", "PC", "M", "runner", "1 PLAYER", "One hit. One kill. One jog.", "Wall-run, slow time and slice through a cyberpunk tower where a single hit means starting over.", "One-hit kills|Wall-running|Speedrun times")
+G("Ghostrunna", "PC", "M", "runner", "1 PLAYER", "One hit. One kill. One jog.", "Wall-run, slow time and slice through a cyberpunk tower where a single hit means starting over.", "One-hit kills|Wall-running|Speedrun times")
 G("Deus Next", "PC", "M", "adventure", "1 PLAYER", "You didn't ask for this.", "Choose stealth, hacking or augmented force to unravel a global conspiracy, one level at a time.", "Multiple paths|Augmentations|Hacking")
 G("Overwash", "XENO", "T", "shooter", "ONLINE 5V5", "The world could always use more heroes.", "Pick a hero, combine abilities with your team and push the payload in fast 5v5 matches.", "40+ heroes|Team abilities|Ranked play")
 G("Valorent", "PC", "T", "shooter", "ONLINE 5V5", "Defy the limits. Plant the spike.", "Precise gunplay meets agent abilities in tense 5v5 tactical rounds.", "Tactical 5v5|Agent abilities|Ranked")
@@ -498,7 +498,7 @@ G("Half-Lite", "PC", "M", "shooter", "1 PLAYER", "Rise and shine, Mr. Freemoon."
 G("Hallo", "XENO", "M", "shooter", "1-4 PLAYERS • SPLIT SCREEN", "Wake me when you need me.", "A super soldier fights an alien alliance across a mysterious ring world.", "Campaign co-op|Vehicles|Split-screen")
 G("Watch Hogs", "NOVA", "M", "adventure", "1 PLAYER • ONLINE", "Everything is connected. Even the pigs.", "Hack an entire city's systems from your phone to hunt the people who wronged your family.", "City hacking|Open world|Online invasions")
 G("Counter-Stroke", "PC", "M", "shooter", "ONLINE 5V5", "Terrorists win. Or do they?", "The classic team shooter: buy your gear, hold the bombsite and win the round.", "5v5 competitive|Economy rounds|Classic maps")
-G("Dentistry", "XENO", "T", "shooter", "1-6 PLAYERS ONLINE", "Become legend. Floss daily.", "A guardian of the last city fights across the solar system for loot, raids and the Light.", "Loot shooter|6-player raids|PvP")
+G("Dentiny", "XENO", "T", "shooter", "1-6 PLAYERS ONLINE", "Become legend. Floss daily.", "A guardian of the last city fights across the solar system for loot, raids and the Light.", "Loot shooter|6-player raids|PvP")
 G("Hotline Maimi", "PC", "M", "shooter", "1 PLAYER", "Do you like hurting other people?", "A neon-soaked top-down rampage where every room is a puzzle and one hit kills you too.", "Top-down action|Animal masks|Synth soundtrack")
 G("Beet Saber", "PC", "E10+", "rhythm", "1 PLAYER • VR", "Slice to the beat. Of beets.", "Slash flying blocks in the right direction to the rhythm of an energetic soundtrack in VR.", "VR rhythm|Custom songs|Leaderboards")
 G("Geometry Splash", "POCKET", "E", "runner", "1 PLAYER", "Jump. Fly. Flip. Splash.", "Tap to jump and fly through rhythm-based obstacle courses that get punishingly hard.", "Rhythm platforming|Level editor|Online levels")
@@ -513,12 +513,12 @@ G("One Peace", "NOVA", "T", "fighting", "1-2 PLAYERS", "The great pirate era beg
 G("Subnaughtica", "PC", "E10+", "sandbox", "1 PLAYER", "Dive in. Don't look down.", "Crash on an ocean planet and survive by exploring, crafting and building bases beneath the waves.", "Underwater bases|Survival|Deep biomes")
 G("Daft Raft", "PC", "T", "sandbox", "1-8 PLAYERS ONLINE", "One raft. Too many sharks.", "Survive on a tiny raft, hook floating debris and grow it into a floating fortress with friends.", "Raft building|Shark trouble|Online co-op")
 G("Battleshrimp", "RETRO", "E", "puzzle", "1-2 PLAYERS", "You sank my shrimp!", "Call your shots across the grid and sink the enemy fleet before they find yours.", "Classic grid|Salvo mode|Pass and play")
-G("Angry Parrots", "POCKET", "E", "party", "1 PLAYER", "Fling first. Squawk later.", "Launch furious parrots at wobbly towers to knock out the pigs who stole their crackers.", "Slingshot physics|Hundreds of levels|Three stars")
+G("Angry Birbs", "POCKET", "E", "party", "1 PLAYER", "Fling first. Squawk later.", "Launch furious parrots at wobbly towers to knock out the pigs who stole their crackers.", "Slingshot physics|Hundreds of levels|Three stars")
 G("The Secret of Donkey Island", "PC", "E10+", "adventure", "1 PLAYER", "Look behind you! A three-headed donkey!", "Become a mighty pirate with wit, insults and a rubber chicken with a pulley in the middle.", "Point and click|Insult sword fights|Classic humour")
 G("Sid Meier's Parrots!", "PC", "E10+", "sea", "1 PLAYER", "Plunder. Duel. Retire a legend.", "Sail the Spanish Main, duel rival captains and dance with governors' daughters in a pirate sandbox.", "Open seas|Sword duels|Treasure maps")
 G("Pirate 102", "PC", "E10+", "rpg", "1 PLAYER ONLINE", "Class is in session, matey.", "A turn-based pirate adventure online, with a crew of companions and a parrot that won't shut up.", "Turn-based battles|Companions|Online world")
 G("Port Royalty", "PC", "E", "sim", "1 PLAYER", "Trade like a pirate. Live like a king.", "Build a trading empire across Caribbean ports, protect your convoys and grow your colonies.", "Trade routes|Convoys|Colony building")
-G("Sea Hogs", "PC", "T", "sea", "1 PLAYER", "Pigs can sail. Barely.", "Captain your own ship through a living Caribbean of merchants, navies and rival pirates.", "Ship captaincy|Ports to visit|Naval battles")
+G("Sea Dawgs", "PC", "T", "sea", "1 PLAYER", "Pigs can sail. Barely.", "Captain your own ship through a living Caribbean of merchants, navies and rival pirates.", "Ship captaincy|Ports to visit|Naval battles")
 
 -- Space
 G("No Man's Pie", "NOVA", "T", "space", "1-4 PLAYERS ONLINE", "18 quintillion planets. One pie.", "Explore an endless generated universe, build bases and fly between planets with no loading screens.", "Endless planets|Base building|Online co-op")
@@ -530,13 +530,13 @@ G("Herbal Space Program", "PC", "E", "sim", "1 PLAYER", "Rocket science, but lea
 G("Bed Space", "XENO", "M", "horror", "1 PLAYER", "Cut off their limbs. And their sleep.", "An engineer stranded on a mining ship fights twisted creatures with repurposed tools.", "Strategic dismemberment|Zero gravity|Built-in HUD")
 G("Hallo Infinite", "XENO", "T", "shooter", "1 PLAYER • ONLINE 4V4", "The soldier returns. Infinitely.", "Grapple across an open ring world and battle an alien army in the next super-soldier saga.", "Open ring world|Grapple shot|Free multiplayer")
 G("Elite Dangerless", "PC", "E", "space", "1 PLAYER ONLINE", "Trade. Fight. Explore. Safely.", "Fly through a life-size galaxy as a trader, bounty hunter or explorer in your own ship.", "Real galaxy|Flight combat|Trading")
-G("Super Marco Galaxy", "SWITCHBACK", "E", "platformer", "1-2 PLAYERS", "Jump between planets.", "Leap from tiny planet to tiny planet with gravity-bending jumps to rescue the princess.", "Gravity jumping|Planetoid levels|Co-star mode")
+G("Super Mario Galaxee", "SWITCHBACK", "E", "platformer", "1-2 PLAYERS", "Jump between planets.", "Leap from tiny planet to tiny planet with gravity-bending jumps to rescue the princess.", "Gravity jumping|Planetoid levels|Co-star mode")
 G("Ratchet & Crank", "NOVA", "E10+", "adventure", "1 PLAYER", "Bigger guns. Smaller wrench.", "A mechanic and his robot pal hop across galaxies with an arsenal of absurd weapons.", "Crazy weapons|Planet hopping|Weapon upgrades")
 G("Metro-Void Prime", "SWITCHBACK", "T", "shooter", "1 PLAYER", "See the void from inside the visor.", "Scan, shoot and morph through alien ruins in first person from inside a bounty hunter's helmet.", "First-person exploring|Scan visor|Morph ball")
 G("Grand Theft Avocado VI", "NOVA", "M", "adventure", "1 PLAYER • ONLINE", "Finally out. Ripe at last.", "Two criminals take on a sun-soaked state in the most anticipated open world ever. Finally.", "Open world|Two heroes|Online mode")
-G("Half-Lite 3", "PC", "M", "shooter", "1 PLAYER", "It finally exists. Somehow.", "The crowbar is back and the resistance needs you once more. Nobody believed this box was real.", "The sequel|Gravity gun|Third time lucky")
+G("Half-Lite: Alex", "PC", "M", "shooter", "1 PLAYER VR", "Grab the future.", "A resistance fighter with gravity gloves fights through an occupied city in virtual reality.", "VR combat|Gravity gloves|City 17-ish")
 G("Steal a Brainrut", "PC", "E10+", "party", "ONLINE MULTIPLAYER", "Steal it before they steal you.", "Grab the strangest brainruts in town, run them back to your base and defend them from thieves.", "Steal & defend|Base upgrades|Rare brainruts")
-G("Devil May Nubs V", "XENO", "M", "fighting", "1 PLAYER", "Jackpot!", "Three demon hunters slash, shoot and style their way through a city overrun by a demonic tree.", "Style rankings|3 hunters|Devil trigger")
+G("Devil May Cri V", "XENO", "M", "fighting", "1 PLAYER", "Jackpot!", "Three demon hunters slash, shoot and style their way through a city overrun by a demonic tree.", "Style rankings|3 hunters|Devil trigger")
 
 -- Dragon
 G("The Elder Trolls: Skyrim", "XENO", "M", "rpg", "1 PLAYER", "Fus. Roh. Troll.", "The dragonborn returns to a frozen province to shout down dragons and do whatever else they like.", "Dragon shouts|Open world|Hundreds of quests")
@@ -549,16 +549,16 @@ G("Cod of War", "NOVA", "M", "fighting", "1 PLAYER", "Boy! Fetch the fish.", "A 
 G("How to Drain Your Dragon", "NOVA", "E10+", "adventure", "1-2 PLAYERS", "Train hard. Fly harder.", "Raise and race your own dragon across the islands of the north in the game of the movie.", "Dragon training|Flight races|Arena battles")
 G("Dragon's Dog-ma", "NOVA", "M", "rpg", "1 PLAYER • ONLINE PAWNS", "Who's a good dragon?", "Hunt the dragon that stole your heart, with AI companions borrowed from other players' worlds.", "Pawn companions|Climb monsters|Open world")
 G("Diablow", "PC", "M", "rpg", "1-4 PLAYERS ONLINE", "Stay a while and loot.", "Descend into hell with your class of choice and hack through demons for legendary loot.", "Loot chase|Class builds|4-player co-op")
-G("Shades", "SWITCHBACK", "T", "fighting", "1 PLAYER", "Escape the underworld. Again.", "Battle out of the underworld with gifts from the gods in a roguelike where every death moves the story.", "Roguelike runs|Gifts of the gods|Story on death")
-G("Bald Dude's Gate 3", "PC", "M", "rpg", "1-4 PLAYERS ONLINE", "Roll for initiative. And hair.", "Gather a party, roll the dice and shape the story in a deep turn-based fantasy adventure.", "Turn-based tactics|Party co-op|Huge choices")
+G("Haydes", "SWITCHBACK", "T", "fighting", "1 PLAYER", "Escape the underworld. Again.", "Battle out of the underworld with gifts from the gods in a roguelike where every death moves the story.", "Roguelike runs|Gifts of the gods|Story on death")
+G("Baldur's Gait 3", "PC", "M", "rpg", "1-4 PLAYERS ONLINE", "Roll for initiative. And hair.", "Gather a party, roll the dice and shape the story in a deep turn-based fantasy adventure.", "Turn-based tactics|Party co-op|Huge choices")
 G("World of Warcrafts", "PC", "T", "rpg", "ONLINE MMO", "Millions of players. One more quest.", "Choose a faction, raid dungeons with friends and level up in a massive online world.", "Massive online world|Raids|Two factions")
 G("Final Fanta-sea", "NOVA", "T", "rpg", "1 PLAYER", "A final fantasy. Again.", "Spiky-haired heroes, giant swords and summoned beasts in an epic turn-based saga by the sea.", "Turn-based battles|Summons|Epic story")
 G("The Twitcher 3", "XENO", "M", "rpg", "1 PLAYER", "Hunt monsters. Stream it.", "A monster hunter for hire searches a war-torn land for his adopted daughter. Also cards.", "Monster contracts|Open world|Card game")
 
 -- Bargain
-G("Pang", "RETRO", "E", "sports", "1-2 PLAYERS", "The original bounce.", "Two paddles. One square ball. Infinite rematches.", "Classic paddles|2-player|Bleep bloop")
+G("Pongg", "RETRO", "E", "sports", "1-2 PLAYERS", "The original bounce.", "Two paddles. One square ball. Infinite rematches.", "Classic paddles|2-player|Bleep bloop")
 G("Wee Sports Bowling", "SWITCHBACK", "E", "sports", "1-4 PLAYERS", "Strike a pose. Then a pin.", "Swing your remote to bowl, then try tennis, golf and boxing with the whole family.", "Motion controls|5 sports|4-player")
-G("Marco Kart", "SWITCHBACK", "E", "racing", "1-4 PLAYERS • ONLINE 12", "Blue shells end friendships.", "Race wild tracks with drifts, power-ups and very unfair items in the classic kart racer.", "48 tracks|Battle mode|Online races")
+G("Mario Kartz", "SWITCHBACK", "E", "racing", "1-4 PLAYERS • ONLINE 12", "Blue shells end friendships.", "Race wild tracks with drifts, power-ups and very unfair items in the classic kart racer.", "48 tracks|Battle mode|Online races")
 G("Flappy Bard", "POCKET", "E", "runner", "1 PLAYER", "Tap. Flap. Cry.", "Guide a bard through gaps in the pipes, one tap at a time, forever.", "One-button play|High score|Pure pain")
 G("Cookie Klicker", "PC", "E", "sim", "1 PLAYER", "Click the cookie.", "Click a giant cookie, buy grandmas and factories and watch the numbers get impossibly big.", "Idle progress|Upgrades|Golden cookies")
 G("Temple Ruin", "POCKET", "E10+", "runner", "1 PLAYER", "Don't look back.", "Grab the idol and run for your life from the demon monkeys. Swipe to turn, jump and slide.", "Endless running|Power-ups|Daily challenges")
@@ -574,134 +574,134 @@ G("Animal Bossing", "SWITCHBACK", "E", "sim", "1 PLAYER • ONLINE", "Your islan
 
 -- Sunken Atlantis
 G("Finding Nemoji", "SWITCHBACK", "E", "adventure", "1 PLAYER", "Just keep smiling.", "A clownfish who only speaks in emoji crosses the whole reef to find his dad.", "Emoji dialogue|Reef exploring|Sea turtle rides")
-G("Subway Sharks", "POCKET", "E10+", "runner", "1 PLAYER", "Swim fast. Bite faster.", "Surf the sunken subway tracks, dodge eels and grab coins before the coral cops catch you.", "Endless swimmer|Fin boards|Daily reefs")
-G("Bioshark Infinite", "XENO", "M", "shooter", "1 PLAYER", "Would you kindly swim?", "Dive into a drowned city of brass and glass where every citizen is a very polite shark.", "Underwater city|Plasmid fins|Big Daddies")
+G("Jetpack Toyride", "POCKET", "E", "runner", "1 PLAYER", "Steal the jetpack. Keep flying.", "A salesman steals a bullet-firing jetpack and blasts down an endless secret lab corridor.", "Endless flight|Vehicles|Missions")
+G("Hungry Shark Evilution", "POCKET", "T", "sea", "1 PLAYER", "Eat everything.", "Start as a small shark and eat your way up the food chain until you rule the whole ocean.", "Evolve sharks|Open ocean|Gold rush")
 G("Abzoo", "PC", "E", "sea", "1 PLAYER", "The ocean has a zoo.", "Glide with whale sharks through a silent sea that's secretly the world's biggest aquarium.", "No words|Meditate on fish|Zoo keys")
 G("Ecco the Dolphone", "SWITCHBACK", "E", "sea", "1 PLAYER", "Sonar. Now with 5G.", "A dolphin with a smartphone sends messages across time to save the ocean from aliens.", "Echolocation|Texting|Time travel")
-G("Feeding Frenzy Fries", "POCKET", "E", "sea", "1-2 PLAYERS", "Eat. Grow. Supersize.", "Gobble smaller fish and stray fries to grow big enough to rule the reef.", "Food chain|Boss fish|Combo meals")
-G("God of Water", "NOVA", "M", "fighting", "1 PLAYER", "The sea is his weapon.", "An angry sea god carves his way through monsters with tidal waves and a very big trident.", "Trident combos|Tidal waves|Titan bosses")
-G("Trident Turismo", "NOVA", "E", "racing", "1-2 PLAYERS", "The real sea racing simulator.", "Race 400 lovingly modelled sea-cars across the waves of the seven seas.", "400 sea-cars|Licence tests|Photo mode")
-G("Kraken Krossing", "POCKET", "E", "sea", "1 PLAYER", "Hop, hop... tentacle.", "Hop your little boat from tentacle to tentacle without waking the kraken.", "Endless hopping|Tentacle traffic|Unlockable boats")
+G("Feeding Frenzie", "POCKET", "E", "sea", "1-2 PLAYERS", "Eat. Grow. Supersize.", "Gobble smaller fish and stray fries to grow big enough to rule the reef.", "Food chain|Boss fish|Combo meals")
+G("Undertail", "PC", "E10+", "rpg", "1 PLAYER", "Nobody has to die.", "A child falls into a world of monsters, where every battle can be won without a single hit.", "Mercy battles|Bullet hell|Puns")
+G("Grand Turismo", "NOVA", "E", "racing", "1-2 PLAYERS", "The real sea racing simulator.", "Race 400 lovingly modelled sea-cars across the waves of the seven seas.", "400 sea-cars|Licence tests|Photo mode")
+G("Crossy Toad", "POCKET", "E", "runner", "1 PLAYER", "Why did the toad cross the road?", "Hop a blocky toad across endless roads, rivers and train tracks without getting flattened.", "Endless hopping|Unlockable critters|Blocky")
 G("Assassin's Greed: Odd-yssey", "XENO", "M", "adventure", "1 PLAYER", "Steal from the gods.", "Climb Greek temples, leap into haystacks and pocket every coin in ancient Greece.", "Open world|Ship battles|Coin heists")
-G("Tide Hunter Online", "PC", "T", "sea", "MASSIVELY MULTIPLAYER", "The tide always comes back.", "Team up with thousands of heroes to hunt the monster waves that wash over the coast.", "Raids|Guilds|Wave tiers")
-G("Tsunami Dash", "POCKET", "E10+", "runner", "1 PLAYER", "Outrun the ocean.", "A wave is coming. Sprint down the pier, leap the gaps and don't look back.", "Endless runner|Power-ups|Wave meter")
+G("League of Leggings", "PC", "T", "fighting", "5V5 ONLINE", "Welcome to Summoner's Rift.", "Pick a champion and push three lanes with your team to destroy the enemy Nexus.", "5v5 MOBA|160 champions|Ranked")
+G("Chill Climb Racing", "POCKET", "E", "racing", "1 PLAYER", "Hold the gas. Don't flip.", "Drive a wobbly jeep up endless hills and try not to land on your head when the fuel runs out.", "Physics driving|Upgrades|Hills")
 -- Desert Pyramids
 G("Prince of Pursia", "PC", "T", "platformer", "1 PLAYER", "Rewind time. Keep the purse.", "Leap across palace rooftops with a stolen purse and a dagger that turns back time.", "Wall running|Time rewind|Sand traps")
 G("Tomb Rater", "XENO", "T", "adventure", "1 PLAYER", "Five stars. Would raid again.", "An explorer reviews ancient tombs one treasure at a time. Traps lose a star.", "Tomb raiding|Star ratings|Booby traps")
-G("Camel Kart", "SWITCHBACK", "E", "racing", "1-4 PLAYERS", "One hump or two?", "Race camels in go-karts around the pyramids and spit at the leader.", "12 desert tracks|Spit shells|4-player split")
-G("Desert Strife", "PC", "T", "sim", "1-8 PLAYERS ONLINE", "Command the dunes.", "Build a base, harvest spice and send tank armies through the sandstorm.", "Real-time strategy|3 factions|Sandworms")
-G("Oasis Odyssey", "NOVA", "E", "adventure", "1 PLAYER", "Follow the stars.", "Lead a caravan across the desert by moonlight to the hidden oasis at the edge of the map.", "Caravan trading|Night travel|Map making")
-G("Assassin's Greed: Oranges", "XENO", "M", "adventure", "1 PLAYER", "Nothing is true. Everything is citrus.", "A hooded fruit thief climbs obelisks and juggles stolen oranges across old Egypt.", "Parkour|Fruit heists|Eagle vision")
-G("The Mummy's Cursor", "PC", "T", "horror", "1 PLAYER", "Don't click. Don't click.", "A mummy wakes up and wants your mouse. Solve the tomb's puzzles before it catches the pointer.", "Point and click|Curses|Sarcophagus escapes")
-G("Pharaoh Phone", "POCKET", "E", "sim", "1 PLAYER", "Text like an Egyptian.", "Run a pyramid empire from a golden smartphone with apps written in hieroglyphs.", "Pyramid builder|Glyph apps|Nile notifications")
-G("Pyramid Head Start", "SWITCHBACK", "E", "sports", "1-4 PLAYERS", "On your marks. Get set. Ra!", "Sprint, jump and hurdle your way up a pyramid in the ancient Olympics.", "Track events|Pyramid climb|4-player")
+G("Mario Partee", "SWITCHBACK", "E", "party", "1-4 PLAYERS", "Roll the dice. Ruin friendships.", "Race around a board game, play wild minigames and steal stars from your friends.", "Board game|80 minigames|Star stealing")
+G("Dessert Strike", "PC", "T", "sim", "1-8 PLAYERS ONLINE", "Command the dunes.", "Build a base, harvest spice and send tank armies through the sandstorm.", "Real-time strategy|3 factions|Sandworms")
+G("Fallout: New Vegans", "PC", "M", "rpg", "1 PLAYER", "War. War never changes. Lunch does.", "A courier wanders a nuclear desert full of factions, robots and very strict salad bars.", "Open wasteland|Factions|Power armour")
+G("Assassin's Greed: Origins", "XENO", "M", "adventure", "1 PLAYER", "Nothing is true. Everything is citrus.", "A hooded fruit thief climbs obelisks and juggles stolen oranges across old Egypt.", "Parkour|Fruit heists|Eagle vision")
+G("Bendy and the Pink Machine", "PC", "T", "horror", "1 PLAYER", "Dreams come true.", "Return to an old cartoon studio where a smiling ink demon has escaped the machine.", "1930s cartoon horror|Ink demon|Puzzles")
+G("Clash of Clams", "POCKET", "E10+", "sim", "ONLINE", "Build. Raid. Clam.", "Build your village, train an army and raid other players' bases for gold and elixir.", "Base building|Raids|Clan wars")
+G("Hitmann", "NOVA", "M", "adventure", "1 PLAYER", "One target. Infinite hats.", "A bald assassin slips into disguises to reach his target.", "Disguises|Sandbox kills|World tour")
 G("Age of Mythologee", "PC", "T", "sim", "1-8 PLAYERS ONLINE", "Pick your gods. Wreck their cities.", "Build a city, worship your gods and call down lightning on your neighbours.", "Godly powers|Myth units|Wonder victories")
-G("Scarab Smash", "POCKET", "E", "party", "1 PLAYER", "Roll the sun. Squash the rest.", "A golden scarab rolls the sun across the sky, flattening everything in its way.", "Rolling physics|Sun powers|Combo smashes")
-G("Sunsinger of Ra", "NOVA", "E10+", "rhythm", "1-2 PLAYERS", "Sing up the sunrise.", "Hit every note in time to raise the sun over the desert, song by song.", "Rhythm tracks|Sun choir|Duet mode")
+G("Brawl Stairs", "POCKET", "E10+", "shooter", "3V3 ONLINE", "Brawl up the stairs.", "Fast 3v3 battles and showdowns with a cast of loud, colourful brawlers.", "3v3|Showdown|Brawlers")
+G("Guitar Zero", "NOVA", "T", "rhythm", "1-4 PLAYERS", "Rock the plastic.", "Grab the plastic guitar and shred along to rock anthems on a scrolling five-colour highway.", "Guitar controller|Rock songs|Star power")
 -- Candy Kingdom
 G("Candy Crash Saga", "POCKET", "E", "puzzle", "1 PLAYER", "Sweet. Delicious. Crash.", "Swap sweets to match three and set off sugar explosions across thousands of levels.", "Match-3|Sugar bombs|Thousands of levels")
 G("Cookie Crunch Run", "POCKET", "E", "runner", "1 PLAYER", "Run, run, as fast as you can.", "A gingerbread hero escapes the oven and dashes over cookie bridges before he's dunked.", "Endless runner|Sprinkle power-ups|Milk hazards")
-G("Sugar Rush Racers", "SWITCHBACK", "E", "racing", "1-4 PLAYERS", "Glitch your way to the finish.", "Bake your own kart and race it down candy-cane tracks in a kingdom made of sweets.", "Kart baking|Candy tracks|4-player split")
-G("Gummy Bear Grylls", "NOVA", "T", "adventure", "1 PLAYER", "Improvise. Adapt. Chew.", "A gummy bear survivalist braves the jelly jungle with a knife and a lot of confidence.", "Survival|Crafting|Questionable snacks")
+G("Need for Seed", "XENO", "T", "racing", "1-8 PLAYERS", "Run from the cops.", "Street racing at night: tune your car, outrun the police and become the most wanted driver.", "Police chases|Tuning|Night city")
+G("Goat Stimulator", "PC", "T", "sandbox", "1 PLAYER", "Be a goat. Wreck everything.", "A goat with a sticky tongue headbutts its way through a small town in glorious ragdoll chaos.", "Ragdoll physics|Headbutts|Mutators")
 G("Lollipop Chainsoar", "XENO", "M", "fighting", "1 PLAYER", "Sweet. Sharp. Airborne.", "A cheerleader soars through a zombie prom on a giant lollipop with a candy chainsaw.", "Combo cheers|Lollipop flight|Zombie prom")
-G("Kirbo's Snack Land", "SWITCHBACK", "E", "platformer", "1-4 PLAYERS", "Inhale the whole buffet.", "A hungry pink puffball swallows cakes, copies their flavours and floats across Snack Land.", "Copy flavours|Float|Co-op")
-G("Willy's Wonka Kart", "SWITCHBACK", "E", "racing", "1-4 PLAYERS", "Pure imagination. Pure speed.", "Race purple karts across chocolate rivers and through the everlasting gobstopper loop.", "Chocolate river|Golden tickets|Oompa shells")
+G("Stardew Volley", "PC", "E", "sim", "1-4 PLAYERS", "Grandpa left you a farm.", "Leave the city for an old farm: grow crops, fish, mine and make friends in a little valley town.", "Farming|Fishing|Town friends")
+G("Forza Horizontal", "XENO", "E", "racing", "1-12 PLAYERS ONLINE", "The festival is calling.", "Drive hundreds of real cars across an open-world festival of races, stunts and road trips.", "Open world|500 cars|Festival")
 G("Overbaked", "SWITCHBACK", "E", "party", "1-4 PLAYERS", "Too many chefs. Too much fire.", "Bake cakes as a team in kitchens that move, split and catch fire. Shout a lot.", "Co-op cooking|Chaos kitchens|4-player")
-G("Choco Bombo", "POCKET", "E", "puzzle", "1-2 PLAYERS", "Light the candle. Run.", "Drop chocolate bombs through a sweet maze to blast your way to the exit.", "Maze blasting|Sprinkle chains|Versus mode")
-G("Marshmallow Mayhem", "PC", "E10+", "party", "1-4 PLAYERS", "Toast or be toasted.", "A herd of marshmallows stampedes through the campsite. Keep them out of the fire.", "Herding|Campfire hazards|4-player")
-G("Sweet Tooth Twisted", "XENO", "M", "racing", "1-8 PLAYERS ONLINE", "The tooth bites back.", "Car combat in a candy city, led by a molar who hates cavities and loves explosions.", "Car combat|Candy weapons|Online mayhem")
+G("Bomberdan", "RETRO", "E", "puzzle", "1-4 PLAYERS", "Drop it and run.", "Drop bombs in a grid maze to blast the soft blocks and trap your rivals in the flames.", "Grid bombing|Power-ups|Battle mode")
+G("Human: Fell Flat", "PC", "E", "puzzle", "1-8 PLAYERS", "Wobble with purpose.", "A floppy dreamer solves physics puzzles in floating worlds, mostly by falling off them.", "Wobbly physics|Co-op|Dream levels")
+G("Twisted Medal", "NOVA", "M", "racing", "1-4 PLAYERS", "Win the medal. Wreck the rest.", "Armed cars smash each other in a deadly demolition tournament run by a clown in an ice cream truck.", "Car combat|Arenas|Ice cream truck")
 G("Donut Countee", "PC", "E", "puzzle", "1 PLAYER", "Swallow the town. Ring by ring.", "A donut hole that grows as it swallows sweets, then houses, then the whole county.", "Hole physics|Growing|Silly story")
 -- Frozen Tundra
 G("Frostpunch", "PC", "T", "sim", "1 PLAYER", "Keep the fire burning. Punch the cold.", "Run the last warm city on a frozen planet, deciding who keeps the heat and who punches ice.", "City survival|Tough choices|Heat tower")
-G("Ice Slippers", "RETRO", "E", "platformer", "1-2 PLAYERS", "Climb in comfort.", "Two climbers in fluffy slippers smash their way up an icy mountain, sliding everywhere.", "Co-op climbing|Ice smashing|Bonus stages")
+G("Ice Slimber", "RETRO", "E", "platformer", "1-2 PLAYERS", "Climb in comfort.", "Two climbers in fluffy slippers smash their way up an icy mountain, sliding everywhere.", "Co-op climbing|Ice smashing|Bonus stages")
 G("The Long Darkish", "PC", "T", "adventure", "1 PLAYER", "It's not that dark.", "A lone hiker survives a snowy forest where night only gets a little dim. Still cold, though.", "Survival|Crafting|Wolves")
-G("Snowboard Dudes", "NOVA", "E", "sports", "1-2 PLAYERS", "Shred the gnar, dude.", "Pull huge tricks off huge jumps on huge mountains while yelling 'dude' a lot.", "Trick combos|Big air|Avalanche runs")
+G("SSX Tacky", "NOVA", "E", "sports", "1-2 PLAYERS", "It's tricky.", "Huge snowboard tricks off ridiculous jumps on wild mountain courses to a booming soundtrack.", "Uber tricks|Race and trick|Snow")
 G("Club Pengwin", "PC", "E", "rpg", "MASSIVELY MULTIPLAYER", "Waddle on in.", "Dress up your penguin, throw snowball parties and dance on the iceberg with friends.", "Penguin fashion|Igloo homes|Mini-games")
-G("Glacier Glide", "POCKET", "E", "party", "1 PLAYER", "Slide. Spin. Shine.", "Slide a seal down a glittering glacier, grabbing fish and dodging icebergs.", "Endless sliding|Fish combos|Ice tricks")
+G("Untitled Moose Game", "SWITCHBACK", "E", "party", "1-2 PLAYERS", "It's a lovely morning in the village.", "You are a horrible moose. Honk, steal and ruin everyone's day in a quiet English village.", "Prank list|Honking|Village")
 G("Celestay", "PC", "E10+", "platformer", "1 PLAYER", "Just stay. Climb the mountain.", "A climber with red hair faces a tough mountain and her own doubts, one dash at a time.", "Precise platforming|Strawberries|Assist mode")
 G("Steep Slopes", "XENO", "E10+", "sports", "1-8 PLAYERS ONLINE", "The mountain is yours.", "Ski, snowboard and wingsuit down an open mountain range with friends.", "Open mountain|Wingsuits|Trick tours")
-G("Yeti Spaghetti", "SWITCHBACK", "E", "party", "1-4 PLAYERS", "Slurp responsibly.", "A yeti chef runs the coziest lodge on the mountain. Keep the spaghetti coming.", "Cooking rush|Lodge upgrades|4-player")
-G("Frozen Throne Wars", "PC", "T", "sim", "1-8 PLAYERS ONLINE", "The snowmen march.", "Command armies of snowmen against the ice king in a war for the frozen throne.", "Real-time strategy|Heroes|Map editor")
-G("Avalanche Ave", "POCKET", "E10+", "runner", "1 PLAYER", "Rush hour, but snow.", "Sprint down the village street as an avalanche fills it behind you.", "Endless runner|Snow surfing|Village upgrades")
-G("Abominable Snowball", "SWITCHBACK", "E", "party", "1-2 PLAYERS", "Roll it bigger.", "Roll a snowball down the mountain until it's big enough to pick up a yeti.", "Rolling physics|Growing|Yeti surprises")
+G("It Takes Glue", "NOVA", "E10+", "platformer", "2 PLAYERS", "Two players. Always.", "A couple turned into tiny dolls must work together across a world of wild co-op adventures.", "Co-op only|New skills every level|Split screen")
+G("Wartcraft III: The Frozen Throne", "PC", "T", "sim", "1-8 PLAYERS ONLINE", "The snowmen march.", "Command armies of snowmen against the ice king in a war for the frozen throne.", "Real-time strategy|Heroes|Map editor")
+G("Only Uphill", "PC", "T", "platformer", "1 PLAYER", "Don't look down.", "Climb a floating tower of random junk to the sky. One slip and you fall all the way back.", "Climb|No checkpoints|Sky")
+G("Terrarium", "PC", "T", "sandbox", "1-8 PLAYERS", "Dig. Fight. Explore. Build.", "Dig through a 2D world, build a base and take on bosses from the slime king to the moon lord.", "2D sandbox|Bosses|Crafting")
 -- Wild West
 G("Red Dead Redemp-chin", "XENO", "M", "adventure", "1 PLAYER", "The west was won by a chin.", "An outlaw with a legendary jawline rides across the frontier settling scores.", "Open world|Horseback|Chin duels")
-G("Gun Slinger Slinky", "SWITCHBACK", "E", "platformer", "1 PLAYER", "Fastest coil in the west.", "A slinky sheriff flops down stairs and across rooftops to bring outlaws to justice.", "Stair flops|Spring physics|Bounty posters")
+G("Steam Fortress 2", "PC", "M", "shooter", "ONLINE", "Nine classes. Hats.", "Nine silly classes fight over capture points and carts in the most hat-filled shooter ever made.", "Nine classes|Payload|Hats")
 G("Oregon Trail Mix", "PC", "E", "sim", "1 PLAYER", "You have died of snacks.", "Lead a wagon of nuts and raisins west. Ford rivers. Ration the chocolate.", "Wagon travel|Trail events|River crossings")
-G("Tumbleweed Tycoon", "PC", "E", "sim", "1 PLAYER", "Roll into riches.", "Build a frontier empire from one tumbleweed and a lot of determination.", "Town building|Rail roads|Gold rush")
-G("Wild Gun Fun", "SWITCHBACK", "E", "party", "1-4 PLAYERS", "Draw! (water pistols only)", "Water-pistol showdowns at high noon. First to splash wins.", "Quick draws|Splash duels|4-player")
-G("Saloon Showdown", "NOVA", "T", "fighting", "1-2 PLAYERS", "Swing the doors. Swing the chairs.", "A saloon brawl fighting game with chairs, bottles and a very brave piano player.", "Bar brawls|Prop combat|Story mode")
-G("Gold Digger Deluxe", "POCKET", "E", "party", "1 PLAYER", "Dig deep. Get rich.", "Dig down through the mine for gold, gems and the odd dinosaur bone.", "Dig and upgrade|Gem hunting|Deep layers")
-G("Minecart Mania", "RETRO", "E", "racing", "1 PLAYER", "Mind the gap.", "Ride a runaway minecart down twisting rails, jumping gaps and ducking beams.", "Rail riding|Jump timing|Secret tracks")
+G("Crust", "PC", "M", "sandbox", "ONLINE", "Wake up with a rock.", "Wake up on a hostile island with nothing but a rock and a torch, then survive everyone else.", "Survival|Raiding|Building")
+G("Call of Booty", "XENO", "M", "shooter", "1-12 PLAYERS ONLINE", "Rise of the plunder.", "A military shooter: campaign, fast multiplayer and a battle royale with very serious soldiers.", "Campaign|Multiplayer|Battle royale")
+G("Boarderlands", "XENO", "M", "shooter", "1-4 PLAYERS", "Bazillions of guns.", "Four vault hunters loot a lawless desert planet full of bandits, psychos and talking robots.", "Loot shooter|Co-op|Cel-shaded")
+G("Clash Royal-tea", "POCKET", "E10+", "party", "1V1 ONLINE", "Push the tower. Drink the tea.", "Drop cards, push lanes and knock down your rival's towers in three-minute duels.", "Card battles|Towers|Clans")
+G("Harry's Mod", "PC", "T", "sandbox", "ONLINE", "Spawn anything.", "A physics sandbox with no goal: spawn props, weld them together and build whatever you like.", "Physics sandbox|Tool gun|Mods")
 G("Dig Dug Deeper", "RETRO", "E", "party", "1-2 PLAYERS", "Pump. Pop. Dig.", "Tunnel through the earth and pump up the monsters before they get you.", "Classic digging|Rock drops|2-player turns")
 G("Deep Rock Garlic", "PC", "T", "shooter", "1-4 PLAYERS ONLINE", "Rock and stone and garlic.", "Space dwarves mine glowing garlic deep underground and fight off the vampire bugs.", "Co-op mining|Dig anywhere|Vampire bugs")
 G("Steamworld Digg", "SWITCHBACK", "E10+", "platformer", "1 PLAYER", "Full steam down.", "A steam-powered robot cowboy digs ever deeper below a little mining town.", "Digging|Upgrades|Robot town")
-G("Prospector's Paradise", "POCKET", "E", "sim", "1 PLAYER", "Pan for gold. Strike it rich.", "Pan the river, stake your claims and build the richest town in the gold rush.", "Gold panning|Claims|Town upgrades")
+G("Gloom Eternal", "PC", "M", "shooter", "1 PLAYER", "Rip and tear. Gloomily.", "A furious marine blasts through hell's armies with a super shotgun and a chainsaw.", "Fast FPS|Chainsaw|Demons")
 -- Jungle Temple
-G("Jungle Jumble", "POCKET", "E", "puzzle", "1 PLAYER", "Stack the animals.", "Tumble carved temple blocks into place before the vines pull them down.", "Block puzzles|Animal carvings|Vine timer")
-G("Pitfall Panic", "RETRO", "E", "platformer", "1 PLAYER", "Swing. Jump. Don't fall.", "Swing on vines over crocodiles and tar pits to find the jungle's treasures.", "Vine swings|Croc hops|Hidden treasure")
+G("Monkey Kong Country", "SWITCHBACK", "E", "platformer", "1-2 PLAYERS", "Bananas. Barrels. Jungle.", "A big ape and his little buddy roll through jungles, mines and barrel cannons to get their bananas back.", "Barrel cannons|Minecarts|Co-op")
+G("Pitfail!", "RETRO", "E", "platformer", "1 PLAYER", "Swing. Jump. Don't fall.", "Swing on vines over crocodiles and tar pits to find the jungle's treasures.", "Vine swings|Croc hops|Hidden treasure")
 G("Far Cry Baby", "XENO", "M", "shooter", "1 PLAYER", "Welcome to the island. Waaah.", "A very upset giant baby rules a jungle island. Stop the tantrum before the tears flood everything.", "Open island|Tantrum bosses|Outposts")
 G("Snake Pass-word", "PC", "E", "puzzle", "1 PLAYER", "Slither the right letters.", "A snake must coil through padlocks in the right order to spell each password.", "Snake puzzles|Coiling|Lock logic")
 G("Banjo-Kazoomie", "SWITCHBACK", "E", "platformer", "1 PLAYER", "Strum. Toot. Jump.", "A bear with a banjo and a bird with a kazoo jam their way across a musical jungle.", "Musical moves|Note collecting|Jigsaw worlds")
-G("Tarzan Tumble", "NOVA", "E", "platformer", "1 PLAYER", "Swing first. Ask later.", "Tumble, swing and somersault through the treetops with the monkeys cheering you on.", "Vine swinging|Tree surfing|Monkey friends")
+G("Jack and Waxter", "NOVA", "E10+", "platformer", "1 PLAYER", "The precursor legacy.", "A boy and his wisecracking ferret friend explore a bright island full of eco and precursor secrets.", "Open world|Eco powers|Sidekick")
 G("Indiana Bones", "XENO", "T", "adventure", "1 PLAYER", "Snakes. Why'd it have to be snakes?", "A skeleton archaeologist with a whip and a hat raids temples full of traps.", "Whip swinging|Puzzle temples|Boulder runs")
-G("Golden Idol Grab", "POCKET", "E10+", "party", "1 PLAYER", "Grab it. Run.", "Swap the idol for a bag of sand and outrun the boulder. Every time.", "Boulder chases|Quick swaps|Leaderboards")
-G("Tiki Torch Tag", "SWITCHBACK", "E", "party", "1-4 PLAYERS", "You're it. And you're on fire.", "A flaming game of tag around the tiki torches. Last one lit wins.", "Tag rounds|Torch power-ups|4-player")
+G("Metal Gear Salad", "NOVA", "M", "adventure", "1 PLAYER", "Tactical lettuce action.", "A legendary soldier sneaks into an enemy base with a cardboard box and a tactical salad.", "Stealth|Cardboard box|Codec calls")
+G("Personal 5", "NOVA", "M", "rpg", "1 PLAYER", "Take your heart.", "Stylish high-school thieves by day sneak into hearts by night in a red-and-black turn-based RPG.", "Turn-based|School life|Phantom thieves")
 G("Shadow of the Tomb Rater", "XENO", "M", "adventure", "1 PLAYER", "Four stars. The fifth is cursed.", "The tomb reviewer returns to a vast jungle temple that refuses a good rating.", "Tomb raiding|Stealth|Ancient puzzles")
-G("Aztec Attack", "PC", "T", "sim", "1-4 PLAYERS", "The serpent rises.", "Defend your stepped pyramid from a feathered serpent and its jungle army.", "Tower defence|Serpent bosses|Temple upgrades")
-G("Jungle Juice Jam", "SWITCHBACK", "E", "rhythm", "1-4 PLAYERS", "Squeeze the beat.", "Fruit with faces drum on coconuts. Keep the rhythm and make the juice.", "Rhythm drumming|Fruit band|4-player")
+G("Snore", "PC", "E10+", "sim", "1 PLAYER", "From cell to galaxy.", "Evolve a creature from a single cell to a space-faring civilisation, one stage at a time.", "Creature creator|Five stages|Space")
+G("Just Dunce", "SWITCHBACK", "E", "rhythm", "1-6 PLAYERS", "Copy the dancer.", "Follow the glowing dancer on screen and score points for every move you match.", "Dance along|Party|Hit songs")
 -- Midnight Carnival
-G("Carnival Clash", "SWITCHBACK", "E", "party", "1-8 PLAYERS ONLINE", "Bonk your friends.", "Bumper cars, bumper boats and bumper everything in a midnight carnival brawl.", "Bumper battles|Arena modes|8-player")
-G("Whack-a-Moe", "POCKET", "E", "party", "1 PLAYER", "Moe is back. Again.", "Moe the mole keeps popping up. Bonk him faster than ever.", "Whack rounds|Speed-ups|Golden Moe")
-G("Funhouse Frenzy", "NOVA", "T", "horror", "1-4 PLAYERS", "Smile. It's a funhouse.", "Escape a funhouse where the floors tilt, the mirrors lie and the clown keeps laughing.", "Co-op escape|Trick rooms|Clown chases")
-G("Cotton Candy Crush", "POCKET", "E", "puzzle", "1 PLAYER", "Fluffy. Pink. Dangerous.", "Spin cotton candy clouds and drop them to squash the right booths.", "Fluffy physics|Booth puzzles|Sugar stars")
-G("Ring Toss Royale", "PC", "E10+", "shooter", "100 PLAYERS ONLINE", "Last ring standing.", "A hundred players, a thousand bottles, one crown. Toss your way to the top.", "Battle royale|Ring weapons|Carnival map")
-G("Mirror Maze Madness", "SWITCHBACK", "E", "puzzle", "1-2 PLAYERS", "Which one is you?", "Find your way out of a maze of mirrors when all your reflections move on their own.", "Mirror puzzles|Reflection tricks|Co-op")
+G("Gang Beets", "PC", "E10+", "party", "1-8 PLAYERS", "Wobbly brawls.", "Floppy jelly people punch and grab each other off ferris wheels, trucks and incinerators.", "Wobbly fights|Hazard arenas|Local party")
+G("Jello Neighbor", "PC", "T", "horror", "1 PLAYER", "What's in the basement?", "Sneak into your strange neighbour's house to find out what he's hiding in the basement.", "Stealth|Learning AI|House puzzle")
+G("Grannie", "POCKET", "T", "horror", "1 PLAYER", "Five days. One grandma.", "Escape a creaky house in five days while a very angry grandma listens for every sound.", "Escape|Hide|Five days")
+G("Cut the Soap", "POCKET", "E", "puzzle", "1 PLAYER", "Feed the monster.", "Cut ropes to swing candy into the mouth of a hungry little blue monster.", "Physics puzzles|Stars|Om nom")
+G("PUBG: Puddlegrounds", "PC", "T", "shooter", "100 PLAYERS ONLINE", "Winner winner, puddle dinner.", "A hundred players drop onto a big island and fight until one is left standing in the rain.", "Battle royale|Realistic guns|Vehicles")
+G("Getting Over It With Bennett Toddy", "PC", "E", "platformer", "1 PLAYER", "A hammer. A pot. A mountain.", "A man in a pot climbs a mountain of junk with only a sledgehammer. Falling is part of it.", "Punishing climb|Hammer|Narration")
 G("Circus Charlie Horse", "RETRO", "E", "platformer", "1 PLAYER", "Balance is everything.", "A horse in a tutu balances on a ball through a circus full of hoops and hazards.", "Ball balancing|Hoop jumps|Classic stages")
-G("Clown Car Kart", "SWITCHBACK", "E", "racing", "1-4 PLAYERS", "Always room for one more.", "Race a tiny car stuffed with clowns. Every clown that falls out slows you down.", "Clown counting|Pie shells|4-player split")
-G("Trapeze Tycoon", "PC", "E", "sim", "1 PLAYER", "Fly high. Earn higher.", "Build a circus, hire acrobats and keep the money raining from the big top.", "Circus building|Acrobat acts|Ticket sales")
-G("Juggle Juggernaut", "NOVA", "E10+", "fighting", "1 PLAYER", "Keep it all in the air.", "A strongman juggles cannonballs, pianos and enemies in the circus ring.", "Juggling combat|Heavy props|Ring bosses")
-G("Lion Tamer Legends", "PC", "T", "rpg", "1 PLAYER", "The lion is the hero.", "A lion who leaps through flaming hoops sets out to free the whole circus.", "Hoop skills|Circus quests|Animal party")
-G("Human Cannonball Club", "POCKET", "E", "party", "1 PLAYER", "Fire! (yourself)", "Launch a daredevil from a cannon and see how far the club record can go.", "Distance launches|Bounce pads|Club records")
+G("Splash Team Racing", "NOVA", "E", "racing", "1-4 PLAYERS", "Slide. Boost. Win.", "A wild marsupial and friends power-slide karts around tropical tracks with fruit and crates.", "Kart racing|Power slides|Adventure mode")
+G("The Slims", "PC", "T", "sim", "1 PLAYER", "Sul sul!", "Build houses, make little people and control their lives, careers and very awkward parties.", "Life sim|Build mode|Plumbobs")
+G("Shovel Night", "SWITCHBACK", "E", "platformer", "1 PLAYER", "Shovel justice.", "A knight with a shovel blade pogo-jumps through eight-bit castles in an old-school adventure.", "8-bit|Shovel drop|Knights")
+G("Marvel's Spider-Can", "NOVA", "T", "adventure", "1 PLAYER", "Be greater.", "A friendly neighbourhood hero swings across a huge city fighting crime and catching criminals.", "Web swinging|Open city|Villains")
+G("Catman: Arkham Asylum", "XENO", "T", "fighting", "1 PLAYER", "The asylum is open.", "The caped crusader is trapped in an asylum overrun by his worst enemies. Use stealth and gadgets.", "Freeflow combat|Gadgets|Stealth")
 -- Steampunk Skyway
-G("Sky Pirates of Arcadia", "NOVA", "T", "rpg", "1 PLAYER", "The sky is the sea.", "Sail a pirate airship between floating islands, plundering merchant zeppelins.", "Airship battles|Floating islands|Crew building")
-G("Steamworld Sky", "SWITCHBACK", "E10+", "adventure", "1 PLAYER", "Full steam up.", "A little steam robot drifts between sky towns under a red balloon.", "Balloon flight|Cog collecting|Sky towns")
-G("Airship Armada", "PC", "T", "sim", "1-8 PLAYERS ONLINE", "Command the clouds.", "Build a fleet of airships and battle for the skies in grand formations.", "Fleet battles|Ship design|Sky campaign")
-G("Cloud Crusher", "NOVA", "T", "fighting", "1 PLAYER", "Punch the weather.", "A brass giant punches through storm clouds to save the sky city.", "Brass fists|Storm bosses|Cloud smashing")
-G("Gear Grinder", "POCKET", "E", "runner", "1 PLAYER", "Keep the cogs turning.", "Run on giant spinning gears without falling into the machine.", "Gear runs|Spark power-ups|Clockwork bosses")
-G("Clockwork Clash", "SWITCHBACK", "E10+", "fighting", "1-2 PLAYERS", "Wind up. Strike.", "Clockwork knights duel on the face of the great clock tower.", "Wind-up combos|Clock arenas|Versus")
-G("Zeppelin Zoom", "NOVA", "E", "racing", "1-4 PLAYERS", "Rockets on a balloon. What could go wrong?", "Race rocket-powered zeppelins through floating rings in the sky.", "Sky racing|Rocket boosts|4-player")
-G("Aerostat Ace", "PC", "E", "sim", "1 PLAYER", "Up, up and away.", "Pilot a hot-air balloon around the world, reading the winds.", "Wind flying|World tour|Balloon builder")
-G("Sky Captain Smash", "XENO", "T", "fighting", "1-2 PLAYERS", "Ram the storm.", "A daring sky captain steers the airship straight through storms and enemy fleets.", "Ship ramming|Storm flying|Co-op")
-G("Pilotwings Pro", "SWITCHBACK", "E", "sim", "1 PLAYER", "Wings of brass.", "Glide brass mechanical wings over patchwork fields and land on the target.", "Flight school|Glide tests|Landing targets")
+G("Skies of Arcadio", "NOVA", "T", "rpg", "1 PLAYER", "The sky is the sea.", "Sail a pirate airship between floating islands, plundering merchant zeppelins.", "Airship battles|Floating islands|Crew building")
+G("Kingdom Hearths", "NOVA", "E10+", "rpg", "1 PLAYER", "May your heart be your key.", "A boy with a giant key-shaped sword travels between worlds with a duck and a dog.", "Action RPG|Keyblade|Many worlds")
+G("Battlefeel 1", "XENO", "M", "shooter", "64 PLAYERS ONLINE", "The dawn of all-out war.", "Huge first-world-war battles with biplanes, tanks, horses and zeppelins over the trenches.", "64 players|Vehicles|Destruction")
+G("Rainbow Sticks Siege", "PC", "M", "shooter", "5V5 ONLINE", "Breach. Clear. Repeat.", "Five attackers breach walls and floors while five defenders fortify the room in tactical rounds.", "Destruction|Operators|Tactics")
+G("Spray", "PC", "E10+", "adventure", "1 PLAYER", "Lost, alone and a cat.", "A stray cat explores a neon cyber-city of robots, knocking things off shelves on purpose.", "Play as a cat|Robot city|Puzzles")
+G("Doda 2", "PC", "T", "fighting", "5V5 ONLINE", "Defend the Ancient.", "Two teams of five heroes battle down three lanes to destroy the enemy's Ancient.", "MOBA|120 heroes|Free to play")
+G("Asfault 9", "POCKET", "E", "racing", "1-8 PLAYERS ONLINE", "Legends of the road.", "Hypercars race through cities at absurd speeds with barrel rolls, nitro and knockdowns.", "Hypercars|Nitro|Stunts")
+G("Microsofa Flight Simulator", "PC", "E", "sim", "1 PLAYER", "The whole world. Very scary.", "Fly real planes over the whole planet, from tiny props to jumbo jets, in real weather.", "Whole world|Real weather|Airliners")
+G("Noodle Jump", "POCKET", "E", "runner", "1 PLAYER", "How high can you go?", "A little doodle bounces up endless notebook-paper platforms, dodging monsters and holes.", "Endless jumping|Springs|Doodles")
+G("Pilotwigs", "SWITCHBACK", "E", "sim", "1 PLAYER", "Take to the skies.", "Hang gliders, jetpacks and planes over a sunny island resort, landing on targets for medals.", "Flight lessons|Jetpack|Island")
 G("Star Fax", "RETRO", "E10+", "shooter", "1 PLAYER", "Do a barrel roll. Send a fax.", "A fox pilot delivers urgent faxes across the galaxy in his biplane.", "Rail shooter|Barrel rolls|Fax delivery")
 G("Ace Combat Wombat", "NOVA", "T", "shooter", "1-8 PLAYERS ONLINE", "Wombat one, engaging.", "Dogfight in tiny brass planes as the bravest wombat pilot in the sky.", "Dogfights|Plane upgrades|Squadrons")
 -- Crystal Caverns
-G("Crystal Clash", "NOVA", "T", "fighting", "1-2 PLAYERS", "Shatter them.", "Crystal golems collide in a fighting game where every hit chips them smaller.", "Shatter combat|Crystal golems|Versus")
-G("Gem Miner Gem", "POCKET", "E", "sim", "1 PLAYER", "Mine gems with gems.", "Mine the caverns with a pickaxe made of gems, then upgrade it with more gems.", "Mining|Upgrades|Gem crafting")
-G("Spelunky Spunk", "PC", "T", "platformer", "1 PLAYER", "Every cave is new. Every cave is deadly.", "Dive into ever-changing caves with a rope, a whip and plenty of spunk.", "Random caves|Traps|Shopkeepers")
-G("Mole Mania", "RETRO", "E", "puzzle", "1 PLAYER", "Dig, think, push.", "A short-sighted mole digs between holes to push boulders into place.", "Hole puzzles|Two layers|Boss moles")
-G("Geode Golf", "SWITCHBACK", "E", "sports", "1-4 PLAYERS", "Hole in one. Hole in rock.", "Play mini-golf through glittering geode caves where the walls bounce your ball.", "Cave courses|Crystal bounces|4-player")
-G("Diamond Dash Deluxe", "POCKET", "E", "runner", "1 PLAYER", "Shine and run.", "A diamond with legs sprints out of the mine, leaving sparkles behind it.", "Endless runner|Sparkle trails|Mine escapes")
-G("Prismatic Palace", "PC", "E", "puzzle", "1 PLAYER", "Bend the light.", "Turn prisms to split light into rainbows and open the palace's crystal doors.", "Light puzzles|Rainbows|Palace secrets")
+G("Honkai: Star Snail", "PC", "T", "rpg", "1 PLAYER", "Hop aboard the train.", "Ride a star-faring express across worlds in turn-based battles with a growing crew.", "Turn-based|Space train|Gacha")
+G("Pet Stimulator 99", "PC", "E", "sim", "ONLINE", "Hatch. Merge. Repeat.", "Hatch eggs, collect huge pets and break coins across endless themed worlds.", "Pets|Eggs|Trading")
+G("Spelunkey", "PC", "T", "platformer", "1 PLAYER", "Every cave is new. Every cave is deadly.", "Dive into ever-changing caves with a rope, a whip and plenty of spunk.", "Random caves|Traps|Shopkeepers")
+G("Mole Manya", "RETRO", "E", "puzzle", "1 PLAYER", "Dig the whole thing.", "A mole digs between the surface and underground to push a big iron ball out of each puzzle.", "Two layers|Puzzles|Handheld classic")
+G("Box Fruits", "PC", "T", "adventure", "ONLINE", "Eat the fruit. Rule the sea.", "Sail between islands, eat devil fruits for wild powers and become the strongest pirate.", "Devil fruits|Sea events|PvP")
+G("Adopt Bee!", "PC", "E", "sim", "ONLINE", "Adopt. Raise. Trade.", "Adopt eggs and pets, raise them into neon legends and decorate your house with friends.", "Pets|Trading|Houses")
+G("Grow a Gordon", "PC", "E", "sim", "ONLINE", "Plant it. Watch it grow.", "Plant seeds, wait for rare mutations and sell your harvest to grow the best garden on the server.", "Seeds|Mutations|Garden")
 G("Hollow Knite", "PC", "T", "platformer", "1 PLAYER", "A tiny knight. A huge cave.", "A masked little knight explores a vast ruined kingdom of glowing crystal caves.", "Explore|Charms|Tough bosses")
 G("Ori and the Bland Forest", "XENO", "E", "platformer", "1 PLAYER", "Bring back the colour.", "A glowing spirit restores colour to a forest that has gone very, very beige.", "Spirit dashes|Colour restoring|Moving story")
-G("Crystal Chronicles", "SWITCHBACK", "E10+", "rpg", "1-4 PLAYERS", "Carry the chalice.", "Escort a glowing crystal chalice through dangerous lands with your friends.", "Co-op RPG|Chalice escort|Myrrh hunting")
+G("The Legend of Zelma: Breath of the Mild", "SWITCHBACK", "E10+", "adventure", "1 PLAYER", "Open air. Open world.", "Wake up from a long sleep and explore a huge open kingdom: climb anything, glide anywhere.", "Climb anything|Paraglider|Shrines")
 G("Monument Valet", "POCKET", "E", "puzzle", "1 PLAYER", "Park it on the impossible.", "A valet parks cars on impossible staircases that twist when you turn them.", "Impossible geometry|Parking puzzles|Calm music")
-G("Kaleidoscope Kingdom", "NOVA", "E", "puzzle", "1-2 PLAYERS", "Turn the world.", "Rotate a kaleidoscope kingdom to line up crystals and crown its ruler.", "Rotation puzzles|Crystal crowns|Versus")
+G("Lethal Comedy", "PC", "M", "horror", "1-4 PLAYERS", "Meet the quota.", "Scavenge scrap on abandoned moons with your crew to meet the company quota. Something is in there.", "Co-op horror|Scrap|Proximity chat")
 -- Cosmic Nexus
 G("Chrono Trigger Happy", "SWITCHBACK", "E10+", "rpg", "1 PLAYER", "Every era. One hero.", "Leap through time portals to save the future from the past.", "Time travel|Combo techs|Multiple endings")
-G("Braid Braid", "PC", "E10+", "platformer", "1 PLAYER", "Rewind. Retie.", "Climb a golden braid tied through time, rewinding your mistakes.", "Time puzzles|Rewind|Painterly worlds")
+G("Braided", "PC", "E10+", "platformer", "1 PLAYER", "Rewind. Retie.", "Climb a golden braid tied through time, rewinding your mistakes.", "Time puzzles|Rewind|Painterly worlds")
 G("Superhot Sauce", "PC", "T", "shooter", "1 PLAYER", "Time moves when you move. The sauce burns either way.", "Dodge hot sauce in slow motion. Time only moves when you do.", "Time-stop action|Shattering foes|Spicy")
 G("Life is Strange-r", "XENO", "T", "adventure", "1 PLAYER", "Rewind. It's getting weirder.", "A girl with a camera rewinds time to stop a tornado that keeps getting stranger.", "Rewind choices|Photography|Story")
 G("Quantum Breaker", "XENO", "T", "fighting", "1 PLAYER", "Break time.", "A hero with time powers punches through frozen moments and shattered seconds.", "Time powers|Frozen moments|Cinematic")
 G("Timesplitters Splat", "NOVA", "T", "shooter", "1-4 PLAYERS", "Every era. Every splat.", "A paint-splat shooter across a dozen eras, from caves to space.", "Era maps|Paint guns|Split-screen")
-G("Infinity Gauntlet Run", "NOVA", "T", "runner", "1 PLAYER", "Six stones. One run.", "Chase the infinity gauntlet across the cosmos, collecting all six stones.", "Cosmic runner|Stone powers|Snap boss")
+G("Grand Theft Avocado V", "NOVA", "M", "adventure", "1-30 PLAYERS ONLINE", "Three criminals. One city.", "Three very different criminals pull off huge heists across a sunny city that's half Los Angeles.", "Open world|Heists|Online")
 G("The Last of Uz", "XENO", "M", "adventure", "1 PLAYER", "The last two players.", "Two survivors cross a ruined, overgrown arcade, looking for one machine that still works.", "Story|Survival|Arcade ruins")
-G("Mind Craft Infinite", "PC", "E10+", "sandbox", "1-8 PLAYERS ONLINE", "Build worlds with your mind.", "A floating block brain builds endless worlds out of pure thought.", "Infinite worlds|Thought building|Online")
-G("Final Boss Rush", "NOVA", "T", "fighting", "1 PLAYER", "Every boss. No breaks.", "Face every boss there has ever been, one after another, with one life.", "Boss rush|One life|Legend mode")
-G("Game of the Year Edition", "NOVA", "E10+", "party", "1-8 PLAYERS ONLINE", "It won everything.", "A party game made only of other award winners. The trophy is a controller.", "Award mini-games|Trophy hunt|8-player")
-G("Steal a Game 2", "PC", "E10+", "adventure", "1-8 PLAYERS ONLINE", "The vault is back. And it's in space.", "The sequel: break into a Game Vault floating in space and run home with the rarest game of all.", "Space vault|Giant shopkeepers|Online heists")
+G("Doorz", "PC", "T", "horror", "1-4 PLAYERS ONLINE", "Don't open the wrong one.", "A hotel of a hundred doors, and something different waiting behind every single one.", "Roblox horror|Co-op|100 doors")
+G("Super Mario Bruhs 64", "SWITCHBACK", "E", "platformer", "1 PLAYER", "Jump into paintings.", "The plumber's first 3D adventure: leap into paintings in a castle and collect 120 power stars.", "3D platformer|120 stars|Castle")
+G("Pocketmon Scarlett", "SWITCHBACK", "E", "rpg", "1-4 PLAYERS", "Open world. Catch them all.", "Explore an open region with a ride-able legend, catching hundreds of pocket monsters.", "Open world|Co-op|Terastal")
+G("Roblocks", "PC", "E10+", "sandbox", "ONLINE", "Powering imagination.", "Millions of games made by players, from obbies to tycoons. Including, somewhere, this one.", "Obbies|Tycoons|Make your own")
 
 ------------------------------------------------------------------
 -- BUILDING THE CASE
@@ -849,6 +849,24 @@ local function screenshot(parent, props, name, genre, variant)
 	local panel = frame(parent, props)
 	panel.BackgroundColor3 = B
 	panel.ClipsDescendants = true
+	local painted = GamePoster.image(name)
+	if painted then
+		-- scenes cut from the painted illustration (512x624): a wide shot, then a close-up that changes per game
+		local h = hash(name)
+		local still = Instance.new("ImageLabel")
+		still.Size = UDim2.fromScale(1, 1)
+		still.BackgroundTransparency = 1
+		still.Image = painted
+		still.ScaleType = Enum.ScaleType.Crop
+		if variant == 1 then
+			still.ImageRectOffset, still.ImageRectSize = Vector2.new(0, 70 + h % 60), Vector2.new(512, 250)
+		else
+			still.ImageRectOffset, still.ImageRectSize = Vector2.new(60 + h % 150, 220 + h % 120), Vector2.new(260, 150)
+		end
+		still.Parent = panel
+		stroke(panel, W, 1, 0.35)
+		return panel
+	end
 	local ok, err = pcall(SCENES[genre] or SCENES.party, GamePoster.makeKit(panel), Random.new(hash(name) + variant * 7919), palette(name))
 	if not ok then
 		warn("[CasePackaging] Screenshot for " .. name .. " failed: " .. tostring(err))
@@ -938,7 +956,7 @@ end
 local IS_SERVER = game:GetService("RunService"):IsServer()
 function CP.clearArt(item, near)
 	for _, child in ipairs(item:GetChildren()) do
-		if child:IsA("SurfaceGui") and child.Name == "Poster" and (not near or child.Face ~= Enum.NormalId.Front) then
+		if (child:IsA("SurfaceGui") and child.Name == "Poster" and (not near or child.Face ~= Enum.NormalId.Front)) or child.Name == "CaseTrim" then
 			child:Destroy()
 		end
 	end
@@ -946,7 +964,46 @@ end
 function CP.dressFront(item, rec, hidden)
 	drawFront(surface(item, Enum.NormalId.Front, 50), rec, {hidden = hidden})
 end
-function CP.dressNear(item, rec)
+-- THE CASE ITSELF: a raised clear-plastic rim round the front insert, and from Legendary up, metal corner caps in the
+-- rarity's colour (neon from Godly). Drawn with the back cover (close up only); a Vault game still hiding its rarity gets
+-- the plain rim. Massless, welded, and invisible to touch, physics and raycasts.
+local function trimPart(item, size, offset, color, material, reflect)
+	local p = Instance.new("Part")
+	p.Name = "CaseTrim"
+	p.Size = size
+	p.CFrame = item.CFrame * offset
+	p.Color, p.Material, p.Reflectance = color, material, reflect or 0
+	p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless, p.Anchored = false, false, false, false, true, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = item, p
+	w.Parent = p
+	p.Parent = item
+	return p
+end
+local function addTrim(item, rec, hidden)
+	local s = item.Size
+	local plat = PLATFORMS[CP.info(rec.Name).Platform]
+	local tier = hidden and 1 or GamePoster.tier(rec.Rarity)
+	local rc = typeof(rec.Color) == "Color3" and rec.Color or W
+	local rim = tier >= 3 and rc:Lerp(plat.Plastic, 0.35) or plat.Plastic:Lerp(W, 0.18)
+	local z, d, e = -(s.Z / 2 + 0.02), 0.04, 0.11
+	trimPart(item, Vector3.new(s.X, e, d), CFrame.new(0, s.Y / 2 - e / 2, z), rim, Enum.Material.SmoothPlastic, 0.15)
+	trimPart(item, Vector3.new(s.X, e, d), CFrame.new(0, -s.Y / 2 + e / 2, z), rim, Enum.Material.SmoothPlastic, 0.15)
+	trimPart(item, Vector3.new(e, s.Y - 2 * e, d), CFrame.new(s.X / 2 - e / 2, 0, z), rim, Enum.Material.SmoothPlastic, 0.15)
+	trimPart(item, Vector3.new(e, s.Y - 2 * e, d), CFrame.new(-s.X / 2 + e / 2, 0, z), rim, Enum.Material.SmoothPlastic, 0.15)
+	if tier >= 5 then
+		local c = 0.24
+		local mat = tier >= 7 and Enum.Material.Neon or Enum.Material.Metal
+		for _, sx in ipairs({-1, 1}) do
+			for _, sy in ipairs({-1, 1}) do
+				trimPart(item, Vector3.new(c, c, s.Z + 0.06), CFrame.new(sx * (s.X / 2 - c / 2 + 0.02), sy * (s.Y / 2 - c / 2 + 0.02), 0), rc, mat, 0.25)
+			end
+		end
+	end
+end
+function CP.dressNear(item, rec, hidden)
+	addTrim(item, rec, hidden)
 	local name = rec.Name
 	local g = CP.info(name)
 	local plat = PLATFORMS[g.Platform]
@@ -967,8 +1024,9 @@ end
 function CP.dress(item, rec, hidden)
 	if IS_SERVER then
 		item:SetAttribute("ArtName", rec.Name)
-		item:SetAttribute("ArtRarity", rec.Rarity)
-		item:SetAttribute("ArtColor", rec.Color)
+		-- a hidden game's case carries no trace of its rarity: clients only ever see "???"
+		item:SetAttribute("ArtRarity", hidden and "???" or rec.Rarity)
+		item:SetAttribute("ArtColor", hidden and rgb(150, 150, 165) or rec.Color)
 		item:SetAttribute("ArtHidden", hidden == true)
 		item:SetAttribute("ArtRev", (item:GetAttribute("ArtRev") or 0) + 1) -- a client draws it again if it's already showing
 		item:AddTag("CaseArt")
@@ -976,7 +1034,7 @@ function CP.dress(item, rec, hidden)
 	end
 	CP.clearArt(item)
 	CP.dressFront(item, rec, hidden)
-	CP.dressNear(item, rec)
+	CP.dressNear(item, rec, hidden)
 end
 
 ------------------------------------------------------------------
@@ -1015,6 +1073,8 @@ function CP.Silhouette(name)
 	for _, d in ipairs(f:GetDescendants()) do
 		if d.Name == "Light" then
 			d:Destroy() -- the cover's light and shadow layers (they'd turn into solid sheets here)
+		elseif d:IsA("ImageLabel") then
+			d.ImageTransparency = 1 -- a painted cover stays a secret
 		elseif d:IsA("UIGradient") then
 			d:Destroy()
 		elseif d:IsA("TextLabel") then

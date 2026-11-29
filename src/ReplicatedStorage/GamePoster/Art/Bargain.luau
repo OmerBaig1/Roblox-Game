@@ -4,7 +4,7 @@ local rgb = Color3.fromRGB
 local W, B, GOLD = P.WHITE, P.BLACK, P.GOLD
 local A = {}
 
-A["Pang"] = function(k)
+A["Pongg"] = function(k)
 	k.sky(rgb(12, 12, 22), rgb(28, 28, 45))
 	for y = 0.06, 0.96, 0.1 do
 		k.rect(0.5, y, 0.012, 0.05, W, {t = 0.5})
@@ -34,7 +34,7 @@ A["Wee Sports Bowling"] = function(k)
 	k.text(0.4, 0.25, 0.5, 0.26, "wee!", rgb(255, 120, 60), {stroke = true})
 end
 
-A["Marco Kart"] = function(k)
+A["Mario Kartz"] = function(k)
 	k.sky(rgb(100, 190, 255), rgb(205, 240, 255))
 	k.ellipse(0.2, 0.62, 0.6, 0.3, rgb(90, 190, 90))
 	k.ellipse(0.75, 0.64, 0.7, 0.32, rgb(70, 170, 80))

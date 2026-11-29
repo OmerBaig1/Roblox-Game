@@ -129,7 +129,7 @@ A["Elite Dangerless"] = function(k, rng)
 	k.rect(0.5, 0.26, 0.12, 0.06, rgb(255, 210, 40), {round = 0.4})
 end
 
-A["Super Marco Galaxy"] = function(k, rng)
+A["Super Mario Galaxee"] = function(k, rng)
 	space(k, rng, rgb(20, 5, 40), rgb(60, 20, 90))
 	for i = 0, 5 do
 		k.ellipse(0.5, 0.5, 0.9 - i * 0.14, 0.6 - i * 0.09, ({rgb(160, 80, 255), rgb(255, 120, 200), rgb(120, 200, 255)})[i % 3 + 1], {rot = -20, t = 0.55})
@@ -183,7 +183,7 @@ A["Grand Theft Avocado VI"] = function(k, rng)
 	k.text(0.82, 0.2, 0.24, 0.2, "VI", W, {stroke = true})
 end
 
-A["Half-Lite 3"] = function(k, rng)
+A["Half-Lite: Alex"] = function(k, rng)
 	space(k, rng)
 	for i = 0, 7 do
 		k.rect(0.5, 0.5, 0.04, 1.3, rgb(255, 200, 80), {rot = i * 22.5, t = 0.7})
@@ -211,7 +211,7 @@ end
 
 -- Devil May Nubs V: the hero seen from behind in a gothic street at dusk, wings of red and teal feathers flaring out
 -- behind him under a blood-pink moon, his sword across his back
-A["Devil May Nubs V"] = function(k, rng)
+A["Devil May Cri V"] = function(k, rng)
 	k.sky(rgb(55, 28, 78), rgb(150, 70, 120))
 	k.circle(0.5, 0.32, 0.6, rgb(255, 90, 120), {t = 0.6})
 	k.circle(0.5, 0.32, 0.35, rgb(255, 160, 180), {t = 0.5})

@@ -30,7 +30,7 @@ end
 
 local A = {}
 
-A["Sky Pirates of Arcadia"] = function(k, rng)
+A["Skies of Arcadio"] = function(k, rng)
 	-- a pirate airship with jolly roger sails boarding a merchant zeppelin
 	skies(k, rng)
 	airship(k, 0.35, 0.35, 1.1, rgb(60, 50, 60))
@@ -38,7 +38,7 @@ A["Sky Pirates of Arcadia"] = function(k, rng)
 	k.text(0.35, 0.18, 0.08, 0.08, "\u{2620}", W)
 	airship(k, 0.72, 0.55, 0.8, rgb(220, 200, 150))
 end
-A["Steamworld Sky"] = function(k, rng)
+A["Kingdom Hearths"] = function(k, rng)
 	-- a little steam robot hanging from a balloon, cogs spinning
 	skies(k, rng, rgb(255, 210, 160), rgb(160, 210, 245))
 	k.circle(0.5, 0.25, 0.3, rgb(220, 70, 60))
@@ -50,14 +50,14 @@ A["Steamworld Sky"] = function(k, rng)
 	gearIcon(k, 0.25, 0.7, 0.12)
 	gearIcon(k, 0.78, 0.3, 0.1, COPPER)
 end
-A["Airship Armada"] = function(k, rng)
+A["Battlefeel 1"] = function(k, rng)
 	-- a fleet of airships sailing in formation through sunset clouds
 	skies(k, rng, rgb(255, 140, 80), rgb(255, 210, 160))
 	for i = 0, 4 do
 		airship(k, 0.15 + i * 0.18, 0.25 + (i % 2) * 0.2, 0.4 + (i % 3) * 0.1, ({rgb(170, 70, 60), rgb(60, 90, 150), rgb(140, 120, 60)})[i % 3 + 1])
 	end
 end
-A["Cloud Crusher"] = function(k, rng)
+A["Rainbow Sticks Siege"] = function(k, rng)
 	-- a giant brass fist punching through a cloud bank
 	skies(k, rng)
 	k.rect(0.5, 0.45, 0.32, 0.26, BRASS, {round = 0.25})
@@ -70,7 +70,7 @@ A["Cloud Crusher"] = function(k, rng)
 	end
 	P.star(k, 0.5, 0.2, 0.14, W)
 end
-A["Gear Grinder"] = function(k, rng)
+A["Spray"] = function(k, rng)
 	-- a hero running on a giant spinning cog, sparks flying
 	k.sky(rgb(70, 50, 40), rgb(160, 110, 70))
 	gearIcon(k, 0.5, 0.7, 0.7)
@@ -79,7 +79,7 @@ A["Gear Grinder"] = function(k, rng)
 		k.circle(rng:NextNumber(0.2, 0.8), rng:NextNumber(0.3, 0.5), 0.015, rgb(255, 200, 80))
 	end
 end
-A["Clockwork Clash"] = function(k, rng)
+A["Doda 2"] = function(k, rng)
 	-- two clockwork knights duelling on the face of a clock tower
 	k.sky(rgb(120, 90, 140), rgb(230, 170, 120))
 	k.circle(0.5, 0.45, 0.7, rgb(240, 230, 200))
@@ -92,7 +92,7 @@ A["Clockwork Clash"] = function(k, rng)
 		k.rect(0.5 + s * 0.18, 0.62, 0.15, 0.015, rgb(220, 225, 235), {rot = -s * 30})
 	end
 end
-A["Zeppelin Zoom"] = function(k, rng)
+A["Asfault 9"] = function(k, rng)
 	-- a racing zeppelin with rocket thrusters streaking past
 	skies(k, rng, rgb(120, 190, 250), rgb(230, 240, 255))
 	airship(k, 0.55, 0.45, 1.3, rgb(230, 60, 60))
@@ -101,7 +101,7 @@ A["Zeppelin Zoom"] = function(k, rng)
 		k.rect(0.12, 0.35 + i * 0.06, 0.16, 0.01, W, {t = 0.3})
 	end
 end
-A["Aerostat Ace"] = function(k, rng)
+A["Microsofa Flight Simulator"] = function(k, rng)
 	-- a goggled pilot saluting from a hot-air balloon basket
 	skies(k, rng)
 	k.circle(0.5, 0.3, 0.42, rgb(255, 200, 60))
@@ -112,7 +112,7 @@ A["Aerostat Ace"] = function(k, rng)
 	k.circle(0.5, 0.62, 0.08, rgb(230, 190, 160))
 	k.rect(0.5, 0.6, 0.1, 0.025, BRASS)
 end
-A["Sky Captain Smash"] = function(k, rng)
+A["Noodle Jump"] = function(k, rng)
 	-- a captain at the wheel steering the ship straight through a storm
 	k.sky(rgb(40, 50, 80), rgb(110, 120, 150))
 	P.lightning(k, 0.8, 0.25, 0.8, rgb(255, 240, 150))
@@ -124,7 +124,7 @@ A["Sky Captain Smash"] = function(k, rng)
 	k.circle(0.5, 0.65, 0.08, BRASS)
 	P.person(k, 0.5, 0.42, 0.45, rgb(40, 60, 120), rgb(230, 190, 160), rgb(40, 40, 50))
 end
-A["Pilotwings Pro"] = function(k, rng)
+A["Pilotwigs"] = function(k, rng)
 	-- a pilot on brass mechanical wings gliding over a patchwork landscape
 	k.sky(rgb(120, 200, 255), rgb(200, 240, 200))
 	for i = 0, 5 do

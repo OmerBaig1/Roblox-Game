@@ -93,7 +93,7 @@ A["Minecrate"] = function(k)
 	end
 end
 
-A["Blocko Galaxy Wars"] = function(k, rng)
+A["LEGGO Star Warz"] = function(k, rng)
 	k.sky(rgb(5, 5, 25), rgb(25, 15, 55))
 	k.stars(18, rng, 0.95)
 	P.planet(k, 0.15, 0.8, 0.3, rgb(80, 160, 230))
@@ -323,7 +323,7 @@ A["Webkins Whirl"] = function(k)
 	end
 end
 
-A["Cup Hat"] = function(k)
+A["Cuphed"] = function(k)
 	k.sky(rgb(250, 230, 200), rgb(230, 200, 160))
 	k.ellipse(0.5, 0.78, 0.7, 0.12, rgb(255, 255, 255))
 	k.ellipse(0.5, 0.78, 0.55, 0.08, rgb(220, 230, 240))

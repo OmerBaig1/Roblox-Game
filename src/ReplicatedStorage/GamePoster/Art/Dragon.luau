@@ -194,7 +194,7 @@ A["Diablow"] = function(k)
 	end
 end
 
-A["Shades"] = function(k)
+A["Haydes"] = function(k)
 	k.sky(rgb(40, 10, 30), rgb(150, 30, 40))
 	flames(k, 0.95, 5, 1)
 	k.rect(0.5, 0.42, 0.7, 0.04, B)
@@ -207,7 +207,7 @@ A["Shades"] = function(k)
 	k.rect(0.88, 0.45, 0.06, 0.02, B, {rot = -15})
 end
 
-A["Bald Dude's Gate 3"] = function(k)
+A["Baldur's Gait 3"] = function(k)
 	k.sky(rgb(50, 40, 60), rgb(120, 90, 110))
 	local stone = rgb(120, 115, 125)
 	k.rect(0.12, 0.6, 0.18, 0.8, stone)

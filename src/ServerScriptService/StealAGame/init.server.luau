@@ -60,6 +60,7 @@ local playtimeFunction = Kit.func("ClaimPlaytime")
 local skipFunction = Kit.func("RequestSkip")
 local areaFunction = Kit.func("ClaimArea")
 local installedEvent = Kit.event("Installed")
+local revealEvent = Kit.event("Reveal") -- Legendary-and-up games revealed at your base: InstallReveal plays the cinematic
 local rewardEvent = Kit.event("RewardPopup")
 local alertEvent = Kit.event("Alert")
 local soundEvent = Kit.event("PlaySound")
@@ -266,7 +267,7 @@ local function makeRecord(level, gi, installTime, progress, r)
 	if not g then return nil end
 	r = math.clamp(math.floor(tonumber(r) or 1), 1, #C.RARITIES)
 	local info = C.RARITIES[r]
-	local rec = {Id = HttpService:GenerateGUID(false), L = level, G = gi, R = r, Name = g.Name, Rarity = info.Name, Color = info.Color, Income = C.gameIncome(level, r), InstallTime = installTime, Progress = progress or 0}
+	local rec = {Id = HttpService:GenerateGUID(false), L = level, G = gi, R = r, Name = g.Name, Rarity = info.Name, Color = info.Color, Income = C.gameIncome(level, r), InstallTime = installTime, Progress = progress or 0, Seen = true}
 	rec.Installed = rec.Progress >= rec.InstallTime
 	return rec
 end
@@ -293,7 +294,12 @@ local function newGame(level, gi, forcedRarity)
 	local r = forcedRarity or rollRarity(level)
 	local chanceFactor = (40 / L.Games[gi].Chance) ^ 0.3
 	local installTime = math.max(5, math.floor(L.InstallBase * chanceFactor * C.RARITY_INSTALL_MULT ^ (r - 1) + 0.5))
-	return makeRecord(level, gi, installTime, 0, r)
+	local rec = makeRecord(level, gi, installTime, 0, r)
+	-- a new game's rarity stays a secret until it has installed and its owner is home to see it (revealGame)
+	if rec then
+		rec.Seen = false
+	end
+	return rec
 end
 
 -- A save from before the expansion (no V) stored games as (old level 1-50, game 1-4): look the game up by name
@@ -317,6 +323,14 @@ local function labelText(rec, mode)
 	-- In the vault (and while you're carrying it out) the rarity stays a secret
 	if mode == "vault" then
 		return rec.Name
+	end
+	-- not revealed yet: no rarity, colour or earnings, only the name and what it's doing
+	if rec.Seen == false then
+		local head = '<font color="#b4b4c8">???</font>\n' .. rec.Name
+		if mode == "held" then
+			return head .. '\n<font color="#9fd8ff">Carrying \u{2022} put it in a case to install</font>'
+		end
+		return head .. (rec.Installed and '\n<font color="#ffd23c">Installed! Revealed when its owner is home</font>' or '\n<font color="#ffd23c">Installing...</font>')
 	end
 	local head = string.format('<font color="#%s">%s</font>\n%s', rec.Color:ToHex(), rec.Rarity, rec.Name)
 	if mode == "case" and rec.Installed and (rec.Factor or 1) < 1 then
@@ -354,11 +368,11 @@ local function addAura(item, rec)
 		light.Range = 7 + zi * 0.6
 		light.Brightness = 0.45 + zi * 0.07
 	end
-	-- Epic and up also get their own signature effect, drawn by each player's client while they're near it (RarityFx)
-	if zi >= 4 then
-		item:SetAttribute("FxRarity", zi)
-		item:AddTag("RarityFx")
-	end
+	-- every rarity has its own signature effect (subtle for Common, grand from Epic up) plus touches from the game's own
+	-- theme, drawn by each player's client while they're near it (RarityFx)
+	item:SetAttribute("FxRarity", zi)
+	item:SetAttribute("FxTheme", require(ReplicatedStorage:WaitForChild("GamePoster")).family(rec.Name) or "")
+	item:AddTag("RarityFx")
 	if zi < 3 then return end
 	local colors
 	if zi >= 10 then
@@ -410,6 +424,7 @@ local function addPosters(item, rec, hidden)
 end
 
 local function createItem(rec, hidden)
+	hidden = hidden or rec.Seen == false
 	local item = Instance.new("Part")
 	item.Name = rec.Name
 	item.Size = CasePackaging.size(rec.Name)
@@ -600,10 +615,11 @@ local function refreshSlotPrompts(plot, slot)
 		pr.ObjectText = rec and rec.Name or ("Case " .. slot.Index)
 	end
 	if rec then
+		local secret = rec.Seen == false
 		local value = sellValue(rec)
-		slot.SellPrompt:SetAttribute("SellValue", value)
-		slot.SellPrompt:SetAttribute("Installed", rec.Installed == true)
-		slot.SellPrompt.ActionText = "Sell for $" .. fmt(value)
+		slot.SellPrompt:SetAttribute("SellValue", not secret and value or nil)
+		slot.SellPrompt:SetAttribute("Installed", rec.Installed == true and not secret)
+		slot.SellPrompt.ActionText = secret and "Sell" or ("Sell for $" .. fmt(value))
 	end
 end
 
@@ -638,10 +654,12 @@ local function markFound(player, rec)
 end
 
 local function placeInSlot(plot, slot, item, rec)
-	if plot.Owner then
-		markFound(plot.Owner, rec)
+	if rec.Seen ~= false then
+		if plot.Owner then
+			markFound(plot.Owner, rec)
+		end
+		revealItem(item, rec)
 	end
-	revealItem(item, rec)
 	clearItemExtras(item)
 	item.CanCollide = false
 	item.Parent = slot.Model
@@ -2036,6 +2054,7 @@ end
 local function giveGame(player, minLevel, maxLevel, r)
 	local level = math.random(minLevel, maxLevel)
 	local rec = newGame(level, pickGame(level), r)
+	rec.Seen = true -- the reward pop-up shows its rarity
 	local plot = playerPlots[player]
 	local slot = plot and freeSlot(plot)
 	if slot then
@@ -2832,6 +2851,9 @@ fuseFunction.OnServerInvoke = function(player, ids)
 		if not rec then
 			return false, "One of those copies isn't yours any more"
 		end
+		if rec.Seen == false then
+			return false, "Take " .. rec.Name .. " home to reveal it first"
+		end
 		copies[i] = {Rec = rec, Slot = slot, Entry = entry}
 	end
 	local first = copies[1].Rec
@@ -2847,6 +2869,7 @@ fuseFunction.OnServerInvoke = function(player, ids)
 
 	-- the new copy first: if building it ever failed, nothing has been taken yet
 	local rec = newGame(first.L, first.G, nextR)
+	rec.Seen = true -- you chose this rarity at the machine
 	-- install progress carries over: three finished copies make a finished game
 	local share = 0
 	for _, c in ipairs(copies) do
@@ -2972,7 +2995,7 @@ end
 
 local function recToSave(rec, slotIndex)
 	-- I is only written for older builds to read: loading recalculates income, so a rebalance reaches every saved copy
-	return {L = rec.L, G = rec.G, R = rec.R, I = rec.Income, T = rec.InstallTime, P = math.floor(rec.Progress), S = slotIndex}
+	return {L = rec.L, G = rec.G, R = rec.R, I = rec.Income, T = rec.InstallTime, P = math.floor(rec.Progress), S = slotIndex, V = rec.Seen == false and 0 or nil}
 end
 
 local function collectSave(player)
@@ -3070,7 +3093,7 @@ if RunService:IsStudio() then
 	-- and real copies of a game in empty cases, for the fusing tests; "remove" takes back exactly the copies listed
 	local devCopies = ServerStorage:FindFirstChild("DevFuseCopies") or Instance.new("BindableFunction")
 	devCopies.Name = "DevFuseCopies"
-	devCopies.OnInvoke = function(player, action, name, r, count, installed)
+	devCopies.OnInvoke = function(player, action, name, r, count, installed, unseen)
 		local plot = playerPlots[player]
 		if action == "remove" then
 			local n = 0
@@ -3097,6 +3120,7 @@ if RunService:IsStudio() then
 				break
 			end
 			local rec = newGame(level, gi, r)
+			rec.Seen = unseen ~= true
 			if installed then
 				rec.Progress = rec.InstallTime
 				rec.Installed = true
@@ -3245,6 +3269,7 @@ local function restoreGames(player, plot, games)
 	for _, g in ipairs(games) do
 		local rec = makeRecord(tonumber(g.L), tonumber(g.G), tonumber(g.T) or 30, tonumber(g.P) or 0, tonumber(g.R) or 1)
 		if rec then
+			rec.Seen = tonumber(g.V) ~= 0 -- older saves have no V: everything they hold was already revealed
 			local slot = g.S and plot.Slots[tonumber(g.S)]
 			if slot and not slot.Item then
 				placeInSlot(plot, slot, createItem(rec), rec)
@@ -3467,12 +3492,14 @@ local function onPlayerAdded(player)
 			local data = playerData[player]
 			if type(saved.Found) == "table" then
 				for name, r in pairs(saved.Found) do
-					data.Found[name] = tonumber(r) or 1
+					name = C.RENAMED[name] or name -- a game that was renamed keeps its Index entry (best rarity wins)
+					data.Found[name] = math.max(data.Found[name] or 0, tonumber(r) or 1)
 				end
 			end
 			if type(saved.Claimed) == "table" then
 				for name, v in pairs(saved.Claimed) do
-					data.Claimed[name] = v == true
+					name = C.RENAMED[name] or name
+					data.Claimed[name] = data.Claimed[name] or v == true
 				end
 			end
 			data.DailyDay = tonumber(saved.DailyDay)
@@ -3559,6 +3586,7 @@ local function onPlayerAdded(player)
 	if plot then
 		plot.Bank = playerData[player].Bank or 0
 		restoreGames(player, plot, games)
+		plot.RevealAfter = os.clock() + 6 -- give the screen time to load before a reveal plays
 	end
 	playerData[player].Loaded = true
 	pushIndex(player)
@@ -3791,8 +3819,31 @@ local function fuseInfo(rec)
 	return {Rarity = info.Name, Color = info.Color:ToHex(), Earn = math.floor(C.gameIncome(rec.L, nextR) * (rec.Factor or 1)), Now = math.floor(rec.Income * (rec.Factor or 1))}
 end
 
+-- THE REVEAL: an installed game's rarity is lifted only while its owner is in their base. Everything that was hiding it
+-- (case art, label, aura, Index, sell prompt, lists) switches over here, once: rec.Seen is saved, so a game is never
+-- revealed twice and one still waiting survives leaving. Returns what the owner's screen needs to present it.
+local REVEAL_CINEMATIC = 5 -- Legendary and up get the full cinematic (InstallReveal); the rest the small toast
+local function revealGame(owner, rec, item, mode)
+	rec.Seen = true
+	rec.JustRevealed = true
+	if item then
+		revealItem(item, rec)
+		setItemLabel(item, rec, mode)
+	end
+	markFound(owner, rec)
+	return {Id = rec.Id, Name = rec.Name, Rarity = rec.Rarity, R = rec.R, Color = rec.Color:ToHex(), Level = rec.L, Income = math.floor(rec.Income * (rec.Factor or 1)), Item = item}
+end
+
 local function libraryEntry(rec, where)
 	local tier = not rec.Installed and skipTier(rec)
+	if rec.Seen == false then
+		-- not revealed yet: nothing in the list may give the rarity away (no colour, tier, fuse info or earnings)
+		return {
+			Id = rec.Id, SkipRobux = tier and tier.Steps * C.SKIP_ROBUX_PER_STEP or nil, Hidden = true,
+			Name = rec.Name, Rarity = "???", Color = "8c8ca0", Level = rec.L, Where = where,
+			Progress = math.floor(rec.Progress), InstallTime = rec.InstallTime, Carrying = where == "In your hands" or nil,
+		}
+	end
 	return {
 		Id = rec.Id, SkipRobux = tier and tier.Steps * C.SKIP_ROBUX_PER_STEP or nil,
 		Name = rec.Name, Rarity = rec.Rarity, Color = rec.Color:ToHex(), Level = rec.L, Where = where,
@@ -3824,6 +3875,11 @@ task.spawn(function()
 			if owner then
 				local income = 0
 				local installing, installed, ranked = {}, {}, {}
+				local ownerRoot = getRoot(owner)
+				local ownerData = playerData[owner]
+				local home = ownerRoot ~= nil and ownerData ~= nil and ownerData.Loaded == true and now >= (plot.RevealAfter or 0)
+					and Base.insidePlot(plot, ownerRoot.Position)
+				local reveals = {}
 				local function tick(rec, item, where)
 					local factor = levelFactor(owner, rec)
 					if factor ~= (rec.Factor or 1) then
@@ -3838,14 +3894,22 @@ task.spawn(function()
 						if rec.Progress >= rec.InstallTime then
 							rec.Progress = rec.InstallTime
 							rec.Installed = true
-							installedEvent:FireClient(owner, {Name = rec.Name, Rarity = rec.Rarity, R = rec.R, Color = rec.Color:ToHex(), Income = math.floor(rec.Income * (rec.Factor or 1))})
-							if item then
-								celebrate(item, rec, where ~= "In your hands")
+							if rec.Seen ~= false then
+								installedEvent:FireClient(owner, {Name = rec.Name, Rarity = rec.Rarity, R = rec.R, Color = rec.Color:ToHex(), Income = math.floor(rec.Income * (rec.Factor or 1))})
+								if item then
+									celebrate(item, rec, where ~= "In your hands")
+								end
+							elseif not home then
+								-- away: only that it's done, never what it is
+								notify(owner, rec.Name .. " finished installing! Go home to see what you got.", GREEN)
 							end
 						end
 						if item then
 							setItemLabel(item, rec, where == "In your hands" and "held" or "case")
 						end
+					end
+					if rec.Installed and rec.Seen == false and home then
+						table.insert(reveals, revealGame(owner, rec, item, where == "In your hands" and "held" or "case"))
 					end
 					if rec.Installed then
 						table.insert(installed, libraryEntry(rec, where))
@@ -3861,8 +3925,11 @@ task.spawn(function()
 						tick(rec, slot.Item, "Case " .. i)
 						if rec.Installed then
 							income += rec.Income * (rec.Factor or 1)
-							table.insert(ranked, rec)
-							if not was then
+							if rec.Seen ~= false then
+								table.insert(ranked, rec) -- the podium would give an unrevealed game away
+							end
+							if not was or rec.JustRevealed then
+								rec.JustRevealed = nil
 								refreshSlotPrompts(plot, slot)
 							end
 						end
@@ -3871,6 +3938,26 @@ task.spawn(function()
 				for _, e in ipairs(heldList(owner)) do
 					if e.Kind == "own" then
 						tick(e.Data, e.Item, "In your hands")
+					end
+				end
+				if #reveals > 0 then
+					-- smallest first, so a batch builds up to its best game
+					table.sort(reveals, function(a, b) return a.R < b.R end)
+					local big = {}
+					for _, rv in ipairs(reveals) do
+						local item = rv.Item
+						rv.Item = nil
+						if rv.R >= REVEAL_CINEMATIC then
+							table.insert(big, rv)
+						else
+							installedEvent:FireClient(owner, rv)
+							if item and item.Parent then
+								celebrate(item, {Color = Color3.fromHex(rv.Color), R = rv.R}, true)
+							end
+						end
+					end
+					if #big > 0 then
+						revealEvent:FireClient(owner, big)
 					end
 				end
 				income *= moneyMult(owner)
@@ -3896,7 +3983,7 @@ task.spawn(function()
 				Base.updatePodium(plot, top)
 
 				table.sort(installing, function(a, b) return (a.InstallTime - a.Progress) < (b.InstallTime - b.Progress) end)
-				table.sort(installed, function(a, b) return a.Income > b.Income end)
+				table.sort(installed, function(a, b) return (a.Income or -1) > (b.Income or -1) end)
 				-- only when something changed, plus every few seconds for a client script that was still loading
 				local library = {Installing = installing, Installed = installed, IncomePerSecond = income}
 				local libraryKey = owner.UserId .. HttpService:JSONEncode(library)

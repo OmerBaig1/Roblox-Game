@@ -40,7 +40,7 @@ A["Frostpunch"] = function(k, rng)
 	end
 	P.lightning(k, 0.45, 0.4, 0.6, W)
 end
-A["Ice Slippers"] = function(k, rng)
+A["Ice Slimber"] = function(k, rng)
 	-- two climbers skidding helplessly across a frozen lake in fluffy slippers
 	snowy(k, rng)
 	k.ellipse(0.5, 0.82, 0.9, 0.16, ICE)
@@ -62,7 +62,7 @@ A["The Long Darkish"] = function(k, rng)
 	k.circle(0.58, 0.68, 0.1, rgb(255, 210, 120), {t = 0.4})
 	k.circle(0.58, 0.68, 0.04, rgb(255, 230, 150))
 end
-A["Snowboard Dudes"] = function(k, rng)
+A["SSX Tacky"] = function(k, rng)
 	-- a boarder flipping off a jump, goggles flashing
 	snowy(k, rng, rgb(70, 160, 255), rgb(230, 245, 255))
 	k.rect(0.3, 0.75, 0.6, 0.12, SNOW, {rot = -20})
@@ -86,7 +86,7 @@ A["Club Pengwin"] = function(k, rng)
 		k.rect(0.5, 0.15, 0.6, 0.008, ({rgb(255, 120, 200), rgb(120, 220, 255), rgb(255, 230, 120)})[i % 3 + 1], {rot = i * 30, t = 0.4})
 	end
 end
-A["Glacier Glide"] = function(k, rng)
+A["Untitled Moose Game"] = function(k, rng)
 	-- a seal sliding down a glittering glacier
 	snowy(k, rng)
 	k.rect(0.5, 0.6, 1.1, 0.3, ICE, {rot = 18})
@@ -119,7 +119,7 @@ A["Steep Slopes"] = function(k, rng)
 	P.person(k, 0.5, 0.55, 0.55, rgb(230, 50, 60), rgb(230, 190, 160), rgb(40, 40, 60))
 	k.rect(0.5, 0.6, 0.3, 0.015, rgb(255, 210, 40), {rot = 35})
 end
-A["Yeti Spaghetti"] = function(k, rng)
+A["It Takes Glue"] = function(k, rng)
 	-- a yeti slurping a mountain of spaghetti in a cosy lodge
 	k.sky(rgb(150, 90, 60), rgb(200, 130, 80))
 	k.rect(0.5, 0.85, 1, 0.3, rgb(120, 70, 40))
@@ -132,7 +132,7 @@ A["Yeti Spaghetti"] = function(k, rng)
 	k.circle(0.56, 0.68, 0.05, rgb(200, 40, 30))
 	k.rect(0.5, 0.55, 0.01, 0.15, rgb(255, 210, 120))
 end
-A["Frozen Throne Wars"] = function(k, rng)
+A["Wartcraft III: The Frozen Throne"] = function(k, rng)
 	-- an ice throne on a peak, armies of snowmen marching towards it
 	snowy(k, rng, rgb(40, 60, 120), rgb(140, 170, 220))
 	k.rect(0.5, 0.35, 0.16, 0.24, ICE, {t = 0.1})
@@ -146,7 +146,7 @@ A["Frozen Throne Wars"] = function(k, rng)
 		k.rect(x, 0.69, 0.04, 0.02, B)
 	end
 end
-A["Avalanche Ave"] = function(k, rng)
+A["Only Uphill"] = function(k, rng)
 	-- a wall of snow pouring down a village street, a mailbox flying
 	k.sky(rgb(130, 190, 240), rgb(220, 235, 255))
 	k.circle(0.5, -0.05, 1.2, SNOW)
@@ -157,7 +157,7 @@ A["Avalanche Ave"] = function(k, rng)
 	k.rect(0.7, 0.4, 0.06, 0.04, rgb(60, 90, 200), {rot = 40})
 	k.text(0.3, 0.35, 0.3, 0.1, "RUMBLE", rgb(120, 140, 180), {stroke = true})
 end
-A["Abominable Snowball"] = function(k, rng)
+A["Terrarium"] = function(k, rng)
 	-- a giant snowball rolling downhill, a yeti's surprised face poking out
 	snowy(k, rng)
 	k.circle(0.5, 0.56, 0.6, SNOW)

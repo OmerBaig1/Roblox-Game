@@ -34,7 +34,7 @@ A["Chrono Trigger Happy"] = function(k, rng)
 	end
 	P.person(k, 0.5, 0.56, 0.55, rgb(230, 60, 60), rgb(230, 190, 160), rgb(40, 60, 140))
 end
-A["Braid Braid"] = function(k, rng)
+A["Braided"] = function(k, rng)
 	-- a giant golden braid tied in a knot through time, a little hero climbing it
 	cosmos(k, rng, rgb(60, 40, 90), rgb(240, 160, 120))
 	for i = 0, 7 do
@@ -82,7 +82,7 @@ A["Timesplitters Splat"] = function(k, rng)
 		k.circle(0.2 + (i - 1) * 0.3, 0.45, 0.12, ({rgb(255, 80, 120), rgb(80, 255, 140), rgb(255, 210, 60)})[i], {t = 0.2})
 	end
 end
-A["Infinity Gauntlet Run"] = function(k, rng)
+A["Grand Theft Avocado V"] = function(k, rng)
 	-- a glowing gauntlet set with six stones, a runner chasing it across space
 	cosmos(k, rng)
 	k.rect(0.6, 0.48, 0.3, 0.36, GOLD, {round = 0.2})
@@ -104,7 +104,7 @@ A["The Last of Uz"] = function(k, rng)
 	P.person(k, 0.42, 0.9, 0.5, rgb(90, 70, 50), rgb(230, 190, 160), rgb(60, 70, 90))
 	P.person(k, 0.55, 0.9, 0.4, rgb(150, 60, 60), rgb(230, 190, 160), rgb(60, 70, 90))
 end
-A["Mind Craft Infinite"] = function(k, rng)
+A["Doorz"] = function(k, rng)
 	-- a block brain floating in space, building endless block worlds around it
 	cosmos(k, rng)
 	P.brain(k, 0.5, 0.45, 1.8)
@@ -113,7 +113,7 @@ A["Mind Craft Infinite"] = function(k, rng)
 		P.sq(k, 0.5 + math.cos(a) * 0.36, 0.48 + math.sin(a) * 0.3, 0.07, ({rgb(110, 190, 80), rgb(140, 100, 60), rgb(150, 150, 160)})[i % 3 + 1])
 	end
 end
-A["Final Boss Rush"] = function(k, rng)
+A["Super Mario Bruhs 64"] = function(k, rng)
 	-- a line of every boss in silhouette, a tiny hero standing before them
 	cosmos(k, rng, rgb(60, 0, 20), rgb(150, 30, 60))
 	for i = 0, 5 do
@@ -123,7 +123,7 @@ A["Final Boss Rush"] = function(k, rng)
 	end
 	P.person(k, 0.5, 0.92, 0.4, W, rgb(230, 190, 160), rgb(60, 120, 230))
 end
-A["Game of the Year Edition"] = function(k, rng)
+A["Pocketmon Scarlett"] = function(k, rng)
 	-- a golden trophy shaped like a game controller, laurels and confetti
 	cosmos(k, rng, rgb(40, 20, 60), rgb(120, 60, 30))
 	k.rect(0.5, 0.82, 0.24, 0.08, GOLD)
@@ -137,7 +137,7 @@ A["Game of the Year Edition"] = function(k, rng)
 	end
 	k.text(0.5, 0.18, 0.5, 0.1, "GOTY", W, {stroke = true})
 end
-A["Steal a Game 2"] = function(k, rng)
+A["Roblocks"] = function(k, rng)
 	-- the sequel: the Game Vault itself floating in space, a hero running out with a glowing game case
 	cosmos(k, rng, rgb(30, 10, 60), rgb(255, 120, 200))
 	k.rect(0.5, 0.45, 0.5, 0.34, rgb(120, 95, 235))

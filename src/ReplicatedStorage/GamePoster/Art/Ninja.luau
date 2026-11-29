@@ -189,7 +189,7 @@ A["Total Bore: Shogun"] = function(k)
 	P.zzz(k, 0.68, 0.32, 1.3, rgb(80, 80, 120))
 end
 
-A["Samurai Slowdown"] = function(k)
+A["Samurai Showdown"] = function(k)
 	k.sky(rgb(255, 200, 150), rgb(255, 235, 200))
 	k.rect(0.5, 0.92, 1.04, 0.16, rgb(140, 170, 100))
 	local shell = rgb(170, 110, 60)

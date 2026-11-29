@@ -33,7 +33,7 @@ end
 
 local A = {}
 
-A["Carnival Clash"] = function(k, rng)
+A["Gang Beets"] = function(k, rng)
 	-- two bumper cars crashing under the carnival lights
 	midway(k, rng)
 	P.kart(k, 0.33, 0.72, 1.2, rgb(255, 80, 120))
@@ -41,7 +41,7 @@ A["Carnival Clash"] = function(k, rng)
 	P.star(k, 0.5, 0.62, 0.14, GOLD)
 	k.text(0.5, 0.3, 0.4, 0.12, "BONK!", W, {stroke = true})
 end
-A["Whack-a-Moe"] = function(k, rng)
+A["Jello Neighbor"] = function(k, rng)
 	-- a mallet coming down on a startled mole popping out of a hole
 	midway(k, rng)
 	k.rect(0.5, 0.8, 0.8, 0.14, rgb(200, 40, 60), {round = 0.2})
@@ -53,13 +53,13 @@ A["Whack-a-Moe"] = function(k, rng)
 	k.rect(0.7, 0.4, 0.04, 0.3, rgb(140, 90, 50), {rot = -40})
 	k.rect(0.6, 0.3, 0.16, 0.1, RED, {rot = -40, round = 0.2})
 end
-A["Funhouse Frenzy"] = function(k, rng)
+A["Grannie"] = function(k, rng)
 	-- a giant laughing clown mouth as the funhouse door, the floor tilting
 	midway(k, rng)
 	clownFace(k, 0.5, 0.48, 1.4)
 	k.rect(0.5, 0.86, 1.1, 0.12, rgb(255, 210, 60), {rot = 8})
 end
-A["Cotton Candy Crush"] = function(k, rng)
+A["Cut the Soap"] = function(k, rng)
 	-- a fluffy pink cotton-candy cloud squashing a ticket booth
 	midway(k, rng)
 	k.rect(0.5, 0.78, 0.3, 0.2, RED)
@@ -68,7 +68,7 @@ A["Cotton Candy Crush"] = function(k, rng)
 	end
 	k.rect(0.5, 0.72, 0.015, 0.25, W)
 end
-A["Ring Toss Royale"] = function(k, rng)
+A["PUBG: Puddlegrounds"] = function(k, rng)
 	-- golden rings flying towards a crown of bottles
 	midway(k, rng)
 	for i = 0, 5 do
@@ -80,7 +80,7 @@ A["Ring Toss Royale"] = function(k, rng)
 	end
 	k.text(0.5, 0.12, 0.3, 0.1, "\u{1F451}", W)
 end
-A["Mirror Maze Madness"] = function(k, rng)
+A["Getting Over It With Bennett Toddy"] = function(k, rng)
 	-- a hero reflected a dozen times in a maze of mirrors
 	k.sky(rgb(120, 200, 255), rgb(220, 150, 255))
 	for i = 0, 4 do
@@ -97,7 +97,7 @@ A["Circus Charlie Horse"] = function(k, rng)
 	k.circle(0.66, 0.38, 0.08, rgb(140, 90, 60))
 	k.ellipse(0.5, 0.54, 0.32, 0.05, rgb(255, 170, 220))
 end
-A["Clown Car Kart"] = function(k, rng)
+A["Splash Team Racing"] = function(k, rng)
 	-- a tiny car with far too many clowns spilling out
 	k.sky(rgb(255, 210, 120), rgb(255, 150, 190))
 	P.kart(k, 0.5, 0.75, 1.2, rgb(255, 210, 40))
@@ -105,7 +105,7 @@ A["Clown Car Kart"] = function(k, rng)
 		clownFace(k, 0.25 + i * 0.12, 0.45 - math.sin(i / 4 * math.pi) * 0.18, 0.4)
 	end
 end
-A["Trapeze Tycoon"] = function(k, rng)
+A["The Slims"] = function(k, rng)
 	-- an acrobat flying between trapezes, cash raining from the big top
 	k.sky(rgb(60, 30, 100), rgb(170, 60, 120))
 	for _, x in ipairs({0.2, 0.8}) do
@@ -117,7 +117,7 @@ A["Trapeze Tycoon"] = function(k, rng)
 		k.rect(rng:NextNumber(0.1, 0.9), rng:NextNumber(0.55, 0.95), 0.06, 0.03, rgb(80, 180, 90), {rot = rng:NextNumber(-30, 30)})
 	end
 end
-A["Juggle Juggernaut"] = function(k, rng)
+A["Shovel Night"] = function(k, rng)
 	-- a huge strongman juggling cannonballs, flowers and a piano
 	k.sky(rgb(255, 160, 80), rgb(150, 60, 110))
 	k.rect(0.5, 0.75, 0.3, 0.4, rgb(230, 180, 150), {round = 0.3})
@@ -129,7 +129,7 @@ A["Juggle Juggernaut"] = function(k, rng)
 		k.circle(0.5 + math.cos(a) * 0.32, 0.32 - math.sin(a) * 0.16, 0.1, ({rgb(40, 40, 50), rgb(255, 120, 200), GOLD, rgb(80, 180, 255)})[i + 1])
 	end
 end
-A["Lion Tamer Legends"] = function(k, rng)
+A["Marvel's Spider-Can"] = function(k, rng)
 	-- a lion leaping through a flaming hoop, the tamer's whip cracking
 	k.sky(rgb(120, 30, 50), rgb(255, 140, 70))
 	k.circle(0.55, 0.45, 0.36, rgb(255, 140, 30))
@@ -139,7 +139,7 @@ A["Lion Tamer Legends"] = function(k, rng)
 	P.eyes(k, 0.55, 0.43, 0.02, 0.035)
 	P.person(k, 0.15, 0.85, 0.55, RED, rgb(230, 190, 160), W)
 end
-A["Human Cannonball Club"] = function(k, rng)
+A["Catman: Arkham Asylum"] = function(k, rng)
 	-- a daredevil in a helmet blasting out of a striped cannon
 	k.sky(rgb(80, 160, 240), rgb(255, 220, 160))
 	k.rect(0.25, 0.75, 0.34, 0.14, RED, {rot = -35, round = 0.3})

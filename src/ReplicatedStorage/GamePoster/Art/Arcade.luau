@@ -181,7 +181,7 @@ A["Space Raiders"] = function(k, rng)
 	k.text(0.66, 0.72, 0.1, 0.12, "$", rgb(60, 140, 60))
 end
 
-A["Froggo"] = function(k)
+A["Froggerz"] = function(k)
 	k.sky(rgb(60, 140, 200), rgb(40, 100, 160))
 	local log = rgb(140, 95, 55)
 	k.rect(0.25, 0.3, 0.45, 0.1, log, {round = 0.5})

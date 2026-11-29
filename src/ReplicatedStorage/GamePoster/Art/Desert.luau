@@ -58,7 +58,7 @@ A["Tomb Rater"] = function(k, rng)
 	k.rect(0.72, 0.75, 0.18, 0.14, GOLD, {round = 0.1})
 end
 -- Camel Kart: a camel in a go-kart racing past pyramids
-A["Camel Kart"] = function(k, rng)
+A["Mario Partee"] = function(k, rng)
 	desert(k)
 	pyramid(k, 0.25, 0.75, 0.8)
 	pyramid(k, 0.8, 0.72, 0.6)
@@ -70,7 +70,7 @@ A["Camel Kart"] = function(k, rng)
 	k.circle(0.64, 0.33, 0.012, B)
 end
 -- Desert Strife: two tanks squaring off in a sandstorm
-A["Desert Strife"] = function(k, rng)
+A["Dessert Strike"] = function(k, rng)
 	desert(k, rgb(230, 140, 70), rgb(250, 210, 150))
 	for _, s in ipairs({-1, 1}) do
 		local x = 0.5 + s * 0.25
@@ -84,7 +84,7 @@ A["Desert Strife"] = function(k, rng)
 	P.star(k, 0.5, 0.6, 0.12, rgb(255, 200, 60))
 end
 -- Oasis Odyssey: a caravan winding towards a lush oasis under the moon
-A["Oasis Odyssey"] = function(k, rng)
+A["Fallout: New Vegans"] = function(k, rng)
 	desert(k, rgb(40, 40, 110), rgb(230, 130, 110))
 	k.stars(14, rng, 0.4)
 	P.moon(k, 0.2, 0.18, 0.12, rgb(40, 40, 110))
@@ -97,7 +97,7 @@ A["Oasis Odyssey"] = function(k, rng)
 	end
 end
 -- Assassin's Greed: Oranges: a hooded figure on an obelisk juggling oranges
-A["Assassin's Greed: Oranges"] = function(k, rng)
+A["Assassin's Greed: Origins"] = function(k, rng)
 	desert(k)
 	k.rect(0.5, 0.6, 0.12, 0.7, STONE)
 	k.rect(0.5, 0.22, 0.12, 0.06, GOLD, {rot = 45})
@@ -108,7 +108,7 @@ A["Assassin's Greed: Oranges"] = function(k, rng)
 	end
 end
 -- The Mummy's Cursor: a mummy hand reaching out of a sarcophagus for a giant mouse cursor
-A["The Mummy's Cursor"] = function(k, rng)
+A["Bendy and the Pink Machine"] = function(k, rng)
 	k.sky(rgb(40, 30, 50), rgb(90, 70, 60))
 	k.rect(0.45, 0.7, 0.34, 0.5, GOLD, {round = 0.3})
 	k.rect(0.45, 0.7, 0.26, 0.42, LAPIS, {round = 0.3})
@@ -121,7 +121,7 @@ A["The Mummy's Cursor"] = function(k, rng)
 	k.rect(0.8, 0.2, 0.06, 0.11, B, {rot = -25, t = 0.85})
 end
 -- Pharaoh Phone: a golden smartphone shaped like a sarcophagus, hieroglyph apps on the screen
-A["Pharaoh Phone"] = function(k, rng)
+A["Clash of Clams"] = function(k, rng)
 	k.sky(rgb(255, 210, 120), rgb(190, 120, 60))
 	k.rect(0.5, 0.52, 0.42, 0.78, GOLD, {round = 0.15})
 	k.rect(0.5, 0.52, 0.34, 0.64, rgb(30, 40, 90), {round = 0.1})
@@ -132,7 +132,7 @@ A["Pharaoh Phone"] = function(k, rng)
 	end
 end
 -- Pyramid Head Start: a runner bursting out of the blocks at the foot of a pyramid
-A["Pyramid Head Start"] = function(k, rng)
+A["Hitmann"] = function(k, rng)
 	desert(k)
 	pyramid(k, 0.55, 0.78, 1.5)
 	k.rect(0.5, 0.85, 1, 0.04, W)
@@ -155,7 +155,7 @@ A["Age of Mythologee"] = function(k, rng)
 	end
 end
 -- Scarab Smash: a giant golden scarab beetle rolling a sun across the desert
-A["Scarab Smash"] = function(k, rng)
+A["Brawl Stairs"] = function(k, rng)
 	desert(k, rgb(255, 140, 60), rgb(255, 220, 160))
 	k.circle(0.32, 0.58, 0.36, rgb(255, 120, 40))
 	k.ellipse(0.66, 0.66, 0.3, 0.22, rgb(30, 120, 110))
@@ -167,7 +167,7 @@ A["Scarab Smash"] = function(k, rng)
 	k.rect(0.66, 0.56, 0.2, 0.03, GOLD)
 end
 -- Sunsinger of Ra: a falcon-headed singer with a sun disc for a halo, notes rising into the sky
-A["Sunsinger of Ra"] = function(k, rng)
+A["Guitar Zero"] = function(k, rng)
 	k.sky(rgb(255, 120, 60), rgb(255, 210, 120))
 	k.circle(0.5, 0.3, 0.38, rgb(255, 80, 30))
 	k.circle(0.5, 0.3, 0.28, rgb(255, 160, 50))

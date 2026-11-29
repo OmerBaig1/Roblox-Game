@@ -542,7 +542,7 @@ C.ZONES = {
 	{
 		Name = "Bargain Basement", Rarity = "Common", Color = rgb(190, 190, 190), Accent = rgb(255, 210, 60), Wall = rgb(255, 190, 110),
 		Stores = {
-			{"Bargain Bin", {"Pang", "Wee Sports Bowling", "Marco Kart"}},
+			{"Bargain Bin", {"Pongg", "Wee Sports Bowling", "Mario Kartz"}},
 			{"Dollar Disc Depot", {"Flappy Bard", "Cookie Klicker", "Temple Ruin"}},
 			{"Thrift Game Shack", {"FIFO Soccer 98", "Golf With Your Foes", "Rusty League"}},
 			{"Clearance Corner", {"Saleway Surfers", "Pac-Can", "Tetrus"}},
@@ -559,7 +559,7 @@ C.ZONES = {
 			{"Retro Pixel Shop", {"Super Mario Bruhs", "The Legend of Zelma", "Pocketmon Red"}},
 			{"Joystick Junction", {"Sweet Fighter II", "Monkey Kong", "Galagoo"}},
 			{"Cartridge Castle", {"Sanic the Hedgehog", "Castlevanilla", "Metro-Void"}},
-			{"High Score Hall", {"Space Raiders", "Froggo", "Mega Dan"}},
+			{"High Score Hall", {"Space Raiders", "Froggerz", "Mega Dan"}},
 			{"Neon Arcade Alley", {"Prance Prance Revolution", "Mortal Wombat", "Crash Bandicoop"}},
 		},
 		Levels = {
@@ -571,10 +571,10 @@ C.ZONES = {
 		Name = "Toy Town", Rarity = "Rare", Color = rgb(60, 130, 255), Accent = rgb(255, 90, 90), Wall = rgb(255, 225, 90),
 		Stores = {
 			{"Toy Box Arcade", {"Fall Toys", "Puppy Playtime", "Kirbo's Dream Land"}},
-			{"Brick Builder Bazaar", {"Minecrate", "Blocko Galaxy Wars", "Fortnut"}},
+			{"Brick Builder Bazaar", {"Minecrate", "LEGGO Star Warz", "Fortnut"}},
 			{"Marble Run Mart", {"Bayblade Burst", "Super Donkey Ball", "Katamari Dramacy"}},
 			{"Plushie Palace", {"Five Nights at Teddy's", "Plushmon Go", "Webkins Whirl"}},
-			{"Wind-Up Workshop", {"Cup Hat", "Wayman Legends", "Little Big Plant"}},
+			{"Wind-Up Workshop", {"Cuphed", "Wayman Legends", "Little Big Plant"}},
 		},
 		Levels = {
 			{Name = "Toy Box Playroom", Len = 350, Width = 120, Theme = {Floor = M.Rubber, FloorColor = rgb(96, 196, 124), Wall = M.Plastic, WallColor = rgb(255, 222, 92), Trim = rgb(80, 160, 255), Accent = rgb(255, 90, 90), Light = rgb(255, 245, 225), Props = {"teddy", "toyblock", "bigball"}, Panel = M.Plastic}},
@@ -587,8 +587,8 @@ C.ZONES = {
 			{"Pirate Cove Games", {"Sea of Robbers", "Assassin's Greed: Black Flag", "Pirates of the Carrot-bean"}},
 			{"Treasure Map Traders", {"Uncharred", "Skull and Phones", "One Peace"}},
 			{"Shipwreck Shop", {"Subnaughtica", "Daft Raft", "Battleshrimp"}},
-			{"Parrot's Perch", {"Angry Parrots", "The Secret of Donkey Island", "Sid Meier's Parrots!"}},
-			{"Black Flag Bazaar", {"Pirate 102", "Port Royalty", "Sea Hogs"}},
+			{"Parrot's Perch", {"Angry Birbs", "The Secret of Donkey Island", "Sid Meier's Parrots!"}},
+			{"Black Flag Bazaar", {"Pirate 102", "Port Royalty", "Sea Dawgs"}},
 		},
 		Levels = {
 			{Name = "Treasure Beach", Len = 350, Width = 120, Theme = {Floor = M.Sand, FloorColor = rgb(240, 214, 150), Wall = M.WoodPlanks, WallColor = rgb(122, 82, 50), Trim = rgb(255, 205, 60), Accent = rgb(60, 170, 220), Light = rgb(255, 240, 200), Props = {"palm", "barrel", "chest"}, Panel = M.Wood}},
@@ -599,9 +599,9 @@ C.ZONES = {
 		Name = "Haunted Crypt", Rarity = "Legendary", Color = rgb(255, 170, 0), Accent = rgb(120, 255, 120), Wall = rgb(175, 135, 235),
 		Stores = {
 			{"Haunted Game Crypt", {"Resident Weevil", "Ghostdusters", "Luigo's Mansion"}},
-			{"Spooky Swap Shop", {"Phasmophonia", "Dead by Midnight", "Little Nightmarez"}},
+			{"Spooky Swap Shop", {"Phasmophonia", "Dead by Daylite", "Little Nightmarez"}},
 			{"Graveyard Games", {"Left 4 Bread", "Pants vs. Zombies", "Dying Lite"}},
-			{"Phantom Pixels", {"Silent Bill", "Outpast", "Amnesiac"}},
+			{"Phantom Pixels", {"Silent Bill", "Outpast", "Amnesia: The Dark Dissent"}},
 			{"Vampire Vault", {"Vampire Thrivers", "Floodborne", "Vampurr"}},
 		},
 		Levels = {
@@ -612,10 +612,10 @@ C.ZONES = {
 	{
 		Name = "Cyber City", Rarity = "Mythic", Color = rgb(255, 50, 90), Accent = rgb(150, 120, 255), Wall = rgb(80, 115, 200),
 		Stores = {
-			{"Neon Cyber Mart", {"Cyberpunk 2078", "Ghostjogger", "Deus Next"}},
+			{"Neon Cyber Mart", {"Cyberpunk 2078", "Ghostrunna", "Deus Next"}},
 			{"Circuit City Games", {"Overwash", "Valorent", "Apex Legendz"}},
 			{"Hologram House", {"Portul", "Half-Lite", "Hallo"}},
-			{"Data Stream Depot", {"Watch Hogs", "Counter-Stroke", "Dentistry"}},
+			{"Data Stream Depot", {"Watch Hogs", "Counter-Stroke", "Dentiny"}},
 			{"Synthwave Store", {"Hotline Maimi", "Beet Saber", "Geometry Splash"}},
 		},
 		Levels = {
@@ -629,7 +629,7 @@ C.ZONES = {
 			{"Ninja Dojo Games", {"Ghost of Sushima", "Ninja Garden", "Root Ninja"}},
 			{"Bamboo Blade Shop", {"Sekiwo: Shadows Die Thrice", "Shadow Bite 2", "Naru-toe Storm"}},
 			{"Lantern Lane Games", {"Okamee", "Gemshin Impact", "Cooking Mamma"}},
-			{"Shogun Supply", {"Total Bore: Shogun", "Samurai Slowdown", "Ni-Oh No"}},
+			{"Shogun Supply", {"Total Bore: Shogun", "Samurai Showdown", "Ni-Oh No"}},
 			{"Cherry Blossom Shop", {"Tekkon 8", "Super Smush Bros", "Splatune"}},
 		},
 		Levels = {
@@ -657,7 +657,7 @@ C.ZONES = {
 			{"Dragon's Hoard", {"The Elder Trolls: Skyrim", "Spyrow", "Dragon Quest-ion"}},
 			{"Lava Lair Games", {"Dark Soles", "Elden Ding", "Cod of War"}},
 			{"Wyvern Wares", {"Monster Hunger", "How to Drain Your Dragon", "Dragon's Dog-ma"}},
-			{"Ember Emporium", {"Diablow", "Shades", "Bald Dude's Gate 3"}},
+			{"Ember Emporium", {"Diablow", "Haydes", "Baldur's Gait 3"}},
 			{"Hoard Keeper's Haven", {"World of Warcrafts", "Final Fanta-sea", "The Twitcher 3"}},
 		},
 		Levels = {
@@ -671,9 +671,9 @@ C.ZONES = {
 			{"Galactic Game Station", {"No Man's Pie", "Starfeld", "Star Bores"}},
 			{"Nebula Nook", {"Among Bus", "Outer Mild", "Herbal Space Program"}},
 			{"Black Hole Bazaar", {"Bed Space", "Hallo Infinite", "Elite Dangerless"}},
-			{"Starlight Archive", {"Super Marco Galaxy", "Ratchet & Crank", "Metro-Void Prime"}},
+			{"Starlight Archive", {"Super Mario Galaxee", "Ratchet & Crank", "Metro-Void Prime"}},
 			-- the 4th game is the rarest of the original vault
-			{"The Forbidden Archive", {"Grand Theft Avocado VI", "Half-Lite 3", "Steal a Brainrut", "Devil May Nubs V"}},
+			{"The Forbidden Archive", {"Grand Theft Avocado VI", "Half-Lite: Alex", "Steal a Brainrut", "Devil May Cri V"}},
 		},
 		Levels = {
 			{Name = "Galactic Space Station", Len = 350, Width = 116, Theme = {Floor = M.Metal, FloorColor = rgb(182, 188, 204), Wall = M.SmoothPlastic, WallColor = rgb(222, 226, 240), Trim = rgb(60, 70, 96), Accent = rgb(90, 170, 255), Light = rgb(200, 225, 255), Props = {"rocket", "planet", "holo"}, Panel = M.DiamondPlate, Portholes = true}},
@@ -688,91 +688,91 @@ C.ZONES = {
 		Name = "Sunken Atlantis", Rarity = "Mythic", Color = rgb(255, 50, 90), Accent = rgb(60, 220, 230), Wall = rgb(60, 180, 210),
 		Levels = {
 			{Name = "Coral Reef Arcade", Len = 320, Width = 120, Theme = {Floor = M.Sand, FloorColor = rgb(232, 222, 182), Wall = M.Limestone, WallColor = rgb(118, 200, 208), Trim = rgb(255, 240, 210), Accent = rgb(255, 120, 100), Light = rgb(150, 230, 255), Props = {"coral", "shell", "coral"}, Panel = M.Pebble, Bubbles = true},
-				Games = {"Finding Nemoji", "Subway Sharks", "Bioshark Infinite", "Abzoo", "Ecco the Dolphone", "Feeding Frenzy Fries"}},
+				Games = {"Finding Nemoji", "Jetpack Toyride", "Hungry Shark Evilution", "Abzoo", "Ecco the Dolphone", "Feeding Frenzie"}},
 			{Name = "Poseidon's Throne Room", Len = 380, Width = 120, Theme = {Floor = M.Marble, FloorColor = rgb(240, 246, 255), Wall = M.Marble, WallColor = rgb(50, 186, 208), Trim = rgb(255, 200, 60), Accent = rgb(255, 200, 60), Light = rgb(170, 245, 255), Props = {"column", "urn", "coral"}, Panel = M.Glacier, Throne = true},
-				Games = {"God of Water", "Trident Turismo", "Kraken Krossing", "Assassin's Greed: Odd-yssey", "Tide Hunter Online", "Tsunami Dash"}},
+				Games = {"Undertail", "Grand Turismo", "Crossy Toad", "Assassin's Greed: Odd-yssey", "League of Leggings", "Chill Climb Racing"}},
 		},
 	},
 	{
 		Name = "Desert Pyramids", Rarity = "Mythic", Color = rgb(255, 50, 90), Accent = rgb(40, 170, 160), Wall = rgb(220, 180, 120),
 		Levels = {
 			{Name = "Oasis Bazaar", Len = 300, Width = 116, Theme = {Floor = M.Sand, FloorColor = rgb(240, 212, 152), Wall = M.Sandstone, WallColor = rgb(220, 180, 122), Trim = rgb(40, 170, 160), Accent = rgb(40, 170, 160), Light = rgb(255, 230, 180), Props = {"palm", "urn", "crate"}, Panel = M.Fabric, Awnings = true},
-				Games = {"Prince of Pursia", "Tomb Rater", "Camel Kart", "Desert Strife", "Oasis Odyssey", "Assassin's Greed: Oranges"}},
+				Games = {"Prince of Pursia", "Tomb Rater", "Mario Partee", "Dessert Strike", "Fallout: New Vegans", "Assassin's Greed: Origins"}},
 			{Name = "Tomb of Ra", Len = 360, Width = 112, Theme = {Floor = M.Limestone, FloorColor = rgb(212, 182, 132), Wall = M.Sandstone, WallColor = rgb(180, 122, 72), Trim = rgb(40, 70, 180), Accent = rgb(230, 90, 40), Light = rgb(255, 190, 110), Props = {"obelisk", "urn", "statue"}, Panel = M.Limestone, Glyphs = true},
-				Games = {"The Mummy's Cursor", "Pharaoh Phone", "Pyramid Head Start", "Age of Mythologee", "Scarab Smash", "Sunsinger of Ra"}},
+				Games = {"Bendy and the Pink Machine", "Clash of Clams", "Hitmann", "Age of Mythologee", "Brawl Stairs", "Guitar Zero"}},
 		},
 	},
 	{
 		Name = "Candy Kingdom", Rarity = "Godly", Color = rgb(255, 230, 80), Accent = rgb(255, 90, 160), Wall = rgb(150, 240, 200),
 		Levels = {
 			{Name = "Gumdrop Galleria", Len = 300, Width = 120, Theme = {Floor = M.CeramicTiles, FloorColor = rgb(255, 200, 222), Wall = M.SmoothPlastic, WallColor = rgb(150, 240, 204), Trim = rgb(255, 255, 255), Accent = rgb(255, 90, 160), Light = rgb(255, 225, 240), Props = {"lollipop", "gumdrop", "candycane"}, Panel = M.Plastic, Sprinkles = true},
-				Games = {"Candy Crash Saga", "Cookie Crunch Run", "Sugar Rush Racers", "Gummy Bear Grylls", "Lollipop Chainsoar", "Kirbo's Snack Land"}},
+				Games = {"Candy Crash Saga", "Cookie Crunch Run", "Need for Seed", "Goat Stimulator", "Lollipop Chainsoar", "Stardew Volley"}},
 			{Name = "Chocolate Factory", Len = 340, Width = 116, Theme = {Floor = M.Brick, FloorColor = rgb(118, 70, 44), Wall = M.Leather, WallColor = rgb(104, 62, 38), Trim = rgb(255, 190, 80), Accent = rgb(255, 190, 80), Light = rgb(255, 210, 160), Props = {"pipe", "candycane", "gumdrop"}, Panel = M.Metal},
-				Games = {"Willy's Wonka Kart", "Overbaked", "Choco Bombo", "Marshmallow Mayhem", "Sweet Tooth Twisted", "Donut Countee"}},
+				Games = {"Forza Horizontal", "Overbaked", "Bomberdan", "Human: Fell Flat", "Twisted Medal", "Donut Countee"}},
 		},
 	},
 	{
 		Name = "Frozen Tundra", Rarity = "Godly", Color = rgb(255, 230, 80), Accent = rgb(90, 200, 255), Wall = rgb(150, 200, 240),
 		Levels = {
 			{Name = "Ice Cave Outlet", Len = 330, Width = 112, Theme = {Floor = M.Ice, FloorColor = rgb(200, 230, 255), Wall = M.Glacier, WallColor = rgb(150, 202, 240), Trim = rgb(240, 250, 255), Accent = rgb(90, 200, 255), Light = rgb(190, 235, 255), Props = {"icicle", "snowman", "crystal"}, Panel = M.Ice},
-				Games = {"Frostpunch", "Ice Slippers", "The Long Darkish", "Snowboard Dudes", "Club Pengwin", "Glacier Glide"}},
+				Games = {"Frostpunch", "Ice Slimber", "The Long Darkish", "SSX Tacky", "Club Pengwin", "Untitled Moose Game"}},
 			{Name = "Yeti Peak Lodge", Len = 300, Width = 120, Theme = {Floor = M.Snow, FloorColor = rgb(245, 248, 255), Wall = M.WoodPlanks, WallColor = rgb(132, 86, 56), Trim = rgb(230, 60, 60), Accent = rgb(230, 60, 60), Light = rgb(255, 214, 160), Props = {"pine", "snowman", "lamp"}, Panel = M.Wood, Plaid = true},
-				Games = {"Celestay", "Steep Slopes", "Yeti Spaghetti", "Frozen Throne Wars", "Avalanche Ave", "Abominable Snowball"}},
+				Games = {"Celestay", "Steep Slopes", "It Takes Glue", "Wartcraft III: The Frozen Throne", "Only Uphill", "Terrarium"}},
 		},
 	},
 	{
 		Name = "Wild West", Rarity = "Secret", Color = rgb(20, 255, 220), Accent = rgb(255, 200, 80), Wall = rgb(150, 95, 55),
 		Levels = {
 			{Name = "Dusty Saloon", Len = 310, Width = 116, Theme = {Floor = M.WoodPlanks, FloorColor = rgb(172, 122, 76), Wall = M.Wood, WallColor = rgb(150, 96, 56), Trim = rgb(60, 36, 22), Accent = rgb(255, 200, 80), Light = rgb(255, 210, 140), Props = {"barrel", "cactus", "wagonwheel"}, Panel = M.WoodPlanks},
-				Games = {"Red Dead Redemp-chin", "Gun Slinger Slinky", "Oregon Trail Mix", "Tumbleweed Tycoon", "Wild Gun Fun", "Saloon Showdown"}},
+				Games = {"Red Dead Redemp-chin", "Steam Fortress 2", "Oregon Trail Mix", "Crust", "Call of Booty", "Boarderlands"}},
 			{Name = "Gold Rush Mine", Len = 350, Width = 112, Theme = {Floor = M.Ground, FloorColor = rgb(120, 92, 62), Wall = M.Rock, WallColor = rgb(132, 102, 76), Trim = rgb(96, 64, 38), Accent = rgb(255, 200, 40), Light = rgb(255, 190, 100), Props = {"minecart", "lantern", "gold"}, Panel = M.Wood, Beams = true},
-				Games = {"Gold Digger Deluxe", "Minecart Mania", "Dig Dug Deeper", "Deep Rock Garlic", "Steamworld Digg", "Prospector's Paradise"}},
+				Games = {"Clash Royal-tea", "Harry's Mod", "Dig Dug Deeper", "Deep Rock Garlic", "Steamworld Digg", "Gloom Eternal"}},
 		},
 	},
 	{
 		Name = "Jungle Temple", Rarity = "Secret", Color = rgb(20, 255, 220), Accent = rgb(40, 200, 120), Wall = rgb(100, 120, 90),
 		Levels = {
 			{Name = "Vine Vault", Len = 340, Width = 120, Theme = {Floor = M.LeafyGrass, FloorColor = rgb(82, 150, 62), Wall = M.Cobblestone, WallColor = rgb(104, 122, 92), Trim = rgb(70, 120, 50), Accent = rgb(255, 200, 60), Light = rgb(220, 255, 190), Props = {"fern", "rock", "tiki"}, Panel = M.Grass, Vines = true},
-				Games = {"Jungle Jumble", "Pitfall Panic", "Far Cry Baby", "Snake Pass-word", "Banjo-Kazoomie", "Tarzan Tumble"}},
+				Games = {"Monkey Kong Country", "Pitfail!", "Far Cry Baby", "Snake Pass-word", "Banjo-Kazoomie", "Jack and Waxter"}},
 			{Name = "Idol Sanctum", Len = 320, Width = 116, Theme = {Floor = M.Pebble, FloorColor = rgb(152, 142, 112), Wall = M.Limestone, WallColor = rgb(172, 152, 112), Trim = rgb(40, 200, 120), Accent = rgb(40, 200, 120), Light = rgb(255, 200, 120), Props = {"idol", "torch", "tiki"}, Panel = M.Slate, Glyphs = true},
-				Games = {"Indiana Bones", "Golden Idol Grab", "Tiki Torch Tag", "Shadow of the Tomb Rater", "Aztec Attack", "Jungle Juice Jam"}},
+				Games = {"Indiana Bones", "Metal Gear Salad", "Personal 5", "Shadow of the Tomb Rater", "Snore", "Just Dunce"}},
 		},
 	},
 	{
 		Name = "Midnight Carnival", Rarity = "Celestial", Color = rgb(255, 150, 255), Accent = rgb(255, 220, 60), Wall = rgb(220, 60, 80),
 		Levels = {
 			{Name = "Funhouse Midway", Len = 290, Width = 120, Theme = {Floor = M.CeramicTiles, FloorColor = rgb(226, 64, 68), Wall = M.Fabric, WallColor = rgb(244, 240, 236), Trim = rgb(255, 220, 60), Accent = rgb(255, 220, 60), Light = rgb(255, 230, 170), Props = {"balloon", "bigball", "ticketbooth"}, Panel = M.Fabric, Stripes = rgb(220, 40, 60)},
-				Games = {"Carnival Clash", "Whack-a-Moe", "Funhouse Frenzy", "Cotton Candy Crush", "Ring Toss Royale", "Mirror Maze Madness"}},
+				Games = {"Gang Beets", "Jello Neighbor", "Grannie", "Cut the Soap", "PUBG: Puddlegrounds", "Getting Over It With Bennett Toddy"}},
 			{Name = "Big Top Circus", Len = 360, Width = 120, Theme = {Floor = M.Sand, FloorColor = rgb(222, 182, 122), Wall = M.Fabric, WallColor = rgb(64, 42, 150), Trim = rgb(255, 210, 70), Accent = rgb(255, 80, 120), Light = rgb(255, 200, 230), Props = {"drum", "balloon", "cannon"}, Panel = M.Fabric, Stripes = rgb(255, 210, 70)},
-				Games = {"Circus Charlie Horse", "Clown Car Kart", "Trapeze Tycoon", "Juggle Juggernaut", "Lion Tamer Legends", "Human Cannonball Club"}},
+				Games = {"Circus Charlie Horse", "Splash Team Racing", "The Slims", "Shovel Night", "Marvel's Spider-Can", "Catman: Arkham Asylum"}},
 		},
 	},
 	{
 		Name = "Steampunk Skyway", Rarity = "Celestial", Color = rgb(255, 150, 255), Accent = rgb(255, 190, 80), Wall = rgb(180, 110, 70),
 		Levels = {
 			{Name = "Brass Gearworks Deck", Len = 330, Width = 116, Theme = {Floor = M.DiamondPlate, FloorColor = rgb(192, 152, 82), Wall = M.Metal, WallColor = rgb(178, 110, 70), Trim = rgb(70, 50, 36), Accent = rgb(255, 190, 80), Light = rgb(255, 210, 150), Props = {"gear", "pipe", "barrel"}, Panel = M.CorrodedMetal, Rivets = true},
-				Games = {"Sky Pirates of Arcadia", "Steamworld Sky", "Airship Armada", "Cloud Crusher", "Gear Grinder", "Clockwork Clash"}},
+				Games = {"Skies of Arcadio", "Kingdom Hearths", "Battlefeel 1", "Rainbow Sticks Siege", "Spray", "Doda 2"}},
 			{Name = "Captain's Sky Bridge", Len = 300, Width = 120, Theme = {Floor = M.WoodPlanks, FloorColor = rgb(142, 72, 42), Wall = M.Leather, WallColor = rgb(112, 62, 40), Trim = rgb(220, 180, 90), Accent = rgb(90, 200, 255), Light = rgb(255, 225, 180), Props = {"globe", "telescope", "anchor"}, Panel = M.Glass, Windows = true},
-				Games = {"Zeppelin Zoom", "Aerostat Ace", "Sky Captain Smash", "Pilotwings Pro", "Star Fax", "Ace Combat Wombat"}},
+				Games = {"Asfault 9", "Microsofa Flight Simulator", "Noodle Jump", "Pilotwigs", "Star Fax", "Ace Combat Wombat"}},
 		},
 	},
 	{
 		Name = "Crystal Caverns", Rarity = "Infinity", Color = rgb(255, 255, 255), Accent = rgb(180, 90, 255), Wall = rgb(70, 60, 90),
 		Levels = {
 			{Name = "Geode Gallery", Len = 340, Width = 112, Theme = {Floor = M.Rock, FloorColor = rgb(92, 82, 112), Wall = M.Slate, WallColor = rgb(72, 62, 92), Trim = rgb(40, 34, 52), Accent = rgb(180, 90, 255), Light = rgb(200, 150, 255), Props = {"crystal", "rock", "minecart"}, Panel = M.Basalt},
-				Games = {"Crystal Clash", "Gem Miner Gem", "Spelunky Spunk", "Mole Mania", "Geode Golf", "Diamond Dash Deluxe"}},
+				Games = {"Honkai: Star Snail", "Pet Stimulator 99", "Spelunkey", "Mole Manya", "Box Fruits", "Adopt Bee!"}},
 			{Name = "Prism Throne", Len = 330, Width = 120, Theme = {Floor = M.Glass, FloorColor = rgb(206, 232, 255), Wall = M.Marble, WallColor = rgb(232, 222, 255), Trim = rgb(255, 255, 255), Accent = rgb(255, 120, 220), Light = rgb(255, 210, 250), Props = {"prism", "crystal", "column"}, Panel = M.Glass},
-				Games = {"Prismatic Palace", "Hollow Knite", "Ori and the Bland Forest", "Crystal Chronicles", "Monument Valet", "Kaleidoscope Kingdom"}},
+				Games = {"Grow a Gordon", "Hollow Knite", "Ori and the Bland Forest", "The Legend of Zelma: Breath of the Mild", "Monument Valet", "Lethal Comedy"}},
 		},
 	},
 	{
 		Name = "Cosmic Nexus", Rarity = "Infinity", Color = rgb(255, 255, 255), Accent = rgb(255, 220, 100), Wall = rgb(240, 235, 220),
 		Levels = {
 			{Name = "Time Warp Terminal", Len = 340, Width = 116, Theme = {Floor = M.Metal, FloorColor = rgb(42, 48, 64), Wall = M.DiamondPlate, WallColor = rgb(62, 72, 94), Trim = rgb(80, 255, 200), Accent = rgb(80, 255, 200), Light = rgb(150, 255, 220), Props = {"clock", "holo", "neonpillar"}, Panel = M.Neon},
-				Games = {"Chrono Trigger Happy", "Braid Braid", "Superhot Sauce", "Life is Strange-r", "Quantum Breaker", "Timesplitters Splat"}},
+				Games = {"Chrono Trigger Happy", "Braided", "Superhot Sauce", "Life is Strange-r", "Quantum Breaker", "Timesplitters Splat"}},
 			{Name = "Throne of Infinity", Len = 380, Width = 120, Theme = {Floor = M.Marble, FloorColor = rgb(26, 22, 32), Wall = M.Marble, WallColor = rgb(240, 236, 222), Trim = rgb(255, 215, 90), Accent = rgb(255, 220, 100), Light = rgb(255, 240, 200), Props = {"column", "planet", "crystal"}, Panel = M.Foil, Throne = true, Stars = true},
 				-- the rarest games in the whole vault
-				Games = {"Infinity Gauntlet Run", "The Last of Uz", "Mind Craft Infinite", "Final Boss Rush", "Game of the Year Edition", "Steal a Game 2"},
+				Games = {"Grand Theft Avocado V", "The Last of Uz", "Doorz", "Super Mario Bruhs 64", "Pocketmon Scarlett", "Roblocks"},
 				Chances = {[5] = 4, [6] = 2}},
 		},
 	},
@@ -829,6 +829,73 @@ C.NUM_LEVELS = #C.LEVELS
 function C.levelAtDepth(d)
 	return math.clamp(math.floor(1 + (d - 1) * (C.NUM_LEVELS - 1) / 49 + 0.5), 1, C.NUM_LEVELS)
 end
+
+-- Nov 21: made-up games were replaced by parodies of real games, each in the same slot (level, game number, chance,
+-- rarity), so owned copies and income carry over by themselves. Saves keep the Index by name: old name -> new name.
+C.RENAMED = {
+	-- Nov 29b: Mario games keep Mario
+	["Marco Kart"] = "Mario Kartz",
+	["Marco Party"] = "Mario Partee",
+	["Super Marco Bruhs 64"] = "Super Mario Bruhs 64",
+	["Super Marco Bruhs"] = "Super Mario Bruhs",
+	["Super Marco Galaxy"] = "Super Mario Galaxee",
+	-- Nov 29: clearer real-game names
+	["Amnesiac"] = "Amnesia: The Dark Dissent",
+	["Angry Parrots"] = "Angry Birbs",
+	["Assassin's Greed: Oranges"] = "Assassin's Greed: Origins",
+	["Bald Dude's Gate 3"] = "Baldur's Gait 3",
+	["Blocko Galaxy Wars"] = "LEGGO Star Warz",
+	["Bomber Gran"] = "Bomberdan",
+	["Braid Braid"] = "Braided",
+	["Cup Hat"] = "Cuphed",
+	["Dead by Midnight"] = "Dead by Daylite",
+	["Dentistry"] = "Dentiny",
+	["Desert Strife"] = "Dessert Strike",
+	["Devil May Nubs V"] = "Devil May Cri V",
+	["Dodo 2"] = "Doda 2",
+	["Drawers"] = "Doorz",
+	["Feeding Frenzy Fries"] = "Feeding Frenzie",
+	["Froggo"] = "Froggerz",
+	["Frozen Throne Wars"] = "Wartcraft III: The Frozen Throne",
+	["Ghostjogger"] = "Ghostrunna",
+	["Grandy"] = "Grannie",
+	["Hatman"] = "Hitmann",
+	["Ice Slippers"] = "Ice Slimber",
+	["Microsoft Fright Simulator"] = "Microsofa Flight Simulator",
+	["Pang"] = "Pongg",
+	["Pitfall Panic"] = "Pitfail!",
+	["Samurai Slowdown"] = "Samurai Showdown",
+	["Sea Hogs"] = "Sea Dawgs",
+	["Shades"] = "Haydes",
+	["Sky Pirates of Arcadia"] = "Skies of Arcadio",
+	["Spelunky Spunk"] = "Spelunkey",
+	["Trident Turismo"] = "Grand Turismo",
+	["Whole Mania"] = "Mole Manya",
+	["Half-Lite 3"] = "Half-Lite: Alex", ["Subway Sharks"] = "Jetpack Toyride", ["Bioshark Infinite"] = "Hungry Shark Evilution",
+	["God of Water"] = "Undertail", ["Kraken Krossing"] = "Crossy Toad", ["Tide Hunter Online"] = "League of Leggings",
+	["Tsunami Dash"] = "Chill Climb Racing", ["Camel Kart"] = "Mario Partee", ["Oasis Odyssey"] = "Fallout: New Vegans",
+	["The Mummy's Cursor"] = "Bendy and the Pink Machine", ["Pharaoh Phone"] = "Clash of Clams", ["Pyramid Head Start"] = "Hitmann",
+	["Scarab Smash"] = "Brawl Stairs", ["Sunsinger of Ra"] = "Guitar Zero", ["Sugar Rush Racers"] = "Need for Seed",
+	["Gummy Bear Grylls"] = "Goat Stimulator", ["Kirbo's Snack Land"] = "Stardew Volley", ["Willy's Wonka Kart"] = "Forza Horizontal",
+	["Choco Bombo"] = "Bomberdan", ["Marshmallow Mayhem"] = "Human: Fell Flat", ["Sweet Tooth Twisted"] = "Twisted Medal",
+	["Snowboard Dudes"] = "SSX Tacky", ["Glacier Glide"] = "Untitled Moose Game", ["Yeti Spaghetti"] = "It Takes Glue",
+	["Avalanche Ave"] = "Only Uphill", ["Abominable Snowball"] = "Terrarium", ["Gun Slinger Slinky"] = "Steam Fortress 2",
+	["Tumbleweed Tycoon"] = "Crust", ["Wild Gun Fun"] = "Call of Booty", ["Saloon Showdown"] = "Boarderlands",
+	["Gold Digger Deluxe"] = "Clash Royal-tea", ["Minecart Mania"] = "Harry's Mod", ["Prospector's Paradise"] = "Gloom Eternal",
+	["Jungle Jumble"] = "Monkey Kong Country", ["Tarzan Tumble"] = "Jack and Waxter", ["Golden Idol Grab"] = "Metal Gear Salad",
+	["Tiki Torch Tag"] = "Personal 5", ["Aztec Attack"] = "Snore", ["Jungle Juice Jam"] = "Just Dunce",
+	["Carnival Clash"] = "Gang Beets", ["Whack-a-Moe"] = "Jello Neighbor", ["Funhouse Frenzy"] = "Grannie",
+	["Cotton Candy Crush"] = "Cut the Soap", ["Ring Toss Royale"] = "PUBG: Puddlegrounds", ["Mirror Maze Madness"] = "Getting Over It With Bennett Toddy",
+	["Clown Car Kart"] = "Splash Team Racing", ["Trapeze Tycoon"] = "The Slims", ["Juggle Juggernaut"] = "Shovel Night",
+	["Lion Tamer Legends"] = "Marvel's Spider-Can", ["Human Cannonball Club"] = "Catman: Arkham Asylum", ["Steamworld Sky"] = "Kingdom Hearths",
+	["Airship Armada"] = "Battlefeel 1", ["Cloud Crusher"] = "Rainbow Sticks Siege", ["Gear Grinder"] = "Spray",
+	["Clockwork Clash"] = "Doda 2", ["Zeppelin Zoom"] = "Asfault 9", ["Aerostat Ace"] = "Microsofa Flight Simulator",
+	["Sky Captain Smash"] = "Noodle Jump", ["Pilotwings Pro"] = "Pilotwigs", ["Crystal Clash"] = "Honkai: Star Snail",
+	["Gem Miner Gem"] = "Pet Stimulator 99", ["Mole Mania"] = "Mole Manya", ["Geode Golf"] = "Box Fruits",
+	["Diamond Dash Deluxe"] = "Adopt Bee!", ["Prismatic Palace"] = "Grow a Gordon", ["Crystal Chronicles"] = "The Legend of Zelma: Breath of the Mild",
+	["Kaleidoscope Kingdom"] = "Lethal Comedy", ["Infinity Gauntlet Run"] = "Grand Theft Avocado V", ["Mind Craft Infinite"] = "Doorz",
+	["Final Boss Rush"] = "Super Mario Bruhs 64", ["Game of the Year Edition"] = "Pocketmon Scarlett", ["Steal a Game 2"] = "Roblocks",
+}
 
 -- Which level each game name comes from (for the Index)
 C.GAME_LEVEL = {}

@@ -32,7 +32,7 @@ end
 
 local A = {}
 
-A["Jungle Jumble"] = function(k, rng)
+A["Monkey Kong Country"] = function(k, rng)
 	-- a pile of tumbling puzzle blocks carved with animals, vines everywhere
 	jungle(k, rng)
 	local icons = {"\u{1F412}", "\u{1F40D}", "\u{1F99C}", "\u{1F406}", "\u{1F40A}", "\u{1F98E}"}
@@ -42,7 +42,7 @@ A["Jungle Jumble"] = function(k, rng)
 		k.text(x, y, 0.14, 0.13, icons[i + 1], W)
 	end
 end
-A["Pitfall Panic"] = function(k, rng)
+A["Pitfail!"] = function(k, rng)
 	-- an explorer swinging on a vine over a crocodile pit
 	jungle(k, rng)
 	k.rect(0.5, 0.88, 0.5, 0.16, rgb(40, 90, 120))
@@ -90,7 +90,7 @@ A["Banjo-Kazoomie"] = function(k, rng)
 	k.circle(0.72, 0.28, 0.1, rgb(230, 60, 60))
 	k.rect(0.8, 0.28, 0.06, 0.02, GOLD)
 end
-A["Tarzan Tumble"] = function(k, rng)
+A["Jack and Waxter"] = function(k, rng)
 	-- an ape-man tumbling head over heels through vines, monkeys cheering
 	jungle(k, rng, rgb(255, 210, 150), rgb(60, 120, 70))
 	k.rect(0.5, 0.45, 0.25, 0.25, rgb(200, 150, 110), {rot = 45, round = 0.4})
@@ -112,7 +112,7 @@ A["Indiana Bones"] = function(k, rng)
 	k.rect(0.3, 0.6, 0.12, 0.3, rgb(240, 235, 220), {round = 0.3})
 	k.rect(0.45, 0.45, 0.3, 0.01, rgb(90, 60, 30), {rot = -25})
 end
-A["Golden Idol Grab"] = function(k, rng)
+A["Metal Gear Salad"] = function(k, rng)
 	-- a hand snatching a golden idol off a pedestal as a boulder rolls in
 	k.sky(rgb(70, 50, 30), rgb(130, 100, 60))
 	k.rect(0.5, 0.75, 0.2, 0.3, STONE)
@@ -121,7 +121,7 @@ A["Golden Idol Grab"] = function(k, rng)
 	k.circle(0.15, 0.55, 0.5, rgb(110, 95, 80))
 	k.rect(0.15, 0.55, 0.2, 0.02, rgb(80, 70, 60), {rot = 30})
 end
-A["Tiki Torch Tag"] = function(k, rng)
+A["Personal 5"] = function(k, rng)
 	-- a ring of flaming tiki torches around a giggling tiki mask
 	k.sky(rgb(40, 20, 60), rgb(220, 100, 60))
 	k.rect(0.5, 0.55, 0.22, 0.5, rgb(140, 90, 50), {round = 0.1})
@@ -143,7 +143,7 @@ A["Shadow of the Tomb Rater"] = function(k, rng)
 	P.person(k, 0.3, 0.86, 0.6, B, B, B)
 	k.text(0.5, 0.12, 0.5, 0.1, "\u{2B50}\u{2B50}\u{2B50}\u{2B50}\u{2606}", GOLD)
 end
-A["Aztec Attack"] = function(k, rng)
+A["Snore"] = function(k, rng)
 	-- a feathered serpent bursting out of a stepped pyramid
 	k.sky(rgb(255, 180, 90), rgb(90, 180, 220))
 	temple(k, 0.5, 0.9, 1.5)
@@ -156,7 +156,7 @@ A["Aztec Attack"] = function(k, rng)
 		k.rect(0.8 + i * 0.05, 0.22, 0.03, 0.1, ({rgb(230, 60, 60), GOLD, rgb(80, 160, 255)})[i + 2], {rot = i * 15})
 	end
 end
-A["Jungle Juice Jam"] = function(k, rng)
+A["Just Dunce"] = function(k, rng)
 	-- fruit with faces playing drums made of coconuts
 	jungle(k, rng, rgb(255, 230, 140), rgb(90, 180, 90))
 	for i, c in ipairs({rgb(255, 150, 30), rgb(250, 220, 60), rgb(230, 60, 90)}) do

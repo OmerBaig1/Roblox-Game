@@ -8,6 +8,7 @@
 ]]
 
 local GamePoster = {}
+local CoverArt = require(script.Parent:WaitForChild("CoverArt"))
 
 local function hash(s)
 	local h = 5381
@@ -274,7 +275,7 @@ local THEMES = {
 	Crystal = {Font = F.Jura, Fill = {WHITE, rgb(220, 160, 255)}, Edge = rgb(40, 10, 70), Grade = rgb(45, 20, 80)},
 	Cosmic = {Font = F.SciFi, Fill = {rgb(255, 240, 180), rgb(120, 255, 220)}, Edge = rgb(10, 5, 30), Grade = rgb(25, 10, 60)},
 }
-local THEME_FOR = {["Five Nights at Teddy's"] = "Haunted", ["Devil May Nubs V"] = "Chrome"}
+local THEME_FOR = {["Five Nights at Teddy's"] = "Haunted", ["Devil May Cri V"] = "Chrome"}
 local PLAIN = {Font = F.FredokaOne, Fill = {WHITE, rgb(220, 225, 240)}, Edge = rgb(10, 10, 20), Grade = rgb(20, 20, 40)}
 
 -- 1 = Common ... the order in the game's RarityData; rarer covers get a metal frame (5+) and a foil sheen (6+)
@@ -315,6 +316,52 @@ function GamePoster.family(name)
 	return FAMILY[name]
 end
 
+-- A PAINTED COVER (CoverArt): the illustration fills the whole cover; the rarity rides a thin dark bar on top and the
+-- title sits in the family's logo look over a dark fade at the foot, so the picture stays the star.
+function GamePoster.painted(root, info, image, theme, tier, rarityColor)
+	local pic = Instance.new("ImageLabel")
+	pic.Name = "Painting"
+	pic.Size = UDim2.fromScale(1, 1)
+	pic.BackgroundTransparency = 1
+	pic.Image = image
+	pic.ScaleType = Enum.ScaleType.Crop
+	pic.Parent = root
+	-- the foot fades to dark under the title; the top darkens a little under the rarity
+	layer(root, BLACK, 2, 90, {{0, 1}, {0.55, 1}, {0.78, 0.35}, {1, 0.05}})
+	layer(root, BLACK, 2, 90, {{0, 0.35}, {0.12, 1}, {1, 1}})
+	if tier >= 6 then
+		layer(root, WHITE, 3, 35, {{0, 1}, {0.44, 1}, {0.5, 0.78}, {0.56, 1}, {1, 1}}) -- foil
+	end
+	local top = box(root, {Name = "TopBar", Size = UDim2.fromScale(1, 0.075), BackgroundColor3 = BLACK, BackgroundTransparency = 0.35})
+	top.ZIndex = 5
+	local r = text(top, {Size = UDim2.fromScale(0.9, 0.74), Position = UDim2.fromScale(0.05, 0.13), Text = string.upper(info.Rarity or ""), TextColor3 = tier >= 5 and WHITE or rarityColor, TextStrokeTransparency = 0.4, Font = Enum.Font.GothamBlack})
+	r.ZIndex = 6
+	if tier >= 5 then
+		gradient(r, rarityColor:Lerp(WHITE, 0.55), rarityColor, 90)
+	end
+	box(top, {Position = UDim2.fromScale(0, 0.9), Size = UDim2.fromScale(1, 0.1), BackgroundColor3 = rarityColor}).ZIndex = 6
+	local title = text(root, {Name = "Title", Size = UDim2.fromScale(0.9, 0.17), Position = UDim2.fromScale(0.05, 0.765), Text = info.Name, Font = theme.Font,
+		TextColor3 = WHITE, TextStrokeColor3 = theme.Edge, TextStrokeTransparency = 0})
+	title.ZIndex = 6
+	gradient(title, theme.Fill[1], theme.Fill[2], 90)
+	local stripe = box(root, {Name = "Stripe", Position = UDim2.fromScale(0, 0.955), Size = UDim2.fromScale(1, 0.045), BackgroundColor3 = WHITE})
+	stripe.ZIndex = 5
+	gradient(stripe, rarityColor:Lerp(WHITE, tier >= 5 and 0.45 or 0.15), rarityColor, 0)
+	for _, e in ipairs({{0, 0, 1, 0.012}, {0, 0.988, 1, 0.012}, {0, 0, 0.016, 1}, {0.984, 0, 0.016, 1}}) do
+		local edge = box(root, {Name = "Frame", Position = UDim2.fromScale(e[1], e[2]), Size = UDim2.fromScale(e[3], e[4]), BackgroundColor3 = WHITE})
+		edge.ZIndex = 7
+		if tier >= 5 then
+			gradient(edge, rarityColor:Lerp(WHITE, 0.7), rarityColor:Lerp(BLACK, 0.2), 45)
+		else
+			edge.BackgroundColor3 = rarityColor:Lerp(BLACK, 0.25)
+		end
+	end
+	return root
+end
+GamePoster.image = function(name)
+	return CoverArt[name]
+end
+
 function GamePoster.Create(info)
 	local seed = hash(info.Name)
 	local rng = Random.new(seed)
@@ -329,6 +376,10 @@ function GamePoster.Create(info)
 	gradient(root, rgb(10, 10, 16), theme.Grade:Lerp(BLACK, 0.4), 90)
 
 	-- Picture
+	local painted = CoverArt[info.Name]
+	if painted then
+		return GamePoster.painted(root, info, painted, theme, tier, rarityColor)
+	end
 	local art = box(root, {Name = "Art", Position = UDim2.fromScale(0, 0.09), Size = UDim2.fromScale(1, 0.62), BackgroundTransparency = 1, ClipsDescendants = true})
 	local custom = CUSTOM[info.Name]
 	local drewCustom = false
