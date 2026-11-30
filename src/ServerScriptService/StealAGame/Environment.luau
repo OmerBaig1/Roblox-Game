@@ -385,7 +385,7 @@ function Environment.ground(C, entrance, roots, rng, plots)
 		-- nor on any ground a base could grow over, or its yard (bases are built round their owner later)
 		for _, plot in ipairs(plots) do
 			local p = plot.CF:PointToObjectSpace(pos)
-			if math.abs(p.X) < C.PLOT_W / 2 + 20 and p.Z > -C.PLOT_D / 2 - 45 and p.Z < C.PLOT_D + 130 then
+			if math.abs(p.X) < C.PLOT_W / 2 + 20 and p.Z > -C.PLOT_D / 2 - 45 and p.Z < -C.PLOT_D / 2 + C.baseDepth(C.BASE_TIERS[#C.BASE_TIERS].Rows) + 20 then
 				clear = false
 			end
 		end

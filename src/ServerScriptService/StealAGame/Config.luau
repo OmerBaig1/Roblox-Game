@@ -370,48 +370,54 @@ C.SLAP_RANGE = 8
 ------------------------------------------------------------------
 -- BASES
 ------------------------------------------------------------------
-C.PLOT_W = 64
-C.PLOT_D = 84
+C.PLOT_W = 80                   -- fence to fence (bases are open, one-floor yards since Nov 29)
+C.PLOT_D = 84                   -- only sets where the front gate is (FRONT = -PLOT_D / 2); each tier sets its own depth
 C.FLOOR_H = 20
-C.GROUND_H = 28                 -- the ground floor is taller, so it stays roomy once a second floor sits on it
-C.CASES_PER_FLOOR = 8           -- on the Starter base (4 on each side); bigger bases have more
+C.GROUND_H = 28
+C.CASES_PER_ROW = 4             -- two either side of the middle aisle
+C.BASE_ROW0 = 24                -- the first row of cases, this far behind the gate
+C.BASE_ROW_GAP = 15             -- between rows (9 studs of floor between cases)
+-- how deep a base with this many rows is, gate to back fence (the TOP 3 showcase takes the last 26)
+function C.baseDepth(rows)
+	return C.BASE_ROW0 + (rows - 1) * C.BASE_ROW_GAP + 26
+end
 C.START_CASES = 4
-C.MAX_FLOORS = 4                -- the biggest base type has 4 floors
+C.MAX_FLOORS = 1
 C.CASE_COST_BASE = 150          -- price of case #5, each case after costs CASE_COST_GROWTH times more
 C.CASE_COST_GROWTH = 1.55
 C.CASE_COST_AFTER_8 = 25        -- cases 9+ cost this many times more
-C.FLOOR_COST = 250000           -- price of the 2nd floor
-C.FLOOR_COSTS = {[2] = 250000, [3] = 1e12, [4] = 3e13} -- price of each extra floor
 
--- BASE TIERS: after both floors are full, the next upgrade revamps the whole
--- base: longer, more rows of cases on every floor, and a nicer look.
+-- BASE TIERS: when every case of a tier is bought, the next upgrade rebuilds the base: room for more cases, and its
+-- own fence, gate, case and showcase design (Base). A fully upgraded base holds 20 games.
 C.BASE_TIERS = {
-	{Name = "Starter Base", Rows = 4, Floors = 2, Cost = 0,
+	{Name = "Starter Base", Cases = 8, Cost = 0,
 		Wall = rgb(255, 246, 228), WallMat = M.SmoothPlastic, Wainscot = rgb(150, 105, 70), WainscotMat = M.WoodPlanks,
 		Trim = rgb(255, 255, 255), TrimMat = M.SmoothPlastic, Floor = rgb(215, 190, 150), FloorMat = M.WoodPlanks, Tile = rgb(195, 165, 125),
 		Pillar = rgb(255, 255, 255), PillarMat = M.Marble, Pedestal = rgb(70, 70, 85)},
-	{Name = "Deluxe Base", Rows = 6, Floors = 2, Cost = 5e6,
+	{Name = "Deluxe Base", Cases = 10, Cost = 5e6,
 		Wall = rgb(225, 238, 255), WallMat = M.SmoothPlastic, Wainscot = rgb(60, 95, 180), WainscotMat = M.SmoothPlastic,
 		Trim = rgb(255, 205, 60), TrimMat = M.Metal, Floor = rgb(235, 235, 245), FloorMat = M.Marble, Tile = rgb(195, 205, 230),
 		Pillar = rgb(245, 245, 250), PillarMat = M.Marble, Pedestal = rgb(50, 70, 140), Windows = true, Banners = true},
-	{Name = "Mega Base", Rows = 8, Floors = 2, Cost = 2e8,
+	{Name = "Mega Base", Cases = 12, Cost = 2e8,
 		Wall = rgb(240, 225, 255), WallMat = M.SmoothPlastic, Wainscot = rgb(120, 60, 200), WainscotMat = M.SmoothPlastic,
 		Trim = rgb(255, 255, 255), TrimMat = M.Marble, Floor = rgb(245, 240, 255), FloorMat = M.Marble, Tile = rgb(215, 195, 250),
 		Pillar = rgb(170, 110, 255), PillarMat = M.SmoothPlastic, Pedestal = rgb(90, 50, 160), Windows = true, Banners = true, Glow = true},
-	{Name = "Ultimate Base", Rows = 10, Floors = 2, Cost = 5e9,
+	{Name = "Ultimate Base", Cases = 15, Cost = 5e9,
 		Wall = rgb(255, 255, 255), WallMat = M.Marble, Wainscot = rgb(255, 200, 50), WainscotMat = M.Metal,
 		Trim = rgb(255, 215, 80), TrimMat = M.Metal, Floor = rgb(255, 250, 235), FloorMat = M.Marble, Tile = rgb(255, 225, 140),
 		Pillar = rgb(255, 215, 80), PillarMat = M.Metal, Pedestal = rgb(40, 40, 50), Windows = true, Banners = true, Glow = true, Statues = true},
-	-- Late game: even longer bases with extra floors (stairs keep alternating sides)
-	{Name = "Legendary Base", Rows = 12, Floors = 3, Cost = 2e11,
+	{Name = "Legendary Base", Cases = 18, Cost = 2e11,
 		Wall = rgb(255, 245, 225), WallMat = M.Marble, Wainscot = rgb(255, 150, 40), WainscotMat = M.Metal,
 		Trim = rgb(255, 215, 80), TrimMat = M.Metal, Floor = rgb(255, 248, 235), FloorMat = M.Marble, Tile = rgb(255, 200, 120),
 		Pillar = rgb(255, 170, 40), PillarMat = M.Metal, Pedestal = rgb(60, 40, 30), Windows = true, Banners = true, Glow = true, Statues = true},
-	{Name = "Galaxy Base", Rows = 12, Floors = 4, Cost = 8e12,
+	{Name = "Galaxy Base", Cases = 20, Cost = 8e12,
 		Wall = rgb(235, 230, 255), WallMat = M.SmoothPlastic, Wainscot = rgb(80, 50, 200), WainscotMat = M.SmoothPlastic,
 		Trim = rgb(170, 230, 255), TrimMat = M.SmoothPlastic, Floor = rgb(240, 238, 255), FloorMat = M.Marble, Tile = rgb(190, 170, 255),
 		Pillar = rgb(130, 90, 255), PillarMat = M.SmoothPlastic, Pedestal = rgb(30, 25, 60), Windows = true, Banners = true, Glow = true, Statues = true},
 }
+for _, tier in ipairs(C.BASE_TIERS) do
+	tier.Rows = math.ceil(tier.Cases / C.CASES_PER_ROW)
+end
 
 local function caseCost(n)
 	local cost = C.CASE_COST_BASE * C.CASE_COST_GROWTH ^ (n - 5)
@@ -421,17 +427,66 @@ local function caseCost(n)
 	return math.floor(cost)
 end
 
--- Turn a number of bought upgrades into floors, cases and base tier.
--- Upgrades go: cases until the floor is full, the 2nd floor, cases, then a base revamp...
+function C.tierCapacity(tier)
+	return C.BASE_TIERS[tier].Cases
+end
+
+-- Turn a number of bought upgrades into floors (always 1), cases and base tier.
+-- Upgrades go: cases until the tier is full, then the next tier, more cases...
 function C.baseLayout(upgrades)
+	local cases, tier = C.START_CASES, 1
+	for _ = 1, upgrades or 0 do
+		if cases < C.tierCapacity(tier) then
+			cases += 1
+		elseif tier < #C.BASE_TIERS then
+			tier += 1
+		else
+			break
+		end
+	end
+	return 1, cases, tier
+end
+
+-- What the next upgrade is: "case" or "tier" and its price (nil when maxed)
+function C.nextUpgrade(floors, cases, tier)
+	tier = tier or 1
+	if cases < C.tierCapacity(tier) then
+		return "case", caseCost(cases + 1)
+	elseif tier < #C.BASE_TIERS then
+		return "tier", C.BASE_TIERS[tier + 1].Cost
+	end
+	return nil, nil
+end
+
+-- OLDER SAVES counted upgrades under other rules: no BaseV = the two-floor bases (cases, a floor, cases, a tier...),
+-- BaseV 2 = one floor with rows of 6 (18/30/42/54/78/102 cases, a Studio test build). BaseV 3 is now (max 20).
+-- An old count keeps its tier and its cases up to the tier's new limit; each case slot over it is refunded at the
+-- price it cost. (Games that no longer fit go into the owner's hands on load: nothing is deleted.)
+C.BASE_VERSION = 3
+local V2_CAPS = {18, 30, 42, 54, 78, 102}
+local function v2Layout(upgrades)
+	local cases, tier = C.START_CASES, 1
+	for _ = 1, upgrades or 0 do
+		if cases < V2_CAPS[tier] then
+			cases += 1
+		elseif tier < #V2_CAPS then
+			tier += 1
+		else
+			break
+		end
+	end
+	return 1, cases, tier
+end
+local OLD_TIERS = {{4, 2}, {6, 2}, {8, 2}, {10, 2}, {12, 3}, {12, 4}} -- rows a floor, floors
+function C.oldBaseLayout(upgrades)
 	local floors, cases, tier = 1, C.START_CASES, 1
 	for _ = 1, upgrades or 0 do
-		local per = C.BASE_TIERS[tier].Rows * 2
+		local per = OLD_TIERS[tier][1] * 2
 		if cases < floors * per then
 			cases += 1
-		elseif floors < (C.BASE_TIERS[tier].Floors or 2) then
+		elseif floors < OLD_TIERS[tier][2] then
 			floors += 1
-		elseif tier < #C.BASE_TIERS then
+		elseif tier < #OLD_TIERS then
 			tier += 1
 		else
 			break
@@ -439,19 +494,26 @@ function C.baseLayout(upgrades)
 	end
 	return floors, cases, tier
 end
-
--- What the next upgrade is: "case", "floor" or "tier" and its price (nil when maxed)
-function C.nextUpgrade(floors, cases, tier)
-	tier = tier or 1
-	local per = C.BASE_TIERS[tier].Rows * 2
-	if cases < floors * per then
-		return "case", caseCost(cases + 1)
-	elseif floors < (C.BASE_TIERS[tier].Floors or 2) then
-		return "floor", C.FLOOR_COSTS[floors + 1] or C.FLOOR_COST
-	elseif tier < #C.BASE_TIERS then
-		return "tier", C.BASE_TIERS[tier + 1].Cost
+-- returns the new upgrade count and the cash refund for case slots that no longer exist
+function C.migrateUpgrades(old, version)
+	local _, oldCases, tier = (version == 2 and v2Layout or C.oldBaseLayout)(old)
+	local cases = oldCases
+	if tier > 1 then
+		cases = math.max(cases, C.tierCapacity(tier - 1))
 	end
-	return nil, nil
+	cases = math.clamp(cases, C.START_CASES, C.tierCapacity(tier))
+	local refund = 0
+	for n = cases + 1, oldCases do
+		refund += caseCost(n)
+	end
+	local n = 0
+	while true do
+		local _, c, t = C.baseLayout(n)
+		if (t == tier and c >= cases) or t > tier then
+			return n, refund
+		end
+		n += 1
+	end
 end
 
 do
@@ -480,7 +542,7 @@ C.LOOP_R = C.BASE_RING_RADIUS - C.PLOT_D / 2 - 7 - C.BASE_YARD -- radius of the 
 C.TREAD_OFFSET_X = 20           -- treadmill sits in the front yard, this far to the right of the base's centre
 C.TREAD_OFFSET_Z = 4           -- and this far out from the base's open front, leaving room to walk by
 C.BASE_ARC = 170
-C.FENCE_R = 420                 -- leaves room for the biggest bases (196 deep)
+C.FENCE_R = 420                 -- the island's outer fence (bases are at most 110 deep, from 208 out)
 C.ISLAND_R = 600
 C.NUM_PLOTS = 8
 C.INVITE_SCALE = 1.5            -- size of the character on the Invite Friend pad

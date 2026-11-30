@@ -152,10 +152,8 @@ function Vip.base(plot, C, Kit, player, on)
 	local function at(x, y, z)
 		return plot.CF * CFrame.new(x, y, z)
 	end
-	-- along the gate
-	for _, y in ipairs({14.7, 18}) do
-		piece({Name = "VipGateTrim", Size = Vector3.new(width + 1, 0.5, 0.5), CFrame = at(0, y, front - 1.1), Color = GOLD, Material = Enum.Material.Neon})
-	end
+	-- the gate has no arch since Nov 29: the crown floats over it, just above the gate pillars' lamps
+	local archTop = 12
 	-- the columns
 	for _, sx in ipairs({-1, 1}) do
 		local x = sx * (width / 2 + 3)
@@ -173,7 +171,7 @@ function Vip.base(plot, C, Kit, player, on)
 	local crown = ReplicatedStorage.VipCrown:Clone()
 	crown.Anchored = true
 	crown.Size = crown.Size * (11 / crown.Size.X)
-	crown.CFrame = at(0, 19 + crown.Size.Y / 2, front - 1.5)
+	crown.CFrame = at(0, archTop + 3.2 + crown.Size.Y / 2, front - 0.5)
 	crown.Parent = decor
 end
 

@@ -1,85 +1,93 @@
 --[[
-	STEAL A GAME - BASES
-	Builds a player base. The FRONT of the base (treadmill, cash pad, lock pad,
-	sign) never moves. Each base TIER (Starter, Deluxe, Mega, Ultimate) makes the
-	base longer with more rows of cases, and gives it a nicer look. Every tier has
-	2 floors; when both are full, the next upgrade is a whole-base revamp.
+	STEAL A GAME - BASES (open-concept, one floor)
+	A base is a fenced, open yard: rows of glass display cases (6 a row) either side of a clear middle aisle, the TOP 3
+	showcase at the back, and a gated entrance at the front. Each base TIER (Starter ... Galaxy) adds rows and has its
+	own fence, gate, case and showcase design. The FRONT fixtures (treadmill, cash pad, lock pad, sign) never move.
+	Locking closes the gate (each client swings it, StealAGameClient) and turns on invisible walls and a roof that only
+	the owner passes (the owner's client makes its own barriers non-solid; the server ejects anyone else who gets in).
 	The main script owns the rules; this file only builds and updates the parts.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 local CasePackaging = require(ReplicatedStorage:WaitForChild("CasePackaging"))
 local TreadModels = require(script.Parent.TreadModels)
+local Environment = require(script.Parent.Environment)
 local Debris = game:GetService("Debris")
 
 local Base = {}
-local Environment = require(script.Parent.Environment)
-local C, Kit
-local FRONT -- local Z of the open front of every base
+local C, Kit, M
+local FRONT -- local Z of the front fence (the gate)
 
 local PLOT_COLORS = {
 	Color3.fromRGB(255, 90, 90), Color3.fromRGB(90, 160, 255), Color3.fromRGB(90, 220, 120), Color3.fromRGB(255, 200, 70),
 	Color3.fromRGB(190, 110, 255), Color3.fromRGB(255, 140, 60), Color3.fromRGB(70, 220, 220), Color3.fromRGB(255, 120, 200),
 }
 
-local CASE_X = 24
-local ROW_GAP = 14
--- the outside stairs: how wide, and how far out from the wall their centre is
-local STAIR_W, STAIR_OUT = 9.5, 5.75
-local LANDING_OUT = 10.8 -- how far the landing reaches past the wall
-local GAP_Z1, GAP_Z2, LOW_GAP_Z1, LOW_GAP_Z2, STAIR_Z0, STAIR_Z1
+-- case columns, inner pair first: 7 studs of floor between cases, and a 22-stud aisle down the middle. The TOP 3
+-- showcase sits within x = +-12.5, so from the gate no row of cases can cover it (on bases up to ~125 deep)
+local COLS = {-14, 14, -27, 27}
+local ROW0, ROW_GAP -- the first row's distance behind the gate, and the row spacing (Config)
+local GATE_HALF = 8          -- the entrance is 16 studs wide
+local GATE_TOP = 12          -- where the owner's name hangs over the gate
+local ROOF_Y = 40            -- the invisible security roof
+local GATE_SOUND = "rbxassetid://9116875342"
+Base.PER_ROW = #COLS
+Base.GATE_TOP = GATE_TOP
+
+local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+local WOOD, PAINT, IRON, GOLD = rgb(150, 105, 70), rgb(246, 242, 232), rgb(42, 44, 52), rgb(232, 186, 72)
+local MARBLE, STONE, SLATE, SPACE, CYAN = rgb(244, 242, 238), rgb(170, 160, 180), rgb(78, 72, 98), rgb(30, 26, 58), rgb(120, 215, 255)
+local CHROME, VIOLET = rgb(215, 220, 232), rgb(160, 110, 255)
+
+-- fence height and post spacing for each tier's design
+local STYLE = {
+	{H = 4.5, Gap = 8},  -- Starter: white picket fence on wooden posts
+	{H = 5, Gap = 8},    -- Deluxe: wrought iron on a stone curb, gold finials
+	{H = 5.5, Gap = 10}, -- Mega: low stone wall, iron railings, lantern pillars
+	{H = 5.5, Gap = 9},  -- Ultimate: glass panels in gold frames on marble posts
+	{H = 5.5, Gap = 9},  -- Legendary: marble balustrade, lamp-lit urn pillars
+	{H = 6, Gap = 9},    -- Galaxy: energy panels between neon-edged posts
+}
 
 function Base.init(config, kit)
 	C, Kit = config, kit
+	M = Kit.M
 	FRONT = -C.PLOT_D / 2
-	GAP_Z1, GAP_Z2 = FRONT + 29, FRONT + 37         -- doorway where the stairs arrive (between rows 1 and 2)
-	LOW_GAP_Z1, LOW_GAP_Z2 = FRONT + 1, FRONT + 7   -- doorway out to the next floor's stairs (front corner)
-	STAIR_Z0, STAIR_Z1 = FRONT - 1, FRONT + 29
+	ROW0, ROW_GAP = C.BASE_ROW0, C.BASE_ROW_GAP
 end
 
-local function floorY(f)
-	return f <= 1 and 0 or C.GROUND_H + (f - 2) * C.FLOOR_H
+local function style(plot)
+	return math.clamp(plot.Tier or 1, 1, #STYLE)
 end
--- height from this floor to the next
-local function floorHeight(f)
-	return f <= 1 and C.GROUND_H or C.FLOOR_H
+local function rowZ(r)
+	return FRONT + ROW0 + (r - 1) * ROW_GAP
 end
--- how tall the walls stand, floor level to the top of the wall (the cornice sits on it)
-local function wallHeight(f)
-	return f <= 1 and C.GROUND_H - 3 or 14
+-- how deep a base with this many rows of cases is, gate to back fence
+function Base.depth(rows)
+	return C.baseDepth(rows)
 end
--- the very top of a base with `floors` floors
-local function baseTop(floors)
-	return floorY(floors) + floorHeight(floors)
-end
-Base.floorY = floorY
-
-local function stairSide(f)
-	return (f % 2 == 0) and 1 or -1
-end
-
-local function caseZ(row)
-	return FRONT + 26 + (row - 1) * ROW_GAP
-end
-
 local function backZ(plot)
 	return FRONT + plot.D
 end
-
 local function midZ(plot)
 	return FRONT + plot.D / 2
 end
+local function showZ(plot)
+	return backZ(plot) - 11
+end
+Base.floorY = function() return 0 end
 
--- Case p on floor f: alternates left/right, front to back
-function Base.caseLocal(f, p)
-	local sx = (p % 2 == 1) and -1 or 1
-	local row = math.ceil(p / 2)
-	return sx, CFrame.new(sx * CASE_X, floorY(f) + 2, caseZ(row))
+-- where case i stands: rows front to back, inner columns first
+function Base.slotCF(plot, i)
+	local row = math.ceil(i / #COLS)
+	local x = COLS[(i - 1) % #COLS + 1]
+	return plot.CF * CFrame.new(x, 2, rowZ(row))
 end
 
 function Base.insidePlot(plot, position)
 	local lp = plot.CF:PointToObjectSpace(position)
-	return math.abs(lp.X) <= C.PLOT_W / 2 + 12 and lp.Z >= FRONT and lp.Z <= backZ(plot) and lp.Y > -5 and lp.Y < baseTop(plot.Look and plot.Look.Floors or 2) + 10
+	return math.abs(lp.X) <= C.PLOT_W / 2 + 12 and lp.Z >= FRONT and lp.Z <= backZ(plot) and lp.Y > -5 and lp.Y < ROOF_Y + 10
 end
 
 -- The area insidePlot counts as the base, sideways and front to back: the HUD measures how far away it is
@@ -87,224 +95,565 @@ function Base.bounds(plot)
 	return C.PLOT_W / 2 + 12, FRONT, backZ(plot)
 end
 
--- Strictly inside the walls (not on the stairs or the treadmill outside)
+-- Strictly inside the fence (not out on the treadmill or the path)
 function Base.insideCore(plot, position)
 	local lp = plot.CF:PointToObjectSpace(position)
-	return math.abs(lp.X) < C.PLOT_W / 2 - 1 and lp.Z > FRONT + 1 and lp.Z < backZ(plot) - 1 and lp.Y > -5 and lp.Y < baseTop(plot.Look and plot.Look.Floors or 2) + 10
+	return math.abs(lp.X) < C.PLOT_W / 2 - 0.5 and lp.Z > FRONT + 0.6 and lp.Z < backZ(plot) - 0.5 and lp.Y > -5 and lp.Y < ROOF_Y + 10
 end
 
--- Every lock wall of a base: the front, and the doorway at the top of each staircase
+-- Every lock barrier of a base: the gate's laser wall, and the invisible walls and roof
 function Base.barriers(plot)
 	local list = {plot.Barrier}
-	for f, m in pairs(plot.FloorModels) do
-		if f >= 2 and m.Parent then
-			for _, d in ipairs(m:GetChildren()) do
-				if d.Name == "DoorBarrier" then
-					table.insert(list, d)
-				end
-			end
+	for _, b in ipairs(plot.Security or {}) do
+		if b.Parent then
+			table.insert(list, b)
 		end
 	end
 	return list
 end
 
-------------------------------------------------------------------
--- WALLS: panelled lower half, painted upper half, trim, pilasters, sconces
-------------------------------------------------------------------
-local function wallRun(parent, plot, f, cf, len, inward)
-	-- cf: centre of the run at floor level, oriented so local X runs along the wall
-	-- inward: +1/-1 = which local Z side faces into the base
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
-	local L = plot.Look
-	local y0 = floorY(f)
-	local H = wallHeight(f)
-	local at = function(x, y, z) return cf * CFrame.new(x, y0 + y, z) end
-	part(parent, {Name = "Wall", Size = Vector3.new(len, H, 1), CFrame = at(0, 1 + H / 2, 0), Color = L.Wall, Material = L.WallMat})
-	-- lower panelling and chair rail (inside face)
-	part(parent, {Name = "Wainscot", Size = Vector3.new(len, 4.6, 0.3), CFrame = at(0, 1 + 2.3, inward * 0.62), Color = L.Wainscot, Material = L.WainscotMat})
-	part(parent, {Name = "ChairRail", Size = Vector3.new(len, 0.45, 0.5), CFrame = at(0, 5.8, inward * 0.7), Color = L.Trim, Material = L.TrimMat})
-	part(parent, {Name = "Baseboard", Size = Vector3.new(len, 0.8, 0.45), CFrame = at(0, 1.4, inward * 0.72), Color = L.Trim, Material = L.TrimMat})
-	-- accent stripe in the plot's colour
-	part(parent, {Name = "Stripe", Size = Vector3.new(len, 0.7, 0.2), CFrame = at(0, H - 2.4, inward * 0.6), Color = plot.Accent, Material = M.SmoothPlastic, CanCollide = false})
-	if f == 1 then
-		-- the taller ground floor gets a picture rail, so the extra height reads as designed rather than just empty wall
-		part(parent, {Name = "PictureRail", Size = Vector3.new(len, 0.4, 0.45), CFrame = at(0, 14, inward * 0.7), Color = L.Trim, Material = L.TrimMat})
-	end
-	-- cornice on top
-	part(parent, {Name = "Cornice", Size = Vector3.new(len + 0.4, 0.9, 1.8), CFrame = at(0, 1 + H + 0.45, 0), Color = L.Trim, Material = L.TrimMat})
-	if L.Glow then
-		part(parent, {Name = "TopGlow", Size = Vector3.new(len, 0.25, 0.25), CFrame = at(0, 1 + H + 1, inward * 0.6), Color = plot.Accent, Material = M.Neon, CanCollide = false})
-	end
-end
-
-local function addPilaster(parent, plot, f, cf, inward, lamp)
-	local M, part = Kit.M, Kit.part
-	local L = plot.Look
-	local y0 = floorY(f)
-	local wallH = wallHeight(f)
-	part(parent, {Name = "Pilaster", Size = Vector3.new(1.6, wallH, 0.8), CFrame = cf * CFrame.new(0, y0 + 1 + wallH / 2, inward * 0.85), Color = L.Trim, Material = L.TrimMat})
-	if lamp then
-		local sconce = part(parent, {Name = "Sconce", Shape = Enum.PartType.Ball, Size = Vector3.new(1.3, 1.3, 1.3), CFrame = cf * CFrame.new(0, y0 + (f == 1 and 14 or 9.5), inward * 1.6), Color = Color3.fromRGB(255, 240, 200), Material = M.Neon, CanCollide = false})
-		local glow = Instance.new("PointLight")
-		glow.Color = Color3.fromRGB(255, 235, 200)
-		glow.Range = 12
-		glow.Brightness = 0.45
-		glow.Shadows = false
-		glow.Parent = sconce
-	end
-end
-
-local function buildWalls(parent, plot, f)
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
-	local W = C.PLOT_W
-	local L = plot.Look
-	local at = function(x, z) return plot.CF * CFrame.new(x, 0, z) end
-	local BACK = backZ(plot)
-
-	-- Back wall (inside faces -Z)
-	wallRun(parent, plot, f, at(0, BACK - 0.5), W, -1)
-
-	-- Side walls run the whole length, with doorways for the stairs
-	local topGap = (f >= 2) and stairSide(f) or 0
-	-- a doorway out to the next floor's stairs, only if this base type has another floor above
-	local lowGap = (f >= 2 and f < (plot.Look.Floors or 2)) and stairSide(f + 1) or 0
-	for _, sx in ipairs({-1, 1}) do
-		local x = sx * (W / 2 - 0.5)
-		local cuts = {}
-		if sx == lowGap then
-			table.insert(cuts, {LOW_GAP_Z1, LOW_GAP_Z2})
+-- Lock or unlock: barriers solid (for everyone but the owner, see StealAGameClient), gate shut, lamps red
+function Base.setLocked(plot, locked)
+	local ownerId = plot.Owner and plot.Owner.UserId or 0
+	for _, b in ipairs(Base.barriers(plot)) do
+		if b.CanCollide ~= locked then
+			b.CanCollide = locked
 		end
-		if sx == topGap then
-			table.insert(cuts, {GAP_Z1, GAP_Z2})
-		end
-		local pieces = {}
-		local start = FRONT
-		for _, cut in ipairs(cuts) do
-			if cut[1] > start then
-				table.insert(pieces, {start, cut[1]})
-			end
-			start = cut[2]
-		end
-		table.insert(pieces, {start, BACK})
-		if sx == lowGap then
-			part(parent, {Name = "StairGapPanel", Size = Vector3.new(0.4, 14, LOW_GAP_Z2 - LOW_GAP_Z1), CFrame = plot.CF * CFrame.new(x, floorY(f) + 8, (LOW_GAP_Z1 + LOW_GAP_Z2) / 2), Color = rgb(200, 230, 255), Material = M.Glass, Transparency = 0.6})
-		end
-		-- a side wall runs along local Z, so turn the run 90 degrees; inward faces -sx
-		local turn = CFrame.Angles(0, math.pi / 2, 0)
-		for _, pz in ipairs(pieces) do
-			local len, mid = pz[2] - pz[1], (pz[1] + pz[2]) / 2
-			wallRun(parent, plot, f, at(x, mid) * turn, len, -sx)
-			-- Windows on nicer bases
-			if L.Windows then
-				for r = 1, plot.Rows do
-					local wz = caseZ(r)
-					if wz - 3 > pz[1] and wz + 3 < pz[2] then
-						part(parent, {Name = "Window", Size = Vector3.new(0.4, 3.4, 5), CFrame = plot.CF * CFrame.new(x, floorY(f) + 8.6, wz), Color = rgb(170, 220, 255), Material = M.Glass, Transparency = 0.35})
-						part(parent, {Name = "WindowFrame", Size = Vector3.new(0.5, 3.9, 5.5), CFrame = plot.CF * CFrame.new(x - sx * 0.05, floorY(f) + 8.6, wz), Color = L.Trim, Material = L.TrimMat, Transparency = 0})
-					end
-				end
-			end
-		end
-		-- Pilasters between the rows of cases (sconces on every other one)
-		for r = 1, plot.Rows - 1 do
-			local pzz = caseZ(r) + ROW_GAP / 2
-			local blocked = false
-			for _, cut in ipairs(cuts) do
-				if pzz > cut[1] - 1 and pzz < cut[2] + 1 then
-					blocked = true
-				end
-			end
-			if not blocked then
-				addPilaster(parent, plot, f, plot.CF * CFrame.new(x, 0, pzz) * CFrame.Angles(0, math.pi / 2, 0), -sx, r % 2 == 0)
-			end
+		b.Transparency = 1
+		if b:GetAttribute("OwnerId") ~= ownerId then
+			b:SetAttribute("OwnerId", ownerId)
 		end
 	end
-
-	-- Corner pillars
-	for _, sx in ipairs({-1, 1}) do
-		for _, z in ipairs({FRONT, BACK}) do
-			Kit.cylinder(parent, floorHeight(f), 3, plot.CF * CFrame.new(sx * W / 2, floorY(f) + floorHeight(f) / 2, z), {Name = "Pillar", Color = L.Pillar, Material = L.PillarMat})
-			if L.Glow then
-				part(parent, {Name = "PillarTop", Shape = Enum.PartType.Ball, Size = Vector3.new(2.6, 2.6, 2.6), CFrame = plot.CF * CFrame.new(sx * W / 2, floorY(f) + floorHeight(f) + 1, z), Color = plot.Accent, Material = M.Neon, CanCollide = false})
-			end
+	if plot.Gate and plot.Gate:GetAttribute("Closed") ~= locked then
+		plot.Gate:SetAttribute("Closed", locked)
+		for _, lamp in ipairs(plot.GateLamps or {}) do
+			lamp.Color = locked and rgb(255, 60, 60) or rgb(90, 255, 120)
 		end
 	end
 end
 
 ------------------------------------------------------------------
--- THE SHELL: ground floor, walls, arch and podium (rebuilt on every revamp)
+-- PART HELPERS
 ------------------------------------------------------------------
-local function buildShell(plot)
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
-	local W, D = C.PLOT_W, plot.D
+-- decoration: no collision, touch, queries or shadows (cheap to have hundreds of)
+local function deco(parent, props)
+	if props.CanCollide == nil then props.CanCollide = false end
+	if props.CanQuery == nil then props.CanQuery = false end
+	if props.CanTouch == nil then props.CanTouch = false end
+	if props.CastShadow == nil then props.CastShadow = false end
+	return Kit.part(parent, props)
+end
+local function decoCyl(parent, h, d, cf, props)
+	props.Shape = Enum.PartType.Cylinder
+	props.Size = Vector3.new(h, d, d)
+	props.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
+	return deco(parent, props)
+end
+local function ball(parent, d, cf, color, mat)
+	return deco(parent, {Shape = Enum.PartType.Ball, Size = Vector3.new(d, d, d), CFrame = cf, Color = color, Material = mat or M.SmoothPlastic})
+end
+local function lamp(parent, part, color, range)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range or 10
+	l.Brightness = 0.6
+	l.Shadows = false
+	l.Parent = part
+end
+
+------------------------------------------------------------------
+-- FENCES: a post every few studs, a panel between each pair, one invisible collider per run
+------------------------------------------------------------------
+-- cf: on the floor (y = 1 is its top) at the post, local X along the run
+local function post(parent, t, cf, H, accent, n)
+	local at = function(y) return cf * CFrame.new(0, 1 + y, 0) end
+	if t == 1 then
+		deco(parent, {Name = "FencePost", Size = Vector3.new(0.9, H + 0.5, 0.9), CFrame = at((H + 0.5) / 2), Color = WOOD, Material = M.WoodPlanks})
+		deco(parent, {Name = "PostCap", Size = Vector3.new(1.25, 0.3, 1.25), CFrame = at(H + 0.65), Color = PAINT, Material = M.SmoothPlastic})
+	elseif t == 2 then
+		deco(parent, {Name = "PostPlinth", Size = Vector3.new(1.5, 0.8, 1.5), CFrame = at(0.4), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "FencePost", Size = Vector3.new(0.8, H, 0.8), CFrame = at(H / 2), Color = IRON, Material = M.Metal})
+		deco(parent, {Name = "PostCollar", Size = Vector3.new(1.05, 0.25, 1.05), CFrame = at(H - 0.5), Color = GOLD, Material = M.Metal})
+		ball(parent, 0.95, at(H + 0.45), GOLD, M.Metal)
+	elseif t == 3 then
+		deco(parent, {Name = "FencePost", Size = Vector3.new(2, H + 0.8, 2), CFrame = at((H + 0.8) / 2), Color = STONE, Material = M.Cobblestone})
+		deco(parent, {Name = "PostCap", Size = Vector3.new(2.6, 0.5, 2.6), CFrame = at(H + 1.05), Color = SLATE, Material = M.Slate})
+		deco(parent, {Name = "LanternBase", Size = Vector3.new(0.9, 0.25, 0.9), CFrame = at(H + 1.42), Color = IRON, Material = M.Metal})
+		local glow = deco(parent, {Name = "Lantern", Size = Vector3.new(0.6, 0.8, 0.6), CFrame = at(H + 1.95), Color = rgb(255, 214, 150), Material = M.Neon})
+		deco(parent, {Name = "LanternRoof", Size = Vector3.new(1.05, 0.25, 1.05), CFrame = at(H + 2.47), Color = IRON, Material = M.Metal})
+		if n % 2 == 0 then lamp(parent, glow, rgb(255, 205, 140), 12) end
+	elseif t == 4 then
+		deco(parent, {Name = "FencePost", Size = Vector3.new(1.4, H + 0.6, 1.4), CFrame = at((H + 0.6) / 2), Color = MARBLE, Material = M.Marble})
+		for _, y in ipairs({0.6, H - 0.2}) do
+			deco(parent, {Name = "PostBand", Size = Vector3.new(1.6, 0.25, 1.6), CFrame = at(y), Color = GOLD, Material = M.Metal})
+		end
+		ball(parent, 1.15, at(H + 1.15), GOLD, M.Metal)
+	elseif t == 5 then
+		deco(parent, {Name = "PostFoot", Size = Vector3.new(2.4, 0.6, 2.4), CFrame = at(0.3), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "FencePost", Size = Vector3.new(1.9, H, 1.9), CFrame = at(H / 2 + 0.3), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "PostCap", Size = Vector3.new(2.3, 0.35, 2.3), CFrame = at(H + 0.48), Color = GOLD, Material = M.Metal})
+		decoCyl(parent, 0.8, 1, at(H + 1.05), {Name = "Urn", Color = GOLD, Material = M.Metal})
+		local flame = ball(parent, 0.7, at(H + 1.75), rgb(255, 196, 110), M.Neon)
+		if n % 2 == 0 then lamp(parent, flame, rgb(255, 200, 130), 12) end
+	else
+		deco(parent, {Name = "FencePost", Size = Vector3.new(1.2, H + 1, 1.2), CFrame = at((H + 1) / 2), Color = SPACE, Material = M.Metal})
+		for _, sx in ipairs({-1, 1}) do
+			deco(parent, {Name = "PostEdge", Size = Vector3.new(0.14, H + 0.6, 0.14), CFrame = cf * CFrame.new(sx * 0.62, 1 + (H + 1) / 2, 0), Color = accent, Material = M.Neon})
+		end
+		decoCyl(parent, 0.18, 1.9, at(H + 1.9), {Name = "HoloRing", Color = accent, Material = M.Neon, Transparency = 0.25})
+		ball(parent, 0.5, at(H + 1.9), CYAN, M.Neon)
+	end
+end
+
+-- cf: the middle of the panel on the floor, local X along the run; L: its length
+local function panel(parent, t, cf, L, H, accent)
+	local at = function(x, y, z) return cf * CFrame.new(x, 1 + y, z or 0) end
+	if t == 1 then
+		for _, y in ipairs({1.3, 3.3}) do
+			deco(parent, {Name = "Rail", Size = Vector3.new(L, 0.35, 0.25), CFrame = at(0, y, 0.2), Color = WOOD, Material = M.WoodPlanks})
+		end
+		local n = math.max(1, math.floor(L / 1.1))
+		for k = 1, n do
+			deco(parent, {Name = "Picket", Size = Vector3.new(0.55, H - 0.5, 0.14), CFrame = at(-L / 2 + (k - 0.5) * L / n, (H - 0.5) / 2 + 0.1), Color = PAINT, Material = M.WoodPlanks})
+		end
+	elseif t == 2 then
+		deco(parent, {Name = "Curb", Size = Vector3.new(L, 0.7, 1.1), CFrame = at(0, 0.35), Color = rgb(205, 205, 212), Material = M.Concrete})
+		for _, y in ipairs({1, H - 1.3, H - 0.35}) do
+			deco(parent, {Name = "Rail", Size = Vector3.new(L, 0.25, 0.25), CFrame = at(0, y), Color = IRON, Material = M.Metal})
+		end
+		local n = math.max(1, math.floor(L / 0.85))
+		for k = 1, n do
+			local x = -L / 2 + (k - 0.5) * L / n
+			deco(parent, {Name = "Bar", Size = Vector3.new(0.16, H - 0.8, 0.16), CFrame = at(x, 0.7 + (H - 0.8) / 2), Color = IRON, Material = M.Metal})
+			if k % 2 == 1 then
+				deco(parent, {Name = "Spear", Size = Vector3.new(0.26, 0.26, 0.26), CFrame = at(x, H + 0.05) * CFrame.Angles(0, 0, math.rad(45)), Color = GOLD, Material = M.Metal})
+			end
+		end
+	elseif t == 3 then
+		deco(parent, {Name = "LowWall", Size = Vector3.new(L, 1.6, 1.3), CFrame = at(0, 0.8), Color = STONE, Material = M.Cobblestone})
+		deco(parent, {Name = "Coping", Size = Vector3.new(L + 0.1, 0.3, 1.5), CFrame = at(0, 1.75), Color = SLATE, Material = M.Slate})
+		local n = math.max(1, math.floor(L / 0.9))
+		for k = 1, n do
+			deco(parent, {Name = "Bar", Size = Vector3.new(0.18, H - 1.9, 0.18), CFrame = at(-L / 2 + (k - 0.5) * L / n, 1.9 + (H - 1.9) / 2), Color = IRON, Material = M.Metal})
+		end
+		deco(parent, {Name = "Rail", Size = Vector3.new(L, 0.3, 0.32), CFrame = at(0, H), Color = VIOLET, Material = M.Metal})
+	elseif t == 4 then
+		deco(parent, {Name = "Plinth", Size = Vector3.new(L, 0.6, 0.9), CFrame = at(0, 0.3), Color = MARBLE, Material = M.Marble})
+		for _, z in ipairs({-0.47, 0.47}) do
+			deco(parent, {Name = "Glow", Size = Vector3.new(L, 0.12, 0.08), CFrame = at(0, 0.45, z), Color = accent, Material = M.Neon})
+		end
+		deco(parent, {Name = "Rail", Size = Vector3.new(L, 0.18, 0.3), CFrame = at(0, 0.69), Color = GOLD, Material = M.Metal})
+		deco(parent, {Name = "Pane", Size = Vector3.new(L - 0.1, H - 1.4, 0.2), CFrame = at(0, 0.78 + (H - 1.4) / 2), Color = rgb(205, 232, 255), Material = M.Glass, Transparency = 0.55})
+		deco(parent, {Name = "TopRail", Size = Vector3.new(L, 0.35, 0.55), CFrame = at(0, H - 0.45), Color = GOLD, Material = M.Metal})
+	elseif t == 5 then
+		deco(parent, {Name = "Plinth", Size = Vector3.new(L, 0.8, 1.3), CFrame = at(0, 0.4), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "Handrail", Size = Vector3.new(L, 0.55, 1.3), CFrame = at(0, H - 0.3), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "GoldTrim", Size = Vector3.new(L, 0.12, 1.36), CFrame = at(0, H - 0.62), Color = GOLD, Material = M.Metal})
+		local n = math.max(1, math.floor(L / 1.0))
+		for k = 1, n do
+			decoCyl(parent, H - 1.5, 0.55, at(-L / 2 + (k - 0.5) * L / n, 0.8 + (H - 1.5) / 2), {Name = "Baluster", Color = MARBLE, Material = M.Marble})
+		end
+	else
+		deco(parent, {Name = "Rail", Size = Vector3.new(L, 0.5, 0.6), CFrame = at(0, 0.25), Color = SPACE, Material = M.Metal})
+		deco(parent, {Name = "TopRail", Size = Vector3.new(L, 0.4, 0.6), CFrame = at(0, H - 0.2), Color = SPACE, Material = M.Metal})
+		for _, y in ipairs({0.55, H + 0.05}) do
+			deco(parent, {Name = "Glow", Size = Vector3.new(L, 0.1, 0.65), CFrame = at(0, y), Color = accent, Material = M.Neon})
+		end
+		deco(parent, {Name = "Field", Size = Vector3.new(L - 0.1, H - 0.9, 0.12), CFrame = at(0, 0.5 + (H - 0.9) / 2), Color = CYAN, Material = M.ForceField, Transparency = 0.1})
+	end
+end
+
+local function fenceRun(model, plot, x1, z1, x2, z2, startPost, endPost, count)
+	local t, S = style(plot), STYLE[style(plot)]
+	local a, b = Vector3.new(x1, 0, z1), Vector3.new(x2, 0, z2)
+	local L = (b - a).Magnitude
+	local dir = (b - a).Unit
+	local n = math.max(1, math.floor(L / S.Gap + 0.5))
+	local function cfAt(d)
+		return plot.CF * CFrame.fromMatrix(a + dir * d, dir, Vector3.yAxis)
+	end
+	for i = 0, n do
+		if (i > 0 or startPost) and (i < n or endPost) then
+			count.n += 1
+			post(model, t, cfAt(L * i / n), S.H, plot.Accent, count.n)
+		end
+	end
+	local postW = (t == 3 or t == 5) and 2 or 1.2
+	for i = 1, n do
+		panel(model, t, cfAt(L * (i - 0.5) / n), L / n - postW * 0.5, S.H, plot.Accent)
+	end
+	-- one plain collider for the whole run (the pretty parts don't collide)
+	Kit.part(model, {Name = "FenceCollide", Size = Vector3.new(L, S.H + 0.5, 1), CFrame = cfAt(L / 2) * CFrame.new(0, 1 + (S.H + 0.5) / 2, 0), Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false})
+end
+
+local function buildFence(model, plot)
+	local W2, BACK = C.PLOT_W / 2, backZ(plot)
+	local count = {n = 0}
+	local gx = GATE_HALF + 1.2 -- the gate pillars' centres
+	fenceRun(model, plot, -W2, FRONT, -W2, BACK, true, true, count)
+	fenceRun(model, plot, -W2, BACK, W2, BACK, false, false, count)
+	fenceRun(model, plot, W2, BACK, W2, FRONT, true, true, count)
+	fenceRun(model, plot, -W2, FRONT, -gx - 1.2, FRONT, false, false, count)
+	fenceRun(model, plot, gx + 1.2, FRONT, W2, FRONT, false, false, count)
+end
+
+------------------------------------------------------------------
+-- THE GATE: two leaves on hinges inside a pillared arch. The server leaves them open; every client swings them
+-- to match the gate's Closed attribute (StealAGameClient), so the movement is smooth and nothing fights replication.
+------------------------------------------------------------------
+local function leafParts(leaf, t, hcf, dir, Lg, Hg, accent)
+	local at = function(x, y, z) return hcf * CFrame.new(dir * x, y, z or 0) end
+	local y0 = 1.1
+	if t == 1 then
+		local n = 7
+		for k = 1, n do
+			deco(leaf, {Name = "Board", Size = Vector3.new(Lg / n - 0.08, Hg, 0.25), CFrame = at((k - 0.5) * Lg / n, y0 + Hg / 2), Color = k % 2 == 0 and WOOD or WOOD:Lerp(PAINT, 0.15), Material = M.WoodPlanks})
+		end
+		for _, y in ipairs({y0 + 1, y0 + Hg - 0.8}) do
+			deco(leaf, {Name = "Brace", Size = Vector3.new(Lg - 0.2, 0.45, 0.3), CFrame = at(Lg / 2, y, 0.25), Color = WOOD:Lerp(IRON, 0.3), Material = M.WoodPlanks})
+		end
+		local rise = Hg - 1.8
+		deco(leaf, {Name = "Brace", Size = Vector3.new(math.sqrt(Lg ^ 2 + rise ^ 2) - 0.6, 0.4, 0.3), CFrame = at(Lg / 2, y0 + Hg / 2 - 0.4, 0.25) * CFrame.Angles(0, 0, dir * math.atan2(rise, Lg)), Color = WOOD:Lerp(IRON, 0.3), Material = M.WoodPlanks})
+	elseif t == 2 or t == 3 or t == 5 then
+		local frame = t == 5 and MARBLE or IRON
+		local barC = t == 5 and GOLD or IRON
+		for _, y in ipairs({y0 + 0.2, y0 + Hg / 2, y0 + Hg}) do
+			deco(leaf, {Name = "FrameBar", Size = Vector3.new(Lg, 0.35, 0.35), CFrame = at(Lg / 2, y), Color = frame, Material = t == 5 and M.Marble or M.Metal})
+		end
+		for _, x in ipairs({0.18, Lg - 0.18}) do
+			deco(leaf, {Name = "FrameSide", Size = Vector3.new(0.35, Hg, 0.35), CFrame = at(x, y0 + Hg / 2), Color = frame, Material = t == 5 and M.Marble or M.Metal})
+		end
+		local n = math.floor(Lg / 0.7)
+		for k = 1, n do
+			local x = (k - 0.5) * Lg / n
+			deco(leaf, {Name = "Bar", Size = Vector3.new(0.16, Hg - 0.3, 0.16), CFrame = at(x, y0 + Hg / 2 + 0.1), Color = barC, Material = M.Metal})
+			if k % 2 == 1 then
+				deco(leaf, {Name = "Spear", Size = Vector3.new(0.3, 0.3, 0.3), CFrame = at(x, y0 + Hg + 0.35) * CFrame.Angles(0, 0, math.rad(45)), Color = GOLD, Material = M.Metal})
+			end
+		end
+		if t == 2 then
+			deco(leaf, {Name = "Crest", Size = Vector3.new(1.4, 1.4, 0.18), CFrame = at(Lg / 2, y0 + Hg * 0.72) * CFrame.Angles(0, 0, math.rad(45)), Color = GOLD, Material = M.Metal})
+		elseif t == 3 then
+			deco(leaf, {Name = "Crest", Size = Vector3.new(1.7, 2.1, 0.22), CFrame = at(Lg / 2, y0 + Hg * 0.7), Color = accent, Material = M.Metal})
+			deco(leaf, {Name = "CrestRim", Size = Vector3.new(2, 2.4, 0.16), CFrame = at(Lg / 2, y0 + Hg * 0.7), Color = VIOLET, Material = M.Metal})
+		else
+			ball(leaf, 1, at(Lg - 0.9, y0 + Hg + 0.9), GOLD, M.Metal)
+			for _, dx in ipairs({-0.7, 0.7}) do
+				ball(leaf, 0.5, at(Lg - 0.9 + dx, y0 + Hg + 0.55), GOLD, M.Metal)
+			end
+		end
+	elseif t == 4 then
+		for _, y in ipairs({y0 + 0.2, y0 + Hg}) do
+			deco(leaf, {Name = "FrameBar", Size = Vector3.new(Lg, 0.4, 0.4), CFrame = at(Lg / 2, y), Color = GOLD, Material = M.Metal})
+		end
+		for _, x in ipairs({0.2, Lg - 0.2}) do
+			deco(leaf, {Name = "FrameSide", Size = Vector3.new(0.4, Hg, 0.4), CFrame = at(x, y0 + Hg / 2), Color = GOLD, Material = M.Metal})
+		end
+		deco(leaf, {Name = "Pane", Size = Vector3.new(Lg - 0.6, Hg - 0.6, 0.15), CFrame = at(Lg / 2, y0 + Hg / 2 + 0.1), Color = rgb(205, 232, 255), Material = M.Glass, Transparency = 0.5})
+		deco(leaf, {Name = "Emblem", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 1.8, 1.8), CFrame = at(Lg / 2, y0 + Hg / 2) * CFrame.Angles(0, math.pi / 2, 0), Color = accent, Material = M.Neon})
+	else
+		for _, y in ipairs({y0 + 0.2, y0 + Hg}) do
+			deco(leaf, {Name = "FrameBar", Size = Vector3.new(Lg, 0.45, 0.45), CFrame = at(Lg / 2, y), Color = SPACE, Material = M.Metal})
+			deco(leaf, {Name = "Glow", Size = Vector3.new(Lg, 0.1, 0.5), CFrame = at(Lg / 2, y + 0.27), Color = accent, Material = M.Neon})
+		end
+		for _, x in ipairs({0.22, Lg - 0.22}) do
+			deco(leaf, {Name = "FrameSide", Size = Vector3.new(0.45, Hg, 0.45), CFrame = at(x, y0 + Hg / 2), Color = SPACE, Material = M.Metal})
+		end
+		deco(leaf, {Name = "Field", Size = Vector3.new(Lg - 0.5, Hg - 0.5, 0.12), CFrame = at(Lg / 2, y0 + Hg / 2 + 0.1), Color = CYAN, Material = M.ForceField, Transparency = 0.1})
+		for k = 0, 1 do
+			for _, s in ipairs({-1, 1}) do
+				deco(leaf, {Name = "Chevron", Size = Vector3.new(0.3, 1.6, 0.2), CFrame = at(Lg * 0.4 + k * 1.6, y0 + Hg / 2 + s * 0.55) * CFrame.Angles(0, 0, dir * s * math.rad(-35)), Color = accent, Material = M.Neon})
+			end
+		end
+	end
+end
+
+local function buildGate(shell, plot)
+	local t, S = style(plot), STYLE[style(plot)]
 	local L = plot.Look
-	local accent = plot.Accent
 	local at = function(x, y, z) return plot.CF * CFrame.new(x, y, z) end
+	local gate = Instance.new("Model")
+	gate.Name = "Gate"
+	gate.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	gate:SetAttribute("Closed", false)
+	plot.GateLamps = {}
+
+	-- the two pillars the gate hangs between (no arch or sign: just the gate)
+	local gx = GATE_HALF + 1.2
+	local pillarC, pillarM = ({WOOD, IRON, STONE, MARBLE, MARBLE, SPACE})[t], ({M.WoodPlanks, M.Metal, M.Cobblestone, M.Marble, M.Marble, M.Metal})[t]
+	local trimC, trimM = ({PAINT, GOLD, SLATE, GOLD, GOLD, SPACE})[t], ({M.SmoothPlastic, M.Metal, M.Slate, M.Metal, M.Metal, M.Metal})[t]
+	local pillarH = S.H + 3
+	local soundAt
+	for _, sx in ipairs({-1, 1}) do
+		soundAt = Kit.part(gate, {Name = "GatePillar", Size = Vector3.new(2.4, pillarH, 2.4), CFrame = at(sx * gx, 1 + pillarH / 2, FRONT), Color = pillarC, Material = pillarM})
+		deco(gate, {Name = "PillarCap", Size = Vector3.new(2.9, 0.5, 2.9), CFrame = at(sx * gx, 1 + pillarH + 0.25, FRONT), Color = trimC, Material = trimM})
+		deco(gate, {Name = "PillarFoot", Size = Vector3.new(3, 0.8, 3), CFrame = at(sx * gx, 1.4, FRONT), Color = trimC, Material = trimM})
+		if t == 6 then
+			for _, dz in ipairs({-1.25, 1.25}) do
+				deco(gate, {Name = "PillarGlow", Size = Vector3.new(0.16, pillarH - 1, 0.16), CFrame = at(sx * gx, 1 + pillarH / 2, FRONT + dz), Color = plot.Accent, Material = M.Neon})
+			end
+		elseif t >= 4 then
+			for _, y in ipairs({2.4, pillarH - 0.6}) do
+				deco(gate, {Name = "PillarBand", Size = Vector3.new(2.6, 0.3, 2.6), CFrame = at(sx * gx, 1 + y, FRONT), Color = GOLD, Material = M.Metal})
+			end
+		end
+		local lampPart = ball(gate, 1.3, at(sx * gx, 1 + pillarH + 1.15, FRONT), rgb(90, 255, 120), M.Neon)
+		lampPart.Name = "GateLamp"
+		table.insert(plot.GateLamps, lampPart)
+		if t >= 2 then
+			-- a banner in the plot's colour hangs on the outside of each pillar
+			deco(gate, {Name = "Banner", Size = Vector3.new(1.8, 4.4, 0.15), CFrame = at(sx * gx, 1 + pillarH - 3, FRONT - 1.3), Color = plot.Accent, Material = M.Fabric})
+		end
+	end
+
+	-- the leaves
+	local Lg, Hg = GATE_HALF - 0.08, S.H + 1
+	for _, side in ipairs({{"LeafL", -1, 1, -1}, {"LeafR", 1, -1, 1}}) do
+		local name, hx, dir, openSign = side[1], side[2], side[3], side[4]
+		local leaf = Instance.new("Model")
+		leaf.Name = name
+		local hcf = at(hx * GATE_HALF, 0, FRONT)
+		local hinge = deco(leaf, {Name = "Hinge", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = hcf, Transparency = 1})
+		leaf.PrimaryPart = hinge
+		leafParts(leaf, t, hcf, dir, Lg, Hg, plot.Accent)
+		-- swings inward, round to rest along the inside of the front fence
+		local open = openSign * math.rad(100)
+		leaf:SetAttribute("ClosedCF", hcf)
+		leaf:SetAttribute("OpenAngle", open)
+		leaf:PivotTo(hcf * CFrame.Angles(0, open, 0))
+		leaf.Parent = gate
+	end
+
+	local sound = Instance.new("Sound")
+	sound.Name = "GateSound"
+	sound.SoundId = GATE_SOUND
+	sound.Volume = 0.55
+	sound.RollOffMaxDistance = 140
+	sound.RollOffMinDistance = 12
+	sound.Parent = soundAt
+
+	gate.Parent = shell
+	CollectionService:AddTag(gate, "BaseGate")
+	plot.Gate = gate
+end
+
+------------------------------------------------------------------
+-- INVISIBLE SECURITY: walls round the sides and back and a roof, solid only while locked (DoorBarrier: the owner's
+-- client lets its owner through, the same as the gate's LaserBarrier)
+------------------------------------------------------------------
+local function buildSecurity(shell, plot)
+	local W, D = C.PLOT_W, plot.D
 	local MID, BACK = midZ(plot), backZ(plot)
+	local at = function(x, y, z) return plot.CF * CFrame.new(x, y, z) end
+	local T = 2.5 -- thick enough that a runner at full speed can't step through in one physics frame, thin enough to leave the gap between neighbours open
+	local wide = W + 2 * T + 1
+	local function wall(size, cf)
+		local b = Kit.part(shell, {Name = "DoorBarrier", Size = size, CFrame = cf, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false})
+		table.insert(plot.Security, b)
+	end
+	plot.Security = {}
+	for _, sx in ipairs({-1, 1}) do
+		wall(Vector3.new(T, ROOF_Y + 2, D + 2 * T), at(sx * (W / 2 + 0.5 + T / 2), ROOF_Y / 2, MID))
+	end
+	wall(Vector3.new(wide, ROOF_Y + 2, T), at(0, ROOF_Y / 2, BACK + 0.5 + T / 2))
+	-- above the gate's laser wall (which stands 24.5 high), up to the roof
+	wall(Vector3.new(wide, ROOF_Y - 24, 1), at(0, 24 + (ROOF_Y - 24) / 2, FRONT))
+	wall(Vector3.new(wide, 2, D + 2 * T), at(0, ROOF_Y + 1, MID))
+end
+
+------------------------------------------------------------------
+-- DISPLAY CASES: a glass box on a pedestal, its design set by the base tier
+------------------------------------------------------------------
+local GLASS = {rgb(206, 232, 244), rgb(212, 236, 248), rgb(214, 226, 250), rgb(236, 236, 226), rgb(244, 238, 226), rgb(170, 220, 255)}
+
+-- cfB: the middle of the box's floor. w, d: outside width and depth; h: height to the lid
+local function glassBox(parent, t, cfB, w, d, h, accent)
+	local at = function(x, y, z) return cfB * CFrame.new(x, y, z) end
+	local glass = GLASS[t]
+	local bevel = rgb(235, 248, 255)
+	-- panes: plastic, not the Glass material, which would hide a game's particles. Reflection, two soft glints and a
+	-- bright bevel down the edges are what make a clear surface read as glass.
+	local function pane(cfPane, pw)
+		local ph = h - 0.3
+		deco(parent, {Name = "CasePane", Size = Vector3.new(pw, ph, 0.06), CFrame = cfPane, Color = glass, Material = M.SmoothPlastic, Transparency = 0.86, Reflectance = 0.32})
+		for _, g in ipairs({{-0.21, 0.12, 0.5}, {-0.07, 0.16, 0.24}}) do
+			deco(parent, {Name = "CaseGlint", Size = Vector3.new(g[3], ph * 0.56, 0.02), CFrame = cfPane * CFrame.new(g[1] * pw, g[2] * ph, -0.05) * CFrame.Angles(0, 0, math.rad(-32)), Color = Color3.new(1, 1, 1), Transparency = 0.74})
+		end
+		for _, s in ipairs({-1, 1}) do
+			deco(parent, {Name = "CaseBevel", Size = Vector3.new(0.09, ph - 0.1, 0.08), CFrame = cfPane * CFrame.new(s * (pw / 2 - 0.08), 0, 0), Color = bevel, Transparency = 0.45})
+		end
+	end
+	local py = 0.15 + (h - 0.3) / 2
+	pane(at(0, py, -d / 2 + 0.12), w - 0.3)
+	pane(at(0, py, d / 2 - 0.12) * CFrame.Angles(0, math.pi, 0), w - 0.3)
+	pane(at(-w / 2 + 0.12, py, 0) * CFrame.Angles(0, math.pi / 2, 0), d - 0.3)
+	pane(at(w / 2 - 0.12, py, 0) * CFrame.Angles(0, -math.pi / 2, 0), d - 0.3)
+
+	local postC = ({rgb(70, 70, 80), CHROME, rgb(55, 50, 75), GOLD, GOLD, accent})[t]
+	local postM = t == 6 and M.Neon or M.Metal
+	local postW = ({0.3, 0.24, 0.3, 0.34, 0.42, 0.16})[t]
+	local lidC = ({rgb(70, 70, 80), CHROME, rgb(55, 50, 75), GOLD, MARBLE, SPACE})[t]
+	local lidM = t == 5 and M.Marble or M.Metal
+	for _, cx in ipairs({-1, 1}) do
+		for _, cz in ipairs({-1, 1}) do
+			local x, z = cx * (w / 2 - postW / 2), cz * (d / 2 - postW / 2)
+			deco(parent, {Name = "CasePost", Size = Vector3.new(postW, h, postW), CFrame = at(x, h / 2, z), Color = postC, Material = postM})
+			if t == 4 then
+				ball(parent, 0.55, at(x, h + 0.55, z), GOLD, M.Metal)
+			elseif t == 5 then
+				deco(parent, {Name = "Capital", Size = Vector3.new(postW + 0.25, 0.3, postW + 0.25), CFrame = at(x, h - 0.15, z), Color = GOLD, Material = M.Metal})
+			end
+		end
+	end
+	local lid = deco(parent, {Name = "CaseLid", Size = Vector3.new(w + 0.2, 0.3, d + 0.2), CFrame = at(0, h + 0.15, 0), Color = lidC, Material = lidM})
+	if t == 2 then
+		deco(parent, {Name = "LidBevel", Size = Vector3.new(w - 0.6, 0.2, d - 0.6), CFrame = at(0, h + 0.4, 0), Color = CHROME, Material = M.Metal})
+	elseif t == 3 then
+		deco(parent, {Name = "LidGlow", Size = Vector3.new(w + 0.28, 0.12, d + 0.28), CFrame = at(0, h + 0.02, 0), Color = accent, Material = M.Neon})
+	elseif t == 4 then
+		deco(parent, {Name = "Molding", Size = Vector3.new(w + 0.5, 0.2, d + 0.5), CFrame = at(0, h - 0.05, 0), Color = GOLD, Material = M.Metal})
+	elseif t == 5 then
+		deco(parent, {Name = "LidTrim", Size = Vector3.new(w + 0.3, 0.12, d + 0.3), CFrame = at(0, h + 0.33, 0), Color = GOLD, Material = M.Metal})
+		decoCyl(parent, 0.5, 0.35, at(0, h + 0.55, 0), {Name = "GemStem", Color = GOLD, Material = M.Metal})
+		ball(parent, 0.8, at(0, h + 1.15, 0), accent, M.Neon).Name = "Gem"
+	elseif t == 6 then
+		decoCyl(parent, 0.1, math.min(w, d) * 0.85, at(0, h + 0.36, 0), {Name = "LidRing", Color = accent, Material = M.Neon})
+		for _, cz in ipairs({-1, 1}) do
+			deco(parent, {Name = "LidGlow", Size = Vector3.new(w + 0.22, 0.1, 0.1), CFrame = at(0, h + 0.02, cz * (d / 2 + 0.06)), Color = accent, Material = M.Neon})
+		end
+	end
+	if t >= 3 then
+		local light = Instance.new("PointLight")
+		light.Range = math.max(w, h) + 1
+		light.Brightness = 0.4
+		light.Color = t == 6 and CYAN or rgb(255, 240, 215)
+		light.Shadows = false
+		light.Parent = lid
+	end
+	return lid
+end
+
+-- the pedestal under a case (cf: its middle, top at +1); returns how far its front face is from the middle
+local function pedestal(parent, t, cf, accent)
+	local at = function(y) return cf * CFrame.new(0, y, 0) end
+	if t == 1 then
+		deco(parent, {Name = "Pedestal", Size = Vector3.new(5.4, 1.75, 5.4), CFrame = at(-0.125), Color = WOOD, Material = M.WoodPlanks})
+		deco(parent, {Name = "PedestalTop", Size = Vector3.new(5.8, 0.25, 5.8), CFrame = at(0.875), Color = WOOD:Lerp(IRON, 0.35), Material = M.WoodPlanks})
+		return 2.7
+	elseif t == 2 then
+		deco(parent, {Name = "Plinth", Size = Vector3.new(5.9, 0.6, 5.9), CFrame = at(-0.7), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "Pedestal", Size = Vector3.new(5.3, 1.3, 5.3), CFrame = at(0.25), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "PedestalTop", Size = Vector3.new(5.8, 0.2, 5.8), CFrame = at(0.9), Color = CHROME, Material = M.Metal})
+		return 2.65
+	elseif t == 3 then
+		deco(parent, {Name = "Pedestal", Size = Vector3.new(5.4, 2, 5.4), CFrame = at(0), Color = rgb(45, 40, 60)})
+		for _, y in ipairs({-0.6, 0.95}) do
+			deco(parent, {Name = "PedestalGlow", Size = Vector3.new(5.5, 0.14, 5.5), CFrame = at(y), Color = accent, Material = M.Neon})
+		end
+		return 2.7
+	elseif t == 4 then
+		deco(parent, {Name = "Step", Size = Vector3.new(6.1, 0.5, 6.1), CFrame = at(-0.75), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "Pedestal", Size = Vector3.new(5.5, 1.5, 5.5), CFrame = at(0.25), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "Band", Size = Vector3.new(5.62, 0.2, 5.62), CFrame = at(0.85), Color = GOLD, Material = M.Metal})
+		return 2.75
+	elseif t == 5 then
+		deco(parent, {Name = "Plinth", Size = Vector3.new(6, 0.6, 6), CFrame = at(-0.7), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "Pedestal", Size = Vector3.new(4.6, 1.3, 4.6), CFrame = at(0.25), Color = MARBLE, Material = M.Marble})
+		for _, y in ipairs({-0.3, 0.7}) do
+			deco(parent, {Name = "Band", Size = Vector3.new(4.72, 0.15, 4.72), CFrame = at(y), Color = GOLD, Material = M.Metal})
+		end
+		deco(parent, {Name = "PedestalTop", Size = Vector3.new(5.9, 0.25, 5.9), CFrame = at(0.875), Color = MARBLE, Material = M.Marble})
+		deco(parent, {Name = "Cushion", Size = Vector3.new(2.8, 0.3, 1.8), CFrame = at(1.15), Color = rgb(150, 25, 45), Material = M.Fabric})
+		return 2.3
+	end
+	decoCyl(parent, 0.7, 6, at(-0.65), {Name = "Pedestal", Color = SPACE, Material = M.Metal})
+	decoCyl(parent, 0.14, 6.3, at(-0.28), {Name = "PedestalGlow", Color = accent, Material = M.Neon})
+	decoCyl(parent, 1.1, 1.1, at(0.1), {Name = "Emitter", Color = CYAN, Material = M.Neon, Transparency = 0.2})
+	decoCyl(parent, 0.4, 5.8, at(0.8), {Name = "PedestalTop", Color = SPACE, Material = M.Metal})
+	decoCyl(parent, 0.1, 6, at(1.02), {Name = "PedestalGlow", Color = accent, Material = M.Neon})
+	return 3.0
+end
+
+local function buildCase(plot, slotIndex, callbacks)
+	local t = style(plot)
+	local cf = Base.slotCF(plot, slotIndex)
+	local accent = plot.Accent
 
 	local model = Instance.new("Model")
-	model.Name = "Shell"
-	model.Parent = plot.Model
-	plot.Shell = model
+	model.Name = "Case" .. slotIndex
+	model.Parent = plot.Shell or plot.Model
 
-	-- Floor
-	part(model, {Name = "Floor", Size = Vector3.new(W, 1, D), CFrame = at(0, 0.5, MID), Color = L.Floor, Material = L.FloorMat})
-	part(model, {Name = "FloorTrim", Size = Vector3.new(W + 1, 0.4, D + 1), CFrame = at(0, 0.2, MID), Color = accent, Material = M.SmoothPlastic})
-	-- checkered entrance area
-	for col = 0, 7 do
-		for row = 0, 3 do
-			if (col + row) % 2 == 0 then
-				part(model, {Name = "Tile", Size = Vector3.new(5, 0.06, 5), CFrame = at(-17.5 + col * 5, 1.03, FRONT + 2.5 + row * 5), Color = L.Tile, Material = L.FloorMat, CanCollide = false})
-			end
-		end
+	-- one plain collider round the whole case: everything you see is decoration
+	local ped = Kit.part(model, {Name = "CaseCollide", Size = Vector3.new(6, 8.1, 6), CFrame = cf * CFrame.new(0, 3.05, 0), Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false})
+	local front = pedestal(model, t, cf, accent)
+	glassBox(model, t, cf * CFrame.new(0, 1, 0), 5.5, 5.5, 6.6, accent)
+	-- the case's glass floor (RarityFx hangs a rare game's backdrop between it and the lid)
+	deco(model, {Name = "CaseBase", Size = Vector3.new(5.1, 0.06, 5.1), CFrame = cf * CFrame.new(0, 1.04, 0), Color = GLASS[t], Transparency = 0.7})
+	local number = deco(model, {Name = "CaseNumber", Size = Vector3.new(2.2, 0.8, 0.1), CFrame = cf * CFrame.new(0, -0.15, -front - 0.06), Color = rgb(25, 25, 32)})
+	Kit.surfaceText(number, Enum.NormalId.Front, tostring(slotIndex), accent, 30)
+
+	local anchor = Kit.part(model, {Name = "CaseAnchor", Size = Vector3.new(1, 1, 1), CFrame = cf * CFrame.new(0, 3, -3.6), Transparency = 1, CanCollide = false})
+	local mainPrompt = Kit.prompt(anchor, "Place game", "Case " .. slotIndex, 0.25, 8, "CasePrompt")
+	local sellPrompt = Kit.prompt(anchor, "Sell", "", 0.75, 8, "SellPrompt")
+	sellPrompt.KeyboardKeyCode = Enum.KeyCode.F
+	sellPrompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+	-- both draw as rows of one small panel (StealAGameClient), like the treadmill's
+	mainPrompt.Style = Enum.ProximityPromptStyle.Custom
+	sellPrompt.Style = Enum.ProximityPromptStyle.Custom
+	mainPrompt:SetAttribute("Kind", "case")
+	sellPrompt:SetAttribute("Kind", "sell")
+
+	local slot = {
+		Index = slotIndex, Floor = 1, Side = 0, Model = model, Pedestal = ped,
+		-- the cover faces the gate, so visitors see it walking in
+		ItemCF = cf * CFrame.new(0, 3.8, 0),
+		MainPrompt = mainPrompt, SellPrompt = sellPrompt,
+		Item = nil, Data = nil, Reserved = false,
+	}
+	for _, pr in ipairs({mainPrompt, sellPrompt}) do
+		pr:SetAttribute("OwnerId", plot.Owner and plot.Owner.UserId or 0)
+		pr:SetAttribute("HasGame", false)
 	end
-	-- carpet runner down the middle, past every row of cases
-	local runLen = D - 24
-	part(model, {Name = "Runner", Size = Vector3.new(12, 0.08, runLen), CFrame = at(0, 1.04, FRONT + 20 + runLen / 2), Color = accent:Lerp(Color3.new(1, 1, 1), 0.15), Material = M.Fabric, CanCollide = false})
-	part(model, {Name = "RunnerEdge", Size = Vector3.new(13, 0.06, runLen + 1), CFrame = at(0, 1.02, FRONT + 20 + runLen / 2), Color = L.Trim, Material = L.TrimMat, CanCollide = false})
+	mainPrompt.Triggered:Connect(function(player)
+		callbacks.onCase(player, plot, slot)
+	end)
+	sellPrompt.Triggered:Connect(function(player)
+		callbacks.onSell(player, plot, slot)
+	end)
+	plot.Slots[slotIndex] = slot
+	return slot
+end
 
-	buildWalls(model, plot, 1)
-
-	-- Archway over the open front, with the base tier's name
-	local archY = wallHeight(1) - 0.7
-	part(model, {Name = "Arch", Size = Vector3.new(W, 2.6, 1.6), CFrame = at(0, archY, FRONT), Color = L.Trim, Material = L.TrimMat})
-	part(model, {Name = "ArchStripe", Size = Vector3.new(W - 2, 0.6, 1.7), CFrame = at(0, archY - 1.1, FRONT), Color = accent, Material = M.SmoothPlastic, CanCollide = false})
-	local tierSign = part(model, {Name = "TierSign", Size = Vector3.new(20, 2.4, 0.4), CFrame = at(0, archY, FRONT - 0.95), Color = L.Wall})
-	local t = Kit.surfaceText(tierSign, Enum.NormalId.Front, string.upper(L.Name), accent:Lerp(Color3.new(0, 0, 0), 0.25), 30)
-	t.TextStrokeTransparency = 1
-
-	-- Nicer bases get extra decorations at the entrance
-	if L.Banners then
-		for _, sx in ipairs({-1, 1}) do
-			local banner = part(model, {Name = "Banner", Size = Vector3.new(4, 8, 0.3), CFrame = at(sx * (W / 2 - 4), 17, FRONT - 0.95), Color = accent, Material = M.Fabric, CanCollide = false})
-			Kit.wedge(model, {Name = "BannerTail", Size = Vector3.new(0.3, 1.6, 2), CFrame = at(sx * (W / 2 - 4) - 1, 12.2, FRONT - 0.95) * CFrame.Angles(0, math.pi / 2, math.pi), Color = accent, CanCollide = false})
-			Kit.wedge(model, {Name = "BannerTail", Size = Vector3.new(0.3, 1.6, 2), CFrame = at(sx * (W / 2 - 4) + 1, 12.2, FRONT - 0.95) * CFrame.Angles(0, -math.pi / 2, math.pi), Color = accent, CanCollide = false})
-			local star = Kit.surfaceText(banner, Enum.NormalId.Front, "\u{2605}", L.Trim, 30)
-			star.TextStrokeTransparency = 1
-		end
-	end
-	if L.Statues then
-		for _, sx in ipairs({-1, 1}) do
-			-- well clear of every staircase (they used to stand at the foot of the stairs)
-			local x = sx * (W / 2 + 15)
-			part(model, {Name = "StatueBase", Size = Vector3.new(5, 3, 5), CFrame = at(x, 1.5, FRONT - 4), Color = rgb(245, 245, 250), Material = M.Marble})
-			Kit.cylinder(model, 5, 1.2, at(x, 5.5, FRONT - 4), {Name = "TrophyStem", Color = Kit.GOLD, Material = M.Metal})
-			part(model, {Name = "TrophyCup", Shape = Enum.PartType.Ball, Size = Vector3.new(4, 4, 4), CFrame = at(x, 9.2, FRONT - 4), Color = Kit.GOLD, Material = M.Metal})
-			local sparkle = Instance.new("Sparkles")
-			sparkle.SparkleColor = Kit.GOLD
-			sparkle.Parent = model:FindFirstChild("TrophyCup") or model
-		end
-	end
-
-	-- TOP 3 podium against the back wall
+------------------------------------------------------------------
+-- THE TOP 3 SHOWCASE: three big glass cases on stepped plinths at the back, #1 in the middle and highest
+------------------------------------------------------------------
+local function buildShowcase(model, plot)
+	local t = style(plot)
+	local L = plot.Look
+	local Z = showZ(plot)
+	local at = function(x, y, z) return plot.CF * CFrame.new(x, y, z) end
+	deco(model, {Name = "Dais", Size = Vector3.new(31, 0.8, 16), CFrame = at(0, 1.4, Z), Color = L.Trim, Material = L.TrimMat, CanCollide = true})
+	deco(model, {Name = "DaisStep", Size = Vector3.new(31, 0.4, 1.6), CFrame = at(0, 1.2, Z - 8.8), Color = L.Trim, Material = L.TrimMat, CanCollide = true})
+	deco(model, {Name = "DaisEdge", Size = Vector3.new(31.2, 0.14, 16.2), CFrame = at(0, 1.84, Z), Color = plot.Accent, Material = t >= 3 and M.Neon or M.SmoothPlastic})
 	plot.Podium = {}
-	local podium = {{x = 0, h = 6, color = rgb(255, 210, 60)}, {x = -9.5, h = 4.5, color = rgb(210, 215, 225)}, {x = 9.5, h = 3, color = rgb(215, 140, 80)}}
-	for rank, p in ipairs(podium) do
-		local block = part(model, {Name = "Podium" .. rank, Size = Vector3.new(8.6, p.h, 6), CFrame = at(p.x, 1 + p.h / 2, BACK - 4.5), Color = p.color, Material = M.Marble})
-		part(model, {Name = "PodiumTrim", Size = Vector3.new(8.8, 0.4, 6.2), CFrame = at(p.x, 1 + p.h, BACK - 4.5), Color = p.color:Lerp(Color3.new(1, 1, 1), 0.4), Material = M.SmoothPlastic})
+	-- three cases side by side, close together in the middle (see COLS)
+	local spots = {{x = 0, h = 3, color = rgb(255, 210, 60)}, {x = -9, h = 2, color = rgb(210, 215, 225)}, {x = 9, h = 1.2, color = rgb(215, 140, 80)}}
+	for rank, p in ipairs(spots) do
+		local y0 = 1.8
+		local block = Kit.part(model, {Name = "Podium" .. rank, Size = Vector3.new(7.6, p.h, 7.4), CFrame = at(p.x, y0 + p.h / 2, Z), Color = p.color, Material = M.Marble})
+		deco(model, {Name = "PodiumTrim", Size = Vector3.new(7.8, 0.3, 7.6), CFrame = at(p.x, y0 + p.h, Z), Color = p.color:Lerp(Color3.new(1, 1, 1), 0.4)})
 		local blockText = Kit.surfaceText(block, Enum.NormalId.Front, "#" .. rank, Color3.new(1, 1, 1), 30)
-		local board = part(model, {Name = "PodiumBoard" .. rank, Size = Vector3.new(6, 7.5, 0.4), CFrame = at(p.x, 1 + p.h + 0.6 + 3.75, BACK - 1.4), Color = rgb(25, 25, 32)})
-		part(model, {Name = "BoardFrame", Size = Vector3.new(6.6, 8.1, 0.3), CFrame = at(p.x, 1 + p.h + 0.6 + 3.75, BACK - 1.15), Color = p.color, Material = M.SmoothPlastic})
+		local top = y0 + p.h + 0.15
+		Kit.part(model, {Name = "ShowcaseCollide", Size = Vector3.new(7, 10.4, 7), CFrame = at(p.x, top + 5.2, Z), Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false})
+		-- each showcase case is its own model laid out like a display case (CaseLid, CaseBase, CasePost), so RarityFx
+		-- can light its frame and play the game's rarity effect round the cover board
+		local case = Instance.new("Model")
+		case.Name = "Showcase" .. rank
+		case.Parent = model
+		glassBox(case, t, at(p.x, top, Z), 7, 7, 9.8, plot.Accent)
+		deco(case, {Name = "CaseBase", Size = Vector3.new(6.6, 0.06, 6.6), CFrame = at(p.x, top + 0.04, Z), Color = GLASS[t], Transparency = 0.7})
+		local board = deco(case, {Name = "PodiumBoard" .. rank, Size = Vector3.new(5.4, 6.75, 0.3), CFrame = at(p.x, top + 0.5 + 3.4, Z + 0.4), Color = rgb(25, 25, 32)})
+		deco(case, {Name = "BoardFrame", Size = Vector3.new(5.9, 7.25, 0.2), CFrame = at(p.x, top + 0.5 + 3.4, Z + 0.62), Color = p.color, Material = M.Metal})
 		local sg = Instance.new("SurfaceGui")
 		sg.Face = Enum.NormalId.Front
 		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -312,12 +661,51 @@ local function buildShell(plot)
 		sg.LightInfluence = 0
 		sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		sg.Parent = board
-		plot.Podium[rank] = {Gui = sg, Text = blockText, Key = ""}
+		plot.Podium[rank] = {Gui = sg, Text = blockText, Key = "", Board = board}
 	end
-	local title = part(model, {Name = "PodiumTitle", Size = Vector3.new(14, 2.4, 0.3), CFrame = at(0, 18.6, BACK - 0.8), Color = rgb(25, 25, 32)})
+	local title = deco(model, {Name = "PodiumTitle", Size = Vector3.new(14, 2.4, 0.3), CFrame = at(0, 1.8 + 3 + 0.15 + 9.8 + 2.4, Z), Color = rgb(25, 25, 32)})
 	Kit.surfaceText(title, Enum.NormalId.Front, "TOP GAMES", Kit.GOLD, 30)
+end
 
-	plot.FloorModels[1] = model
+------------------------------------------------------------------
+-- THE SHELL: floor, fence, gate, security, showcase (rebuilt whenever the tier changes)
+------------------------------------------------------------------
+local function buildShell(plot)
+	local t = style(plot)
+	local W, D = C.PLOT_W, plot.D
+	local L = plot.Look
+	local accent = plot.Accent
+	local at = function(x, y, z) return plot.CF * CFrame.new(x, y, z) end
+	local MID = midZ(plot)
+
+	local model = Instance.new("Model")
+	model.Name = "Shell"
+	model.Parent = plot.Model
+	plot.Shell = model
+
+	-- the floor runs a stud past the fence on every side, so the fence stands on it
+	Kit.part(model, {Name = "Floor", Size = Vector3.new(W + 2, 1, D + 2), CFrame = at(0, 0.5, MID), Color = L.Floor, Material = L.FloorMat})
+	deco(model, {Name = "FloorTrim", Size = Vector3.new(W + 3, 0.4, D + 3), CFrame = at(0, 0.2, MID), Color = accent})
+	-- checkered entrance, then a carpet runner up the aisle to the showcase
+	for col = 0, 3 do
+		for row = 0, 3 do
+			if (col + row) % 2 == 0 then
+				deco(model, {Name = "Tile", Size = Vector3.new(4, 0.06, 4), CFrame = at(-6 + col * 4, 1.03, FRONT + 2 + row * 4), Color = L.Tile, Material = L.FloorMat})
+			end
+		end
+	end
+	local runStart, runEnd = FRONT + 17, showZ(plot) - 9.6
+	deco(model, {Name = "Runner", Size = Vector3.new(9, 0.08, runEnd - runStart), CFrame = at(0, 1.04, (runStart + runEnd) / 2), Color = accent:Lerp(Color3.new(1, 1, 1), 0.15), Material = M.Fabric})
+	deco(model, {Name = "RunnerEdge", Size = Vector3.new(10, 0.06, runEnd - runStart + 1), CFrame = at(0, 1.02, (runStart + runEnd) / 2), Color = L.Trim, Material = L.TrimMat})
+
+	local fence = Instance.new("Model")
+	fence.Name = "Fence"
+	fence.Parent = model
+	buildFence(fence, plot)
+	buildGate(model, plot)
+	buildSecurity(model, plot)
+	buildShowcase(model, plot)
+	plot.FloorModels = {model}
 end
 
 -- Switch the base to a tier (rebuilds the shell; the caller takes the games out first)
@@ -328,17 +716,14 @@ function Base.setTier(plot, t)
 	local tier = C.BASE_TIERS[t]
 	plot.Tier, plot.Look = t, tier
 	plot.Rows = tier.Rows
-	plot.PerFloor = tier.Rows * 2
-	plot.D = C.PLOT_D + (tier.Rows - 4) * ROW_GAP
+	plot.Capacity = C.tierCapacity(t)
+	plot.PerFloor = plot.Capacity
+	plot.D = Base.depth(tier.Rows)
 	local mostRows = 0
 	for _, each in ipairs(C.BASE_TIERS) do
 		mostRows = math.max(mostRows, each.Rows)
 	end
-	Environment.baseFootprint(plot.CF, C.PLOT_W, FRONT, FRONT + plot.D, FRONT + C.PLOT_D + (mostRows - 4) * ROW_GAP)
-	for f = #plot.FloorModels, 2, -1 do
-		plot.FloorModels[f]:Destroy()
-		plot.FloorModels[f] = nil
-	end
+	Environment.baseFootprint(plot.CF, C.PLOT_W + 2, FRONT, FRONT + plot.D, FRONT + Base.depth(mostRows))
 	for _, slot in pairs(plot.Slots) do
 		if slot.Item then
 			slot.Item:Destroy()
@@ -364,7 +749,7 @@ end
 -- A NEW PLOT (fixtures at the front that never move)
 ------------------------------------------------------------------
 function Base.new(index, cf, parent)
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
+	local part = Kit.part
 	local W = C.PLOT_W
 	local accent = PLOT_COLORS[(index - 1) % #PLOT_COLORS + 1]
 	local at = function(x, y, z) return cf * CFrame.new(x, y, z) end
@@ -376,25 +761,26 @@ function Base.new(index, cf, parent)
 	local plot = {
 		Index = index, CF = cf, Model = model, Accent = accent, Owner = nil,
 		Slots = {}, Floors = 1, Cases = 0, FloorModels = {}, Bank = 0, LockedUntil = 0,
-		Runner = nil, Slats = {},
+		Runner = nil, Slats = {}, Security = {},
 		-- the treadmill sits in the front yard, a little to the right of the entrance and well clear
 		-- of it, with its console facing out toward the lobby
 		TreadCF = cf * CFrame.new(C.TREAD_OFFSET_X, 0, FRONT - C.TREAD_OFFSET_Z),
-		Spawn = cf * CFrame.new(0, 4, -6),
+		Spawn = cf * CFrame.new(0, 4, FRONT + 10),
 		Podium = {},
 	}
 
-	plot.Barrier = part(model, {Name = "LaserBarrier", Size = Vector3.new(W, wallHeight(1) - 1, 0.4), CFrame = at(0, wallHeight(1) / 2, FRONT), Color = rgb(255, 40, 40), Material = M.Neon, Transparency = 1, CanCollide = false})
-	local signPart = part(model, {Name = "Sign", Size = Vector3.new(1, 1, 1), CFrame = at(0, baseTop(1) + 2, FRONT), Transparency = 1, CanCollide = false})
+	-- the gate's lock wall, the full width of the base (the Tutorial finds your base by it)
+	plot.Barrier = part(model, {Name = "LaserBarrier", Size = Vector3.new(W + 9, 24, 0.8), CFrame = at(0, 12.5, FRONT), Color = rgb(255, 40, 40), Material = M.Neon, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false})
+	local signPart = part(model, {Name = "Sign", Size = Vector3.new(1, 1, 1), CFrame = at(0, GATE_TOP + 4, FRONT), Transparency = 1, CanCollide = false})
 	plot.SignPart = signPart
 	plot.SignLabel = Kit.billboard(signPart, 620, 110, 3, "Empty Base", 400)
 	-- the treadmill stands on its own platform in the front yard
-	local pad = part(model, {Name = "TreadPad", Size = Vector3.new(11, 1, 17.6), CFrame = plot.TreadCF * CFrame.new(0, 0.5, -11), Color = rgb(235, 235, 245), Material = M.Marble})
+	part(model, {Name = "TreadPad", Size = Vector3.new(11, 1, 17.6), CFrame = plot.TreadCF * CFrame.new(0, 0.5, -11), Color = rgb(235, 235, 245), Material = M.Marble})
 	part(model, {Name = "TreadPadTrim", Size = Vector3.new(11.6, 0.5, 18.2), CFrame = plot.TreadCF * CFrame.new(0, 0.25, -11), Color = accent, Material = M.SmoothPlastic})
 	-- where the belt slats sit; the main script slides them along from here
 	plot.BeltCF = plot.TreadCF * TreadModels.ORIGIN * CFrame.new(0, TreadModels.SLAT_Y, 0)
 
-	-- Potted bushes at the entrance
+	-- Potted bushes in the front corners, inside the fence
 	for _, sx in ipairs({-1, 1}) do
 		Kit.cylinder(model, 2.4, 3.4, at(sx * (W / 2 - 4), 2.2, FRONT + 4), {Name = "Pot", Color = rgb(170, 95, 60), Material = M.Concrete})
 		part(model, {Name = "Bush", Shape = Enum.PartType.Ball, Size = Vector3.new(4, 4, 4), CFrame = at(sx * (W / 2 - 4), 4.8, FRONT + 4), Color = rgb(60, 175, 70), Material = M.Grass, CanCollide = false})
@@ -405,33 +791,22 @@ function Base.new(index, cf, parent)
 	plot.PadLabel = Kit.billboard(plot.Pad, 220, 70, 3.5, "$0")
 
 	-- Lock pad: step on it to lock your base
-	local lockButton = part(model, {Name = "LockPad", Size = Vector3.new(6, 0.5, 6), CFrame = at(14, 1.25, FRONT + 6), Color = rgb(235, 60, 60), Material = M.Neon})
-	part(model, {Name = "LockPadRim", Size = Vector3.new(7, 0.3, 7), CFrame = at(14, 1.1, FRONT + 6), Color = rgb(255, 255, 255), Material = M.SmoothPlastic})
+	local lockButton = part(model, {Name = "LockPad", Size = Vector3.new(6, 0.5, 6), CFrame = at(15, 1.25, FRONT + 7), Color = rgb(235, 60, 60), Material = M.Neon})
+	part(model, {Name = "LockPadRim", Size = Vector3.new(7, 0.3, 7), CFrame = at(15, 1.1, FRONT + 7), Color = rgb(255, 255, 255), Material = M.SmoothPlastic})
 	plot.LockButton = lockButton
 	plot.LockLabel = Kit.billboard(lockButton, 230, 60, 4.5, "LOCK BASE")
-	-- UNLOCK button on the wall beside it: hold E (or hold on a phone) to unlock early
+	-- UNLOCK console beside it: hold E (or hold on a phone) to unlock early
 	do
-		-- wx is the wall's inner face; everything sits in front of it, above the chair rail and clear of the potted bush
-		local wx = W / 2 - 1.0
-		local uz = FRONT + 8.5
-		local panel = part(model, {Name = "UnlockPanel", Size = Vector3.new(0.4, 4.2, 3.6), CFrame = at(wx - 0.35, 8.4, uz), Color = rgb(40, 40, 55)})
-		part(model, {Name = "UnlockPanelTrim", Size = Vector3.new(0.3, 4.8, 4.2), CFrame = at(wx - 0.15, 8.4, uz), Color = rgb(255, 255, 255)})
-		local btn = part(model, {Name = "UnlockButton", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 2.2, 2.2), CFrame = at(wx - 0.75, 8.7, uz), Color = rgb(70, 220, 110), Material = M.Neon})
-		local sign = part(model, {Name = "UnlockSign", Size = Vector3.new(0.2, 0.9, 3.4), CFrame = at(wx - 0.65, 7.0, uz), Color = rgb(40, 40, 55)})
-		local sg = Instance.new("SurfaceGui")
-		sg.Face = Enum.NormalId.Left
-		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		sg.PixelsPerStud = 40
-		sg.LightInfluence = 0
-		sg.Parent = sign
-		local t = Instance.new("TextLabel")
-		t.Size = UDim2.fromScale(1, 1)
-		t.BackgroundTransparency = 1
-		t.Font = Enum.Font.FredokaOne
-		t.TextScaled = true
-		t.TextColor3 = Color3.new(1, 1, 1)
-		t.Text = "UNLOCK"
-		t.Parent = sg
+		local kx, kz = 22.5, FRONT + 7
+		local stand = part(model, {Name = "UnlockStand", Size = Vector3.new(2.6, 3.4, 1.4), CFrame = at(kx, 2.7, kz), Color = rgb(40, 40, 55), Material = M.Metal})
+		-- the panel faces into the base, where its owner stands
+		local panelCF = at(kx, 4.6, kz + 0.3) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.rad(-30), 0, 0)
+		part(model, {Name = "UnlockPanel", Size = Vector3.new(3.2, 0.4, 2.6), CFrame = panelCF, Color = rgb(40, 40, 55)})
+		part(model, {Name = "UnlockPanelTrim", Size = Vector3.new(3.6, 0.3, 3), CFrame = panelCF * CFrame.new(0, -0.15, 0), Color = rgb(255, 255, 255)})
+		local btn = part(model, {Name = "UnlockButton", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, 1.8, 1.8), CFrame = panelCF * CFrame.new(0, 0.35, 0.3) * CFrame.Angles(0, 0, math.pi / 2), Color = rgb(70, 220, 110), Material = M.Neon})
+		-- a small floating label: always upright and facing whoever walks up to it
+		local label = Kit.billboard(btn, 110, 32, 1.7, "UNLOCK", 40)
+		label.TextColor3 = Color3.fromRGB(90, 255, 140)
 		plot.UnlockButton = btn
 		plot.UnlockPrompt = Kit.prompt(btn, "Hold to Unlock", "Base Lock", 1.5, 8, "OwnerOnlyPrompt")
 		plot.UnlockPrompt.MaxActivationDistance = 0 -- turned on only while the base is locked
@@ -458,209 +833,11 @@ function Base.new(index, cf, parent)
 	return plot
 end
 
-------------------------------------------------------------------
--- UPPER FLOORS (with stairs up the side of the base)
-------------------------------------------------------------------
-local function buildFloor(plot, f)
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
-	local W, D = C.PLOT_W, plot.D
-	local L = plot.Look
-	local y0 = floorY(f)
-	local at = function(x, y, z) return plot.CF * CFrame.new(x, y, z) end
-	local accent = plot.Accent
-	local MID, BACK = midZ(plot), backZ(plot)
-
-	local model = Instance.new("Model")
-	model.Name = "Floor" .. f
-	model.Parent = plot.Model
-
-	part(model, {Name = "Slab", Size = Vector3.new(W, 1, D), CFrame = at(0, y0 + 0.5, MID), Color = L.Floor, Material = L.FloorMat})
-	part(model, {Name = "SlabEdge", Size = Vector3.new(W + 0.6, 0.5, 0.6), CFrame = at(0, y0 + 0.2, FRONT), Color = accent, Material = M.SmoothPlastic})
-	local runLen = D - 24
-	part(model, {Name = "Runner", Size = Vector3.new(12, 0.08, runLen), CFrame = at(0, y0 + 1.04, FRONT + 20 + runLen / 2), Color = accent:Lerp(Color3.new(1, 1, 1), 0.15), Material = M.Fabric, CanCollide = false})
-	part(model, {Name = "Railing", Size = Vector3.new(W - 2, 3.5, 0.4), CFrame = at(0, y0 + 2.75, FRONT + 0.4), Color = rgb(200, 230, 255), Material = M.Glass, Transparency = 0.6})
-	part(model, {Name = "RailTop", Size = Vector3.new(W - 2, 0.4, 0.6), CFrame = at(0, y0 + 4.6, FRONT + 0.4), Color = L.Trim, Material = L.TrimMat})
-	-- Open the doorway on the floor below that leads out to these stairs
-	local below = plot.FloorModels[f - 1]
-	if below then
-		for _, d in ipairs(below:GetChildren()) do
-			if d.Name == "StairGapPanel" then
-				d:Destroy()
-			end
-		end
-	end
-	-- Lock wall across this floor's doorway (stairs stay walkable)
-	do
-		local s = stairSide(f)
-		part(model, {Name = "DoorBarrier", Size = Vector3.new(0.6, 14, GAP_Z2 - GAP_Z1), CFrame = at(s * (W / 2 - 0.5), y0 + 8, (GAP_Z1 + GAP_Z2) / 2), Color = rgb(255, 40, 40), Material = M.Neon, Transparency = 1, CanCollide = false})
-		-- ...and across this floor's open front, floor to ceiling: only a low railing stands there otherwise
-		part(model, {Name = "DoorBarrier", Size = Vector3.new(W, floorHeight(f) - 1, 0.6), CFrame = at(0, y0 + floorHeight(f) / 2, FRONT), Color = rgb(255, 40, 40), Material = M.Neon, Transparency = 1, CanCollide = false})
-	end
-	local floorSign = part(model, {Name = "FloorSign", Size = Vector3.new(12, 2.4, 0.3), CFrame = at(0, y0 + 18.2, BACK - 1.2), Color = rgb(25, 25, 32)})
-	Kit.surfaceText(floorSign, Enum.NormalId.Front, "FLOOR " .. f, accent, 30)
-
-	buildWalls(model, plot, f)
-
-	-- The floor below's walls stop short of this slab: close that strip up to it
-	-- (outer half of the wall only, so signs on the inside face stay visible), or thieves can climb
-	-- these stairs and slip over the wall into the locked floor below
-	do
-		local wallTop = floorY(f - 1) + 1 + wallHeight(f - 1)
-		local fillH = y0 - wallTop
-		local fy = wallTop + fillH / 2
-		part(model, {Name = "WallFill", Size = Vector3.new(W, fillH, 0.5), CFrame = at(0, fy, BACK - 0.25), Color = L.Wall, Material = L.WallMat})
-		for _, side in ipairs({-1, 1}) do
-			part(model, {Name = "WallFill", Size = Vector3.new(0.5, fillH, D), CFrame = at(side * (W / 2 - 0.25), fy, MID), Color = L.Wall, Material = L.WallMat})
-		end
-		if f == 2 then
-			-- above the entrance arch
-			local archTop = wallHeight(1) + 0.6
-			part(model, {Name = "WallFill", Size = Vector3.new(W, C.GROUND_H - archTop, 0.5), CFrame = at(0, (archTop + C.GROUND_H) / 2, FRONT), Color = L.Trim, Material = L.TrimMat})
-		end
-	end
-
-	-- Stairs from floor f-1 up to floor f, on the outside of one side wall
-	local s = stairSide(f)
-	local sx = s * (W / 2 + STAIR_OUT)
-	local yb = floorY(f - 1) + 1
-	local rise = y0 - floorY(f - 1)
-	local run = STAIR_Z1 - STAIR_Z0
-	local steps = math.ceil(rise)
-	for i = 1, steps do
-		local z = STAIR_Z0 + (i - 0.5) * run / steps
-		part(model, {Name = "Step", Size = Vector3.new(STAIR_W, 0.8, run / steps + 0.1), CFrame = at(sx, yb + i * rise / steps - 0.4, z), Color = i % 2 == 0 and L.Trim or L.Wainscot, Material = M.SmoothPlastic, CanCollide = false})
-	end
-	Kit.wedge(model, {Name = "StairRamp", Size = Vector3.new(STAIR_W, rise, run), CFrame = at(sx, yb + rise / 2, (STAIR_Z0 + STAIR_Z1) / 2), Transparency = 1})
-	local angle = math.atan2(rise, run)
-	local railLen = math.sqrt(rise ^ 2 + run ^ 2)
-	part(model, {Name = "StairRail", Size = Vector3.new(0.4, 0.4, railLen), CFrame = at(sx + s * (STAIR_W / 2 + 0.1), yb + rise / 2 + 3, (STAIR_Z0 + STAIR_Z1) / 2) * CFrame.Angles(-angle, 0, 0), Color = L.Trim, Material = L.TrimMat})
-	part(model, {Name = "StairSide", Size = Vector3.new(0.6, 1.2, railLen), CFrame = at(sx + s * (STAIR_W / 2 + 0.1), yb + rise / 2 - 0.4, (STAIR_Z0 + STAIR_Z1) / 2) * CFrame.Angles(-angle, 0, 0), Color = accent, Material = M.SmoothPlastic})
-	-- the landing at the top of the stairs: a glass rail down its outer side and across its far end, so nobody walks off either edge
-	local landW = LANDING_OUT + 0.5 -- it starts half a stud inside the wall
-	local landX = s * (W / 2 + (LANDING_OUT - 0.5) / 2)
-	local landLen = GAP_Z2 - STAIR_Z1 + 1
-	local landZ = (STAIR_Z1 + GAP_Z2) / 2
-	part(model, {Name = "Landing", Size = Vector3.new(landW, 1, landLen), CFrame = at(landX, y0 + 0.5, landZ), Color = L.Wainscot, Material = M.SmoothPlastic})
-	local glass = rgb(200, 230, 255)
-	part(model, {Name = "LandingRail", Size = Vector3.new(0.4, 3.5, landLen), CFrame = at(s * (W / 2 + LANDING_OUT - 0.2), y0 + 2.75, landZ), Color = glass, Material = M.Glass, Transparency = 0.6})
-	part(model, {Name = "LandingRailTop", Size = Vector3.new(0.6, 0.4, landLen), CFrame = at(s * (W / 2 + LANDING_OUT - 0.2), y0 + 4.6, landZ), Color = L.Trim, Material = L.TrimMat})
-	local endZ = GAP_Z2 + 0.3
-	part(model, {Name = "LandingRail", Size = Vector3.new(landW, 3.5, 0.4), CFrame = at(landX, y0 + 2.75, endZ), Color = glass, Material = M.Glass, Transparency = 0.6})
-	part(model, {Name = "LandingRailTop", Size = Vector3.new(landW, 0.4, 0.6), CFrame = at(landX, y0 + 4.6, endZ), Color = L.Trim, Material = L.TrimMat})
-	-- thick invisible backstops just outside both rails: a runner hitting a thin rail at full speed (240+ studs/s) bounces up over it
-	local GUARD_T, GUARD_H = 5, 34
-	part(model, {Name = "LandingGuard", Size = Vector3.new(GUARD_T, GUARD_H, landLen + GUARD_T), CFrame = at(s * (W / 2 + LANDING_OUT + GUARD_T / 2), y0 + 1 + GUARD_H / 2, landZ + GUARD_T / 2), Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false})
-	part(model, {Name = "LandingGuard", Size = Vector3.new(landW, GUARD_H, GUARD_T), CFrame = at(landX, y0 + 1 + GUARD_H / 2, GAP_Z2 + 0.5 + GUARD_T / 2), Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false})
-	if f >= 3 then
-		part(model, {Name = "LowerLanding", Size = Vector3.new(STAIR_W + 3, 1, 14), CFrame = at(s * (W / 2 + STAIR_OUT), yb - 0.5, FRONT), Color = L.Wainscot, Material = M.SmoothPlastic})
-	end
-
-	plot.FloorModels[f] = model
-end
-
-------------------------------------------------------------------
--- DISPLAY CASES
-------------------------------------------------------------------
-local function buildCase(plot, slotIndex, callbacks)
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
-	local per = plot.PerFloor
-	local f = math.ceil(slotIndex / per)
-	local p = (slotIndex - 1) % per + 1
-	local sx, lcf = Base.caseLocal(f, p)
-	local cf = plot.CF * lcf
-	local accent = plot.Accent
-	local L = plot.Look
-
-	local model = Instance.new("Model")
-	model.Name = "Case" .. slotIndex
-	model.Parent = plot.FloorModels[f] or plot.Model
-
-	local ped = part(model, {Name = "Pedestal", Size = Vector3.new(5.5, 2, 5.5), CFrame = cf, Color = L.Pedestal, Material = M.Marble})
-	part(model, {Name = "CaseBase", Size = Vector3.new(5.9, 0.3, 5.9), CFrame = cf * CFrame.new(0, 1.15, 0), Color = accent:Lerp(Color3.new(0, 0, 0), 0.15), Material = M.SmoothPlastic})
-	-- the case: a brass-edged frame round real panes. Plastic rather than the Glass material, which hides a game's particles
-	-- behind it: these stay see-through to effects. Each pane catches the light (reflectance), carries a couple of soft
-	-- diagonal glints and has a bright bevel down its edges, which is what makes a clear surface read as glass.
-	local PANE_H, PANE_Y = 6.4, 4.5
-	local bevel = rgb(235, 248, 255)
-	local function pane(cfPane, w)
-		part(model, {Name = "CasePane", Size = Vector3.new(w, PANE_H, 0.06), CFrame = cfPane, Color = rgb(206, 232, 244), Material = M.SmoothPlastic, Transparency = 0.86, Reflectance = 0.32, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false})
-		for _, g in ipairs({{-1.1, 0.8, 0.5}, {-0.35, 1.0, 0.24}}) do
-			part(model, {Name = "CaseGlint", Size = Vector3.new(g[3], 3.6, 0.02), CFrame = cfPane * CFrame.new(g[1], g[2], -0.05) * CFrame.Angles(0, 0, math.rad(-32)), Color = Color3.new(1, 1, 1), Material = M.SmoothPlastic, Transparency = 0.74, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false})
-		end
-		for _, s in ipairs({-1, 1}) do
-			part(model, {Name = "CaseBevel", Size = Vector3.new(0.09, PANE_H - 0.1, 0.08), CFrame = cfPane * CFrame.new(s * (w / 2 - 0.08), 0, 0), Color = bevel, Material = M.SmoothPlastic, Transparency = 0.45, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false})
-		end
-		part(model, {Name = "CaseBevel", Size = Vector3.new(w - 0.1, 0.09, 0.08), CFrame = cfPane * CFrame.new(0, PANE_H / 2 - 0.1, 0), Color = bevel, Material = M.SmoothPlastic, Transparency = 0.45, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false})
-	end
-	local INSET = 2.62
-	-- faces out from the middle of the case: each pane's local -Z looks outward
-	pane(cf * CFrame.new(-sx * INSET, PANE_Y, 0) * CFrame.Angles(0, sx * math.pi / 2, 0), 5.1)
-	pane(cf * CFrame.new(sx * INSET, PANE_Y, 0) * CFrame.Angles(0, -sx * math.pi / 2, 0), 5.1)
-	pane(cf * CFrame.new(0, PANE_Y, -INSET), 5.1)
-	pane(cf * CFrame.new(0, PANE_Y, INSET) * CFrame.Angles(0, math.pi, 0), 5.1)
-	-- the frame: corner posts on brass feet, a lower rail the panes stand in
-	for _, cx in ipairs({-2.7, 2.7}) do
-		for _, cz in ipairs({-2.7, 2.7}) do
-			part(model, {Name = "CasePost", Size = Vector3.new(0.34, 6.4, 0.34), CFrame = cf * CFrame.new(cx, 4.5, cz), Color = L.Trim, Material = M.Metal})
-			part(model, {Name = "CaseFoot", Size = Vector3.new(0.6, 0.34, 0.6), CFrame = cf * CFrame.new(cx, 1.44, cz), Color = rgb(196, 152, 72), Material = M.Metal, CanCollide = false})
-			part(model, {Name = "CaseFoot", Size = Vector3.new(0.6, 0.3, 0.6), CFrame = cf * CFrame.new(cx, 7.55, cz), Color = rgb(196, 152, 72), Material = M.Metal, CanCollide = false})
-		end
-	end
-	for _, s in ipairs({-1, 1}) do
-		part(model, {Name = "CaseRail", Size = Vector3.new(5.2, 0.26, 0.2), CFrame = cf * CFrame.new(0, 1.42, s * 2.7), Color = rgb(196, 152, 72), Material = M.Metal, CanCollide = false})
-		part(model, {Name = "CaseRail", Size = Vector3.new(0.2, 0.26, 5.2), CFrame = cf * CFrame.new(s * 2.7, 1.42, 0), Color = rgb(196, 152, 72), Material = M.Metal, CanCollide = false})
-	end
-	local lid = part(model, {Name = "CaseLid", Size = Vector3.new(5.8, 0.3, 5.8), CFrame = cf * CFrame.new(0, 7.85, 0), Color = L.Trim, Material = M.Metal})
-	local light = Instance.new("PointLight")
-	light.Range = 6
-	light.Brightness = 0.35
-	light.Shadows = false
-	light.Parent = lid
-	local number = part(model, {Name = "CaseNumber", Size = Vector3.new(2.4, 1, 0.2), CFrame = cf * CFrame.new(-sx * 2.86, 0, 0) * CFrame.Angles(0, -sx * math.pi / 2, 0), Color = rgb(25, 25, 32)})
-	Kit.surfaceText(number, Enum.NormalId.Front, tostring(slotIndex), accent, 30)
-
-	local anchor = part(model, {Name = "CaseAnchor", Size = Vector3.new(1, 1, 1), CFrame = cf * CFrame.new(-sx * 3, 3, 0), Transparency = 1, CanCollide = false})
-	local mainPrompt = Kit.prompt(anchor, "Place game", "Case " .. slotIndex, 0.25, 8, "CasePrompt")
-	local sellPrompt = Kit.prompt(anchor, "Sell", "", 1.2, 8, "SellPrompt")
-	sellPrompt.KeyboardKeyCode = Enum.KeyCode.F
-	sellPrompt.GamepadKeyCode = Enum.KeyCode.ButtonY
-	-- both draw as rows of one small panel (StealAGameClient), like the treadmill's
-	mainPrompt.Style = Enum.ProximityPromptStyle.Custom
-	sellPrompt.Style = Enum.ProximityPromptStyle.Custom
-	mainPrompt:SetAttribute("Kind", "case")
-	sellPrompt:SetAttribute("Kind", "sell")
-
-	local slot = {
-		Index = slotIndex, Floor = f, Side = sx, Model = model, Pedestal = ped,
-		-- the cover faces into the aisle
-		ItemCF = cf * CFrame.new(0, 3.8, 0) * CFrame.Angles(0, sx * math.pi / 2, 0),
-		MainPrompt = mainPrompt, SellPrompt = sellPrompt,
-		Item = nil, Data = nil, Reserved = false,
-	}
-	for _, pr in ipairs({mainPrompt, sellPrompt}) do
-		pr:SetAttribute("OwnerId", plot.Owner and plot.Owner.UserId or 0)
-		pr:SetAttribute("HasGame", false)
-	end
-	mainPrompt.Triggered:Connect(function(player)
-		callbacks.onCase(player, plot, slot)
-	end)
-	sellPrompt.Triggered:Connect(function(player)
-		callbacks.onSell(player, plot, slot)
-	end)
-	plot.Slots[slotIndex] = slot
-	return slot
-end
-
--- Make the base have exactly this many floors and cases (adds or removes)
+-- Make the base have exactly this many cases (adds or removes). `floors` is kept for callers: bases have one floor.
 function Base.setLayout(plot, floors, cases, callbacks)
-	for f = #plot.FloorModels, 2, -1 do
-		if f > floors then
-			plot.FloorModels[f]:Destroy()
-			plot.FloorModels[f] = nil
-		end
-	end
+	cases = math.min(cases, plot.Capacity)
 	for i = #plot.Slots, 1, -1 do
-		if i > cases then
+		if i > cases and plot.Slots[i] then
 			local slot = plot.Slots[i]
 			if slot.Item then
 				slot.Item:Destroy()
@@ -671,31 +848,21 @@ function Base.setLayout(plot, floors, cases, callbacks)
 			plot.Slots[i] = nil
 		end
 	end
-	for f = 2, floors do
-		if not plot.FloorModels[f] then
-			buildFloor(plot, f)
-		end
-	end
 	for i = 1, cases do
 		if not plot.Slots[i] then
 			buildCase(plot, i, callbacks)
 		end
 	end
-	plot.Floors, plot.Cases = floors, cases
+	plot.Floors, plot.Cases = 1, cases
 	Environment.quiet(plot.Model, {LaserBarrier = true, DoorBarrier = true})
-	-- keep the owner's name above the top floor so the railing never hides it
-	if plot.SignPart then
-		plot.SignPart.CFrame = plot.CF * CFrame.new(0, baseTop(floors) + 2, FRONT)
-	end
 end
 
 ------------------------------------------------------------------
--- UPGRADE SPOTS: glowing outlines where future cases go (the next one can
--- be bought right there), ghost stairs for the next floor, or a big
--- "UPGRADE BASE" spot when both floors are full.
+-- UPGRADE SPOTS: glowing outlines where future cases go (the next one can be bought right there), or a big
+-- "UPGRADE BASE" spot in the aisle when every case of this tier is bought.
 ------------------------------------------------------------------
 function Base.setPlaceholders(plot, nextKind, costText, onBuy)
-	local rgb, M, part = Kit.rgb, Kit.M, Kit.part
+	local part = Kit.part
 	if plot.PlaceholderModel then
 		plot.PlaceholderModel:Destroy()
 		plot.PlaceholderModel = nil
@@ -715,11 +882,8 @@ function Base.setPlaceholders(plot, nextKind, costText, onBuy)
 		end)
 	end
 
-	for i = plot.Cases + 1, plot.Floors * plot.PerFloor do
-		local f = math.ceil(i / plot.PerFloor)
-		local p = (i - 1) % plot.PerFloor + 1
-		local _, lcf = Base.caseLocal(f, p)
-		local cf = plot.CF * lcf
+	for i = plot.Cases + 1, plot.Capacity do
+		local cf = Base.slotCF(plot, i)
 		local isNext = (i == plot.Cases + 1) and nextKind == "case"
 		local color = isNext and Kit.GOLD or rgb(130, 130, 150)
 		local pad = part(model, {Name = "CaseSpot", Size = Vector3.new(5.6, 0.2, 5.6), CFrame = cf * CFrame.new(0, -0.9, 0), Color = color, Material = isNext and M.Neon or M.SmoothPlastic, Transparency = isNext and 0.45 or 0.7, CanCollide = false})
@@ -733,19 +897,10 @@ function Base.setPlaceholders(plot, nextKind, costText, onBuy)
 		end
 	end
 
-	if nextKind == "floor" then
-		local f = plot.Floors + 1
-		local s = stairSide(f)
-		local sx = s * (C.PLOT_W / 2 + STAIR_OUT)
-		local yb = floorY(f - 1) + 1
-		Kit.wedge(model, {Name = "GhostStairs", Size = Vector3.new(STAIR_W, floorHeight(f - 1), STAIR_Z1 - STAIR_Z0), CFrame = plot.CF * CFrame.new(sx, yb + floorHeight(f - 1) / 2, (STAIR_Z0 + STAIR_Z1) / 2), Color = Kit.GOLD, Material = M.ForceField, Transparency = 0.3, CanCollide = false, CanQuery = false})
-		local sign = part(model, {Name = "FloorSpot", Size = Vector3.new(STAIR_W, 0.2, 6), CFrame = plot.CF * CFrame.new(sx, yb + 0.1, STAIR_Z0 - 4), Color = Kit.GOLD, Material = M.Neon, Transparency = 0.2, CanCollide = false})
-		Kit.billboard(sign, 280, 80, 6, string.format('<font color="#ffd23c">BUILD FLOOR %d</font>\n%s', f, costText), 200)
-		buyPrompt(sign, "Build floor " .. f .. " (" .. costText .. ")", "Floor " .. f, 12)
-	elseif nextKind == "tier" then
-		-- Big glowing spot in the middle aisle of the ground floor
+	if nextKind == "tier" then
+		-- a big glowing spot in the free corner beside the TOP 3 showcase (in the aisle it hid the showcase)
 		local nextTier = C.BASE_TIERS[plot.Tier + 1]
-		local spotCF = plot.CF * CFrame.new(0, 1.15, caseZ(2))
+		local spotCF = plot.CF * CFrame.new(-27, 1.15, showZ(plot))
 		local spot = part(model, {Name = "TierSpot", Size = Vector3.new(10, 0.3, 10), CFrame = spotCF, Color = Kit.GOLD, Material = M.Neon, Transparency = 0.15, CanCollide = false})
 		part(model, {Name = "TierBeam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, 6, 6), CFrame = spotCF * CFrame.new(0, 7, 0) * CFrame.Angles(0, 0, math.pi / 2), Color = Kit.GOLD, Material = M.ForceField, Transparency = 0.3, CanCollide = false, CanQuery = false})
 		local sp = Instance.new("Sparkles")
@@ -805,16 +960,28 @@ function Base.rebuildTreadmill(plot, level, labelText, reveal)
 end
 
 ------------------------------------------------------------------
--- TOP 3 PODIUM
+-- TOP 3 SHOWCASE
 ------------------------------------------------------------------
 function Base.updatePodium(plot, top)
 	for rank = 1, 3 do
 		local spot = plot.Podium[rank]
 		local g = top[rank]
-		local key = g and (g.Name .. "|" .. g.IncomeText) or ""
+		local key = g and (g.Name .. "|" .. g.IncomeText .. "|" .. tostring(g.R)) or ""
 		if spot and spot.Key ~= key then
 			spot.Key = key
 			spot.Gui:ClearAllChildren()
+			-- the rarity effect, the same one the game has in its own case (drawn by RarityFx on each client)
+			local board = spot.Board
+			if board then
+				if g and g.R then
+					board:SetAttribute("FxRarity", g.R)
+					board:SetAttribute("FxTheme", g.Theme or "")
+					board:AddTag("RarityFx")
+				else
+					board:RemoveTag("RarityFx")
+					board:SetAttribute("FxRarity", nil)
+				end
+			end
 			if g then
 				CasePackaging.Cover({Name = g.Name, Rarity = g.Rarity, Color = g.Color}).Parent = spot.Gui
 				spot.Text.Text = string.format('#%d\n<font color="#5aff78">%s</font>', rank, g.IncomeText)

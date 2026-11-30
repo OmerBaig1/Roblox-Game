@@ -997,11 +997,7 @@ local function doUpgrade(player, plot)
 	Base.setLayout(plot, floors, cases, caseCallbacks)
 	setPlotOwnerPrompts(plot)
 	refreshPlaceholders(plot)
-	if kind == "floor" then
-		notify(player, "Floor " .. floors .. " built! Take the stairs on the side.", GOLD)
-	else
-		notify(player, "Case " .. cases .. " added!", GOLD)
-	end
+	notify(player, "Case " .. cases .. " added!", GOLD)
 end
 
 refreshPlaceholders = function(plot)
@@ -1164,7 +1160,7 @@ for i, cf in ipairs(world.PlotCFrames) do
 		-- relocking is instant: the unlock button is up on the wall, out of reach of the pad
 		if player and player == plot.Owner and plot.LockLeft <= 0 then
 			startLock(plot)
-			plot.Barrier.Transparency = 0.45
+			Base.setLocked(plot, true)
 			if plot.UnlockPrompt then
 				plot.UnlockPrompt.MaxActivationDistance = 8
 			end
@@ -1179,10 +1175,7 @@ for i, cf in ipairs(world.PlotCFrames) do
 			plot.LockLeft = 0
 			refreshLock(plot)
 			plot.UnlockPrompt.MaxActivationDistance = 0
-			for _, b in ipairs(Base.barriers(plot)) do
-				b.Transparency = 1
-				b.CanCollide = false
-			end
+			Base.setLocked(plot, false)
 			plot.LockLabel.Text = "LOCK BASE"
 			notify(player, "Base unlocked!", BLUE)
 			soundEvent:FireClient(player, "unlock")
@@ -3021,6 +3014,7 @@ local function collectSave(player)
 		TreadLevel = player:GetAttribute("TreadLevel") or 0,
 		TreadVersion = C.TREAD_SAVE_VERSION,
 		Upgrades = data.Upgrades or 0,
+		BaseV = C.BASE_VERSION, -- Upgrades counts one-floor upgrades (see C.migrateUpgrades)
 		Bank = plot and plot.Bank or 0,
 		Games = games,
 		Trails = ownedTrails(player),
@@ -3484,7 +3478,17 @@ local function onPlayerAdded(player)
 				treadLevel = C.treadLevelFromOld(math.clamp(treadLevel, 0, 40))
 			end
 			player:SetAttribute("TreadLevel", math.clamp(treadLevel, 0, C.TREAD_MAX_LEVEL))
-			playerData[player].Upgrades = math.clamp(math.floor(tonumber(saved.Upgrades) or 0), 0, C.MAX_UPGRADES)
+			local upgrades = math.max(0, math.floor(tonumber(saved.Upgrades) or 0))
+			if saved.BaseV ~= C.BASE_VERSION then
+				-- a save from older bases: same tier, cases up to its new limit, the rest refunded
+				local refund
+				upgrades, refund = C.migrateUpgrades(upgrades, saved.BaseV)
+				if refund > 0 then
+					cash.Value += refund
+					task.delay(6, notify, player, "Bases now hold up to 20 games! You got $" .. fmt(refund) .. " back for your extra cases.", GOLD)
+				end
+			end
+			playerData[player].Upgrades = math.clamp(upgrades, 0, C.MAX_UPGRADES)
 			if type(saved.Trails) == "table" then
 				player:SetAttribute("TrailsOwned", HttpService:JSONEncode(saved.Trails))
 			end
@@ -3978,7 +3982,8 @@ task.spawn(function()
 				local top = {}
 				for r = 1, math.min(3, #ranked) do
 					local rec = ranked[r]
-					top[r] = {Name = rec.Name, Rarity = rec.Rarity, Color = rec.Color, IncomeText = "+$" .. fmt(rec.Income * (rec.Factor or 1)) .. "/s"}
+					top[r] = {Name = rec.Name, Rarity = rec.Rarity, Color = rec.Color, IncomeText = "+$" .. fmt(rec.Income * (rec.Factor or 1)) .. "/s",
+						R = rec.R, Theme = require(ReplicatedStorage:WaitForChild("GamePoster")).family(rec.Name) or ""}
 				end
 				Base.updatePodium(plot, top)
 
@@ -4016,11 +4021,8 @@ task.spawn(function()
 				plot.UnlockPrompt.MaxActivationDistance = locked and 8 or 0
 				plot.UnlockPrompt:SetAttribute("OwnerId", plot.Owner and plot.Owner.UserId or 0)
 			end
-			for _, b in ipairs(Base.barriers(plot)) do
-				b.Transparency = locked and 0.45 or 1
-				b.CanCollide = locked
-				b:SetAttribute("OwnerId", plot.Owner and plot.Owner.UserId or 0)
-			end
+			-- gate shut and invisible walls and roof solid for everyone but the owner (see Base.setLocked)
+			Base.setLocked(plot, locked)
 			-- so a would-be thief's Steal row can say the base is locked (onCase refuses either way)
 			for _, slot in pairs(plot.Slots) do
 				slot.MainPrompt:SetAttribute("Locked", locked)
