@@ -91,8 +91,8 @@ return {Name = "Pirate Deck", Build = function(k)
 		table.insert(flag, k.box(mx, 11.7, mz + 0.05 + i * 0.36, 0.05, 0.95, 0.38, BLACK, M.Fabric, {name = "FlagCloth" .. i}))
 	end
 	local badge = k.box(mx, 11.7, mz + 0.95, 0.07, 0.72, 0.72, BLACK, M.Fabric, {name = "FlagSkull"})
-	k.text(badge, "Left", "\u{2620}", WHITE, 60)
-	k.text(badge, "Right", "\u{2620}", WHITE, 60)
+	k.image(badge, "Left", k.Icon.Skull, 60)
+	k.image(badge, "Right", k.Icon.Skull, 60)
 	table.insert(flag, badge)
 	k.anim("swing", flag, mx, 11.7, mz, {Axis = Vector3.yAxis, Amp = 16, Speed = 3.4, Run = 1.8})
 	-- a hanging lantern on the yard, swaying

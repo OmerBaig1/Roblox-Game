@@ -66,6 +66,14 @@ C.RARITIES = {
 	{Name = "Infinity",  Color = rgb(255, 255, 255), MinArea = 18},
 }
 C.RARITY_INSTALL_MULT = 1.25    -- each rarity step takes this much longer to install
+-- HIDDEN (never shown or told to players): a secret game that finishes installing when the owner has gone this long
+-- without an Epic-or-better install is raised to EPIC_GUARANTEE_R before it is revealed
+C.EPIC_GUARANTEE_TIME = 15 * 60
+C.EPIC_GUARANTEE_R = 4
+-- also hidden: the Nth game a player ever gets from the Vault is at least this rarity (2nd Rare, 3rd Epic)
+C.FIRST_GAMES_RARITY = {[2] = 3, [3] = 4}
+-- no game takes longer than this to install while you're online (install seconds; ONLINE_INSTALL_RATE is 1 a second)
+C.MAX_INSTALL_TIME = 8 * 60
 function C.rarityMult(r)
 	return C.RARITY_MULT[r] or 1
 end
@@ -120,14 +128,15 @@ end
 ------------------------------------------------------------------
 -- DAILY LOGIN (7-day streak; missing a day starts it over)
 ------------------------------------------------------------------
+-- Cash rewards pay Percent of the cash you hold when you claim, never less than Amount (or Cash).
 C.DAILY = {
-	{Kind = "cash", Amount = 500, Text = "$500"},
+	{Kind = "cash", Percent = 5, Amount = 500, Text = "5% of your cash"},
 	{Kind = "game", Rarity = 4, Levels = {3, 7}, Text = "Epic Game"},
-	{Kind = "cash", Amount = 2500, Text = "$2,500"},
+	{Kind = "cash", Percent = 10, Amount = 2500, Text = "10% of your cash"},
 	{Kind = "speed", Amount = 1500, Text = "+1,500 Speed"},
-	{Kind = "cash", Amount = 15000, Text = "$15,000"},
+	{Kind = "cash", Percent = 20, Amount = 15000, Text = "20% of your cash"},
 	{Kind = "speed", Amount = 5000, Text = "+5,000 Speed"},
-	{Kind = "game", Rarity = 5, Levels = {6, 11}, Cash = 50000, Text = "Legendary Game + $50K"},
+	{Kind = "game", Rarity = 5, Levels = {6, 11}, Percent = 25, Cash = 50000, Text = "Legendary Game + 25% cash"},
 }
 
 ------------------------------------------------------------------
@@ -136,49 +145,49 @@ C.DAILY = {
 -- each ID below. Items with Id = 0 show in the shop as "Coming soon".
 ------------------------------------------------------------------
 C.GAMEPASSES = {
-	{Key = "VIP", Id = 0, Name = "VIP", Desc = "+15% money, +15% speed, a VIP title, a crown and a golden base", Price = 499, Featured = true},
-	{Key = "DoubleMoney", Id = 0, Name = "2x Money", Desc = "Every game in your base earns double!", Price = 199},
-	{Key = "DoubleSpeed", Id = 0, Name = "2x Speed", Desc = "Run twice as fast as everyone else!", Price = 149},
-	{Key = "DoubleSteal", Id = 0, Name = "2x Steal", Desc = "Carry 2 games at once, forever!", Price = 250},
+	{Key = "VIP", Id = 2104600308, Name = "VIP", Desc = "+15% money, +15% speed, a VIP title, a crown and a golden base", Price = 499, Featured = true},
+	{Key = "DoubleMoney", Id = 2107156291, Name = "2x Money", Desc = "Every game in your base earns double!", Price = 199},
+	{Key = "DoubleSpeed", Id = 2105716296, Name = "2x Speed", Desc = "Run twice as fast as everyone else!", Price = 149},
+	{Key = "DoubleSteal", Id = 2105098308, Name = "2x Steal", Desc = "Carry 2 games at once, forever!", Price = 250},
 }
 -- Spin the Lucky Wheel again without waiting a day
-C.SPIN_PRODUCT = {Key = "Spin", Id = 0, Name = "Extra Spin", Price = 25}
+C.SPIN_PRODUCT = {Key = "Spin", Id = 3737949890, Name = "Extra Spin", Price = 25}
 -- Reset your base lock to full (C.LOCK_TIME). Click the lock timer on your HUD to buy it.
 -- Create a 9 Robux developer product named "Reset Base Lock" and paste its ID here; 0 = not on sale yet.
-C.LOCK_RESET_PRODUCT = {Key = "LockReset", Id = 0, Name = "Reset Base Lock", Price = 9}
+C.LOCK_RESET_PRODUCT = {Key = "LockReset", Id = 3737949901, Name = "Reset Base Lock", Price = 9}
 -- Collect every playtime reward right now
-C.PLAYTIME_SKIP_PRODUCT = {Key = "SkipPlaytime", Id = 0, Name = "Skip All", Price = 150}
+C.PLAYTIME_SKIP_PRODUCT = {Key = "SkipPlaytime", Id = 3737949910, Name = "Skip All", Price = 150}
 -- Install a game instantly: 9 Robux for every 30 minutes it still needs.
 -- Make one developer product per price below (Steps x 9 Robux) and paste its ID.
 C.SKIP_SECONDS_PER_STEP = 1800
 -- These accounts (and anyone testing in Studio) install instantly for free
-C.ADMIN_USER_IDS = {560259012} -- FaZeghostcamox
+C.ADMIN_USER_IDS = {560259012, 214421154} -- FaZeghostcamox, OverlordX102
 C.SKIP_ROBUX_PER_STEP = 9
 C.SKIP_PRODUCTS = {
-	{Steps = 1, Id = 0}, {Steps = 2, Id = 0}, {Steps = 3, Id = 0}, {Steps = 4, Id = 0},
-	{Steps = 6, Id = 0}, {Steps = 8, Id = 0}, {Steps = 12, Id = 0}, {Steps = 16, Id = 0},
-	{Steps = 24, Id = 0}, {Steps = 48, Id = 0},
+	{Steps = 1, Id = 3737949921}, {Steps = 2, Id = 3737949987}, {Steps = 3, Id = 3737949995}, {Steps = 4, Id = 3737950004},
+	{Steps = 6, Id = 3737950014}, {Steps = 8, Id = 3737950066}, {Steps = 12, Id = 3737950072}, {Steps = 16, Id = 3737950077},
+	{Steps = 24, Id = 3737950084}, {Steps = 48, Id = 3737950092},
 }
 
 C.PRODUCTS = {
 	-- Section decides where it shows in the shop: "featured", "boost", "speed" or "cash"
-	{Key = "Starter", Section = "featured", Id = 0, Name = "Starter Pack", Desc = "$25K, +5,000 speed and an Epic game (once per player)", Price = 99, OneTime = true},
-	{Key = "Treadmill", Section = "boost", Id = 0, Name = "Treadmill Upgrade", Desc = "Unlock your next treadmill instantly", Price = 149},
+	{Key = "Starter", Section = "featured", Id = 3737949646, Name = "Starter Pack", Desc = "$25K, +5,000 speed and an Epic game (once per player)", Price = 99, OneTime = true},
+	{Key = "Treadmill", Section = "boost", Id = 3737949659, Name = "Treadmill Upgrade", Desc = "Unlock your next treadmill instantly", Price = 149},
 	-- SPEED PACKS: a fixed amount of speed (same units as the speed counter)
-	{Key = "SpeedS", Section = "speed", Id = 0, Name = "Speed Snack", Amount = 10000, Price = 9},
-	{Key = "SpeedM", Section = "speed", Id = 0, Name = "Speed Boost", Amount = 100000, Price = 29},
-	{Key = "SpeedL", Section = "speed", Id = 0, Name = "Speed Surge", Amount = 1000000, Price = 79},
-	{Key = "SpeedXL", Section = "speed", Id = 0, Name = "Speed Storm", Amount = 10000000, Price = 199},
-	{Key = "SpeedXXL", Section = "speed", Id = 0, Name = "Speed Supernova", Amount = 100000000, Price = 449},
+	{Key = "SpeedS", Section = "speed", Id = 3737949667, Name = "Speed Snack", Amount = 10000, Price = 9},
+	{Key = "SpeedM", Section = "speed", Id = 3737949673, Name = "Speed Boost", Amount = 100000, Price = 29},
+	{Key = "SpeedL", Section = "speed", Id = 3737949716, Name = "Speed Surge", Amount = 1000000, Price = 79},
+	{Key = "SpeedXL", Section = "speed", Id = 3737949723, Name = "Speed Storm", Amount = 10000000, Price = 199},
+	{Key = "SpeedXXL", Section = "speed", Id = 3737949728, Name = "Speed Supernova", Amount = 100000000, Price = 449},
 	-- CASH PACKS: minutes of your base's income (the shop shows the exact amount you'd get), never less than Min.
 	-- Sized against what upgrades cost: the next case/floor costs ~5-70 minutes of income at every stage, so even the
 	-- Handful buys an upgrade or two. Costs grow x1.55 per case, so a pack buys only a handful of steps however big
 	-- your base is. Bigger packs give more cash per Robux (3.3 -> 10 minutes per Robux).
-	{Key = "Cash5", Section = "cash", Id = 0, Name = "Cash Handful", Minutes = 30, Min = 5000, Price = 9},
-	{Key = "CashS", Section = "cash", Id = 0, Name = "Cash Stack", Minutes = 120, Min = 25000, Price = 25},
-	{Key = "CashL", Section = "cash", Id = 0, Name = "Cash Vault", Minutes = 480, Min = 150000, Price = 79},
-	{Key = "CashXL", Section = "cash", Id = 0, Name = "Cash Mountain", Minutes = 2160, Min = 1000000, Price = 249},
-	{Key = "CashXXL", Section = "cash", Id = 0, Name = "Cash Planet", Minutes = 7200, Min = 5000000, Price = 699},
+	{Key = "Cash5", Section = "cash", Id = 3737949736, Name = "Cash Handful", Minutes = 30, Min = 5000, Price = 9},
+	{Key = "CashS", Section = "cash", Id = 3737949804, Name = "Cash Stack", Minutes = 120, Min = 25000, Price = 25},
+	{Key = "CashL", Section = "cash", Id = 3737949813, Name = "Cash Vault", Minutes = 480, Min = 150000, Price = 79},
+	{Key = "CashXL", Section = "cash", Id = 3737949823, Name = "Cash Mountain", Minutes = 2160, Min = 1000000, Price = 249},
+	{Key = "CashXXL", Section = "cash", Id = 3737949833, Name = "Cash Planet", Minutes = 7200, Min = 5000000, Price = 699},
 }
 
 ------------------------------------------------------------------
@@ -204,7 +213,7 @@ C.SPIN_REWARDS = {
 -- of your income (at least `Min`): its card shows the real amount for you instead of this text.
 ------------------------------------------------------------------
 C.PLAYTIME = {
-	{Minute = 10, Text = "+3% Speed (permanent)",   Kind = "speed", Percent = 3,  Min = 200,  Icon = "\u{1F45F}", Color = rgb(80, 170, 255)},
+	{Minute = 10, Text = "+3% Speed",   Kind = "speed", Percent = 3,  Min = 200,  Icon = "\u{1F45F}", Color = rgb(80, 170, 255)},
 	{Minute = 20, Text = "8 minutes of income",     Kind = "cash",  Minutes = 8,  Min = 2000, Icon = "\u{1F4B0}", Color = rgb(255, 210, 60)},
 	{Minute = 30, Text = "2\u{00D7} Speed for 10 minutes", Kind = "boost", Stat = "Speed", Mult = 2, Minutes = 10, Icon = "\u{26A1}", Color = rgb(0, 200, 255)},
 	{Minute = 40, Text = "20 minutes of income",    Kind = "cash",  Minutes = 20, Min = 6000, Icon = "\u{1F4B5}", Color = rgb(90, 220, 90)},
@@ -255,11 +264,13 @@ end
 -- Treadmills: 15 machines, level 0 (free) to level 14. TREAD_GAINS is the speed each gives per second, about 2.6x the one
 -- before, ending near the old 41-level ladder's 700k/s so the time needed to train for each vault level hasn't changed
 -- (4 to 17 minutes per step, measured against C.recommendedSpeed).
--- TREAD_COSTS[n] buys level n. Measured against the income model the old prices used, they ask for about 2 minutes of early
--- income (a starter's 4 cases at $20/s) and rise to about 10 hours for the last. The first four are roughly 2x what the
--- same speed cost on the old ladder ($200/$400/$800 took seconds to earn); the later ones match it, about $7T in total.
+-- TREAD_COSTS[n] buys level n. Nov 30 (user: far too expensive, it put players off): each costs about 3 minutes (first)
+-- to 8 minutes (last) of the income a player has when they want it: the deepest vault level the previous machine trains
+-- for in about 5 minutes a step, with a base of Common/Uncommon games from there. The old prices ran from 3 minutes to
+-- about 147 hours (treadmill 14 was $6T). Smoothed so each machine costs ~19% more per point of speed it adds than the
+-- one before (TreadModels_Test), from $1,250 to $11,500 per point.
 C.TREAD_GAINS = {1, 3, 8, 20, 50, 130, 350, 900, 2500, 6500, 17000, 45000, 120000, 320000, 800000}
-C.TREAD_COSTS = {2500, 25000, 150000, 750000, 4e6, 2e7, 1e8, 5e8, 2.5e9, 1.2e10, 5e10, 2.5e11, 1.2e12, 6e12}
+C.TREAD_COSTS = {2500, 7500, 21e3, 62e3, 200e3, 650e3, 1.9e6, 6.6e6, 20e6, 61e6, 193e6, 612e6, 1.94e9, 5.5e9}
 C.TREAD_MAX_LEVEL = #C.TREAD_COSTS
 C.TREAD_SAVE_VERSION = 2 -- saves without this hold a level on the old 0-40 ladder
 
@@ -383,9 +394,13 @@ function C.baseDepth(rows)
 end
 C.START_CASES = 4
 C.MAX_FLOORS = 1
-C.CASE_COST_BASE = 150          -- price of case #5, each case after costs CASE_COST_GROWTH times more
-C.CASE_COST_GROWTH = 1.55
-C.CASE_COST_AFTER_8 = 25        -- cases 9+ cost this many times more
+-- PRICES (Nov 30): each step costs minutes of the income a player has by then, not seconds or hours.
+-- Starter cases 5-8: $1.5K, $2.4K, $3.8K, $6.1K. A later tier's own cases start at TIER_CASE_SHARE of that tier's
+-- price and each one after costs TIER_CASE_GROWTH times more (Deluxe: $20K, $26K ... Galaxy: $125M, $162M).
+C.CASE_COST_BASE = 1500         -- price of case #5, each Starter case after costs CASE_COST_GROWTH times more (Nov 30b: was 2500 x 1.8)
+C.CASE_COST_GROWTH = 1.6
+C.TIER_CASE_SHARE = 0.5
+C.TIER_CASE_GROWTH = 1.3
 
 -- BASE TIERS: when every case of a tier is bought, the next upgrade rebuilds the base: room for more cases, and its
 -- own fence, gate, case and showcase design (Base). A fully upgraded base holds 20 games.
@@ -394,23 +409,23 @@ C.BASE_TIERS = {
 		Wall = rgb(255, 246, 228), WallMat = M.SmoothPlastic, Wainscot = rgb(150, 105, 70), WainscotMat = M.WoodPlanks,
 		Trim = rgb(255, 255, 255), TrimMat = M.SmoothPlastic, Floor = rgb(215, 190, 150), FloorMat = M.WoodPlanks, Tile = rgb(195, 165, 125),
 		Pillar = rgb(255, 255, 255), PillarMat = M.Marble, Pedestal = rgb(70, 70, 85)},
-	{Name = "Deluxe Base", Cases = 10, Cost = 5e6,
+	{Name = "Deluxe Base", Cases = 10, Cost = 40e3, -- Nov 30b: ~5 min of the income expected by then (L5); was 250K, before that 5M
 		Wall = rgb(225, 238, 255), WallMat = M.SmoothPlastic, Wainscot = rgb(60, 95, 180), WainscotMat = M.SmoothPlastic,
 		Trim = rgb(255, 205, 60), TrimMat = M.Metal, Floor = rgb(235, 235, 245), FloorMat = M.Marble, Tile = rgb(195, 205, 230),
 		Pillar = rgb(245, 245, 250), PillarMat = M.Marble, Pedestal = rgb(50, 70, 140), Windows = true, Banners = true},
-	{Name = "Mega Base", Cases = 12, Cost = 2e8,
+	{Name = "Mega Base", Cases = 12, Cost = 300e3, -- ~L9; was 5e6, before that 2e8
 		Wall = rgb(240, 225, 255), WallMat = M.SmoothPlastic, Wainscot = rgb(120, 60, 200), WainscotMat = M.SmoothPlastic,
 		Trim = rgb(255, 255, 255), TrimMat = M.Marble, Floor = rgb(245, 240, 255), FloorMat = M.Marble, Tile = rgb(215, 195, 250),
 		Pillar = rgb(170, 110, 255), PillarMat = M.SmoothPlastic, Pedestal = rgb(90, 50, 160), Windows = true, Banners = true, Glow = true},
-	{Name = "Ultimate Base", Cases = 15, Cost = 5e9,
+	{Name = "Ultimate Base", Cases = 15, Cost = 2e6, -- ~L13; was 75e6, before that 5e9
 		Wall = rgb(255, 255, 255), WallMat = M.Marble, Wainscot = rgb(255, 200, 50), WainscotMat = M.Metal,
 		Trim = rgb(255, 215, 80), TrimMat = M.Metal, Floor = rgb(255, 250, 235), FloorMat = M.Marble, Tile = rgb(255, 225, 140),
 		Pillar = rgb(255, 215, 80), PillarMat = M.Metal, Pedestal = rgb(40, 40, 50), Windows = true, Banners = true, Glow = true, Statues = true},
-	{Name = "Legendary Base", Cases = 18, Cost = 2e11,
+	{Name = "Legendary Base", Cases = 18, Cost = 25e6, -- ~L19; was 1.5e9, before that 2e11
 		Wall = rgb(255, 245, 225), WallMat = M.Marble, Wainscot = rgb(255, 150, 40), WainscotMat = M.Metal,
 		Trim = rgb(255, 215, 80), TrimMat = M.Metal, Floor = rgb(255, 248, 235), FloorMat = M.Marble, Tile = rgb(255, 200, 120),
 		Pillar = rgb(255, 170, 40), PillarMat = M.Metal, Pedestal = rgb(60, 40, 30), Windows = true, Banners = true, Glow = true, Statues = true},
-	{Name = "Galaxy Base", Cases = 20, Cost = 8e12,
+	{Name = "Galaxy Base", Cases = 20, Cost = 250e6, -- ~L25; was 30e9, before that 8e12
 		Wall = rgb(235, 230, 255), WallMat = M.SmoothPlastic, Wainscot = rgb(80, 50, 200), WainscotMat = M.SmoothPlastic,
 		Trim = rgb(170, 230, 255), TrimMat = M.SmoothPlastic, Floor = rgb(240, 238, 255), FloorMat = M.Marble, Tile = rgb(190, 170, 255),
 		Pillar = rgb(130, 90, 255), PillarMat = M.SmoothPlastic, Pedestal = rgb(30, 25, 60), Windows = true, Banners = true, Glow = true, Statues = true},
@@ -419,10 +434,19 @@ for _, tier in ipairs(C.BASE_TIERS) do
 	tier.Rows = math.ceil(tier.Cases / C.CASES_PER_ROW)
 end
 
-local function caseCost(n)
-	local cost = C.CASE_COST_BASE * C.CASE_COST_GROWTH ^ (n - 5)
+-- the price of case number n while the base is at this tier
+local function caseCost(n, tier)
+	if tier <= 1 then
+		return math.floor(C.CASE_COST_BASE * C.CASE_COST_GROWTH ^ (n - 5))
+	end
+	local k = n - C.BASE_TIERS[tier - 1].Cases -- 1 for the tier's first case
+	return math.floor(C.BASE_TIERS[tier].Cost * C.TIER_CASE_SHARE * C.TIER_CASE_GROWTH ^ (k - 1))
+end
+-- old saves are refunded for removed case slots at the prices they were bought at (before Nov 30), never the new ones
+local function legacyCaseCost(n)
+	local cost = 150 * 1.55 ^ (n - 5)
 	if n > 8 then
-		cost *= C.CASE_COST_AFTER_8
+		cost *= 25
 	end
 	return math.floor(cost)
 end
@@ -451,7 +475,7 @@ end
 function C.nextUpgrade(floors, cases, tier)
 	tier = tier or 1
 	if cases < C.tierCapacity(tier) then
-		return "case", caseCost(cases + 1)
+		return "case", caseCost(cases + 1, tier)
 	elseif tier < #C.BASE_TIERS then
 		return "tier", C.BASE_TIERS[tier + 1].Cost
 	end
@@ -504,7 +528,7 @@ function C.migrateUpgrades(old, version)
 	cases = math.clamp(cases, C.START_CASES, C.tierCapacity(tier))
 	local refund = 0
 	for n = cases + 1, oldCases do
-		refund += caseCost(n)
+		refund += legacyCaseCost(n)
 	end
 	local n = 0
 	while true do
@@ -573,23 +597,24 @@ C.TRAILS = {
 -- TRAILS FOR ROBUX: trail number -> its Developer Product ID (Creator Dashboard > your experience > Monetization >
 -- Developer Products). 0 = not made yet: that trail has no Robux button. The button shows the product's real price
 -- from Roblox, so set the price there. Buying one works exactly like buying it with cash.
+-- Dec 1: created over Open Cloud at 9 Robux for the first, then +9 each (Dust 9 ... Infinity 144)
 C.TRAIL_PRODUCTS = {
-	[1] = 0,  -- Dust
-	[2] = 0,  -- Bubblegum
-	[3] = 0,  -- Ocean
-	[4] = 0,  -- Sunset
-	[5] = 0,  -- Toxic
-	[6] = 0,  -- Lava
-	[7] = 0,  -- Galaxy
-	[8] = 0,  -- Rainbow
-	[9] = 0,  -- Aurora
-	[10] = 0, -- Lightning
-	[11] = 0, -- Plasma
-	[12] = 0, -- Inferno
-	[13] = 0, -- Frost
-	[14] = 0, -- Void
-	[15] = 0, -- Celestial
-	[16] = 0, -- Infinity
+	[1] = 3737951204,  -- Dust, 9
+	[2] = 3737951209,  -- Bubblegum, 18
+	[3] = 3737951214,  -- Ocean, 27
+	[4] = 3737951222,  -- Sunset, 36
+	[5] = 3737951265,  -- Toxic, 45
+	[6] = 3737951270,  -- Lava, 54
+	[7] = 3737951276,  -- Galaxy, 63
+	[8] = 3737951282,  -- Rainbow, 72
+	[9] = 3737951327,  -- Aurora, 81
+	[10] = 3737951333, -- Lightning, 90
+	[11] = 3737951336, -- Plasma, 99
+	[12] = 3737951340, -- Inferno, 108
+	[13] = 3737951366, -- Frost, 117
+	[14] = 3737951373, -- Void, 126
+	[15] = 3737951377, -- Celestial, 135
+	[16] = 3737951382, -- Infinity, 144
 }
 
 ------------------------------------------------------------------
@@ -752,7 +777,7 @@ C.ZONES = {
 			{Name = "Coral Reef Arcade", Len = 320, Width = 120, Theme = {Floor = M.Sand, FloorColor = rgb(232, 222, 182), Wall = M.Limestone, WallColor = rgb(118, 200, 208), Trim = rgb(255, 240, 210), Accent = rgb(255, 120, 100), Light = rgb(150, 230, 255), Props = {"coral", "shell", "coral"}, Panel = M.Pebble, Bubbles = true},
 				Games = {"Finding Nemoji", "Jetpack Toyride", "Hungry Shark Evilution", "Abzoo", "Ecco the Dolphone", "Feeding Frenzie"}},
 			{Name = "Poseidon's Throne Room", Len = 380, Width = 120, Theme = {Floor = M.Marble, FloorColor = rgb(240, 246, 255), Wall = M.Marble, WallColor = rgb(50, 186, 208), Trim = rgb(255, 200, 60), Accent = rgb(255, 200, 60), Light = rgb(170, 245, 255), Props = {"column", "urn", "coral"}, Panel = M.Glacier, Throne = true},
-				Games = {"Undertail", "Grand Turismo", "Crossy Toad", "Assassin's Greed: Odd-yssey", "League of Leggings", "Chill Climb Racing"}},
+				Games = {"Undertail", "Grand Turismo", "Crossy Toad", "Assassin's Greed: Odd-yssey", "League of Legendz", "Chill Climb Racing"}},
 		},
 	},
 	{
@@ -895,6 +920,8 @@ end
 -- Nov 21: made-up games were replaced by parodies of real games, each in the same slot (level, game number, chance,
 -- rarity), so owned copies and income carry over by themselves. Saves keep the Index by name: old name -> new name.
 C.RENAMED = {
+	-- Nov 30: closer to the real name
+	["League of Leggings"] = "League of Legendz",
 	-- Nov 29b: Mario games keep Mario
 	["Marco Kart"] = "Mario Kartz",
 	["Marco Party"] = "Mario Partee",
@@ -934,7 +961,7 @@ C.RENAMED = {
 	["Trident Turismo"] = "Grand Turismo",
 	["Whole Mania"] = "Mole Manya",
 	["Half-Lite 3"] = "Half-Lite: Alex", ["Subway Sharks"] = "Jetpack Toyride", ["Bioshark Infinite"] = "Hungry Shark Evilution",
-	["God of Water"] = "Undertail", ["Kraken Krossing"] = "Crossy Toad", ["Tide Hunter Online"] = "League of Leggings",
+	["God of Water"] = "Undertail", ["Kraken Krossing"] = "Crossy Toad", ["Tide Hunter Online"] = "League of Legendz",
 	["Tsunami Dash"] = "Chill Climb Racing", ["Camel Kart"] = "Mario Partee", ["Oasis Odyssey"] = "Fallout: New Vegans",
 	["The Mummy's Cursor"] = "Bendy and the Pink Machine", ["Pharaoh Phone"] = "Clash of Clams", ["Pyramid Head Start"] = "Hitmann",
 	["Scarab Smash"] = "Brawl Stairs", ["Sunsinger of Ra"] = "Guitar Zero", ["Sugar Rush Racers"] = "Need for Seed",

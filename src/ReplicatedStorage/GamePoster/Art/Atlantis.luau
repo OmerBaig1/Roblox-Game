@@ -178,7 +178,7 @@ A["Assassin's Greed: Odd-yssey"] = function(k, rng)
 	k.text(0.62, 0.26, 0.06, 0.06, "$", GOLD)
 end
 -- Tide Hunter Online: a party of heroes on a beach, a monstrous wave rising behind them
-A["League of Leggings"] = function(k, rng)
+A["League of Legendz"] = function(k, rng)
 	k.sky(rgb(130, 200, 240), rgb(230, 240, 250))
 	k.ellipse(0.5, 0.5, 1.4, 0.9, rgb(40, 130, 190))
 	k.ellipse(0.5, 0.25, 1.2, 0.3, rgb(220, 245, 255))

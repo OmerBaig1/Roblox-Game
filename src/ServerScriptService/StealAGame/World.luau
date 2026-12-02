@@ -1311,7 +1311,13 @@ function World.build(C, Kit)
 			sg.LightInfluence = 0
 			sg.Parent = board
 			guiLabel(sg, UDim2.fromScale(0.5, 0.24), UDim2.fromScale(0.9, 0.3), "RECOMMENDED SPEED", rgb(200, 200, 220))
-			local num = guiLabel(sg, UDim2.fromScale(0.5, 0.66), UDim2.fromScale(0.9, 0.52), "\u{1F45F} " .. Kit.fmt(C.recommendedSpeed(level)), rgb(120, 255, 140))
+			local num = guiLabel(sg, UDim2.fromScale(0.56, 0.66), UDim2.fromScale(0.78, 0.52), Kit.fmt(C.recommendedSpeed(level)), rgb(120, 255, 140))
+			-- the drawn shoe in front of the number (no emoji)
+			local shoe = Instance.new("ImageLabel")
+			shoe.AnchorPoint, shoe.Position, shoe.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.12, 0.66), UDim2.fromScale(0.2, 0.5)
+			shoe.BackgroundTransparency, shoe.ScaleType = 1, Enum.ScaleType.Fit
+			shoe.Image = require(game:GetService("ReplicatedStorage"):WaitForChild("GameArt")).Icon.Shoe
+			shoe.Parent = sg
 			num.TextStrokeTransparency = 0
 		end
 
@@ -2044,7 +2050,7 @@ function World.build(C, Kit)
 		end
 		-- The label floats on its own part, so swapping the character keeps it
 		local labelPart = part(inviteModel, {Name = "InviteLabel", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(pos + Vector3.new(0, standH + 1.5, 0)), Transparency = 1, CanCollide = false, CanQuery = false})
-		Kit.billboard(labelPart, 520, 130, 2.5, '<font color="#ffd23c">\u{1F465} INVITE FRIEND \u{1F465}</font>\n<font color="#78ff5a">1st Friend +10% Cash</font>', 160)
+		Kit.billboard(labelPart, 520, 130, 2.5, '<font color="#ffd23c">INVITE FRIEND</font>\n<font color="#78ff5a">1st Friend +10% Cash</font>', 160)
 		-- the extra-friend bonus, smaller, under the main line
 		local board = labelPart:FindFirstChildWhichIsA("BillboardGui")
 		local main = board and board:FindFirstChildWhichIsA("TextLabel")

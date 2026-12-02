@@ -321,6 +321,37 @@ local function newKit(model, origin, slats)
 		sg.Parent = p
 		return t
 	end
+	k.Icon = require(game:GetService("ReplicatedStorage"):WaitForChild("GameArt")).Icon
+	-- a drawn symbol on one face (k.Icon: Skull, Radiation...); tint recolours it
+	function k.image(p, face, image, pixelsPerStud, tint)
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId[face]
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = pixelsPerStud or 40
+		sg.LightInfluence = 0
+		local img = Instance.new("ImageLabel")
+		img.Size = UDim2.fromScale(0.9, 0.84)
+		img.Position = UDim2.fromScale(0.05, 0.08)
+		img.BackgroundTransparency = 1
+		img.ScaleType = Enum.ScaleType.Fit
+		img.Image = image
+		img.ImageColor3 = tint or Color3.new(1, 1, 1)
+		img.Parent = sg
+		sg.Parent = p
+		return img
+	end
+	-- a warning sign: words in the middle with the same drawn symbol at each end
+	function k.sign(p, face, image, text, color, pixelsPerStud)
+		local t = k.text(p, face, text, color, pixelsPerStud)
+		t.Position, t.Size = UDim2.fromScale(0.25, 0.08), UDim2.fromScale(0.5, 0.84)
+		for _, x in ipairs({0.13, 0.87}) do
+			local img = Instance.new("ImageLabel")
+			img.AnchorPoint, img.Position, img.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(x, 0.5), UDim2.fromScale(0.22, 0.8)
+			img.BackgroundTransparency, img.ScaleType, img.Image = 1, Enum.ScaleType.Fit, image
+			img.Parent = t.Parent
+		end
+		return t
+	end
 	-- the running belt every design needs: colours repeat along the slats (two for stripes, more for a pattern)
 	function k.belt(colors, mat, width)
 		for i = 1, TM.SLAT_COUNT do

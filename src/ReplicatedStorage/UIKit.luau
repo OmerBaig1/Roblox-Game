@@ -323,9 +323,11 @@ function UI.fancyButton(props)
 	local icon, text
 	if props.Wide then
 		icon = UI.label({Size = UDim2.new(0, b.Size.Y.Offset - 10, 1, -10), Position = UDim2.fromOffset(8, 5), Text = props.Icon or "", Outline = false, Parent = b})
+		if props.IconImage then UI.art(icon, props.IconImage) end
 		text = UI.label({Position = UDim2.new(0, b.Size.Y.Offset + 2, 0.18, 0), Size = UDim2.new(1, -(b.Size.Y.Offset + 10), 0.64, 0), TextXAlignment = Enum.TextXAlignment.Left, Text = props.Text or "", Parent = b})
 	else
 		icon = UI.label({Position = UDim2.fromScale(0.15, 0.04), Size = UDim2.fromScale(0.7, 0.58), Text = props.Icon or "", Outline = false, Parent = b})
+		if props.IconImage then UI.art(icon, props.IconImage) end
 		text = UI.label({Position = UDim2.fromScale(0.04, 0.64), Size = UDim2.fromScale(0.92, 0.3), Text = props.Text or "", Parent = b})
 	end
 	UI.shine(b, props.ShineEvery or 3)
@@ -410,7 +412,10 @@ function UI.panel(gui, opts)
 	for i = 1, 14 do
 		new("Frame", {Size = UDim2.fromOffset(10, 10), Position = UDim2.new(i / 15, 0, 0.5 + ((i % 2 == 0) and 0.18 or -0.22), 0), BackgroundColor3 = UI.WHITE, BackgroundTransparency = 0.8, Parent = header}, {UI.corner(3)})
 	end
-	UI.label({Position = UDim2.fromOffset(16, 8), Size = UDim2.fromOffset(54, 54), Text = opts.Icon or "", Outline = false, Parent = header})
+	local headIcon = UI.label({Position = UDim2.fromOffset(16, 8), Size = UDim2.fromOffset(54, 54), Text = opts.Icon or "", Outline = false, Parent = header})
+	if opts.IconImage then
+		UI.art(headIcon, opts.IconImage)
+	end
 	UI.label({Position = UDim2.fromOffset(78, 10), Size = UDim2.new(0.55, 0, 0, 50), TextXAlignment = Enum.TextXAlignment.Left, Text = opts.Title or "", Outline = 3.5, Parent = header})
 	local close = new("TextButton", {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(52, 52), BackgroundColor3 = UI.WHITE, Text = "", AutoButtonColor = false, Parent = header}, {UI.corner(14), UI.stroke(UI.BLACK, 3.5)})
 	UI.gradient(close, Color3.fromRGB(255, 110, 120), Color3.fromRGB(210, 40, 60), 90)
@@ -423,6 +428,15 @@ function UI.panel(gui, opts)
 		p.Visible = false
 		UI.sfx("close")
 	end)
+	-- PHONES: an invisible touch area twice the X's size round it (the X drew too small to hit on a phone)
+	if UI.phone() then
+		local hit = new("TextButton", {Name = "CloseHit", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(110, 110),
+			BackgroundTransparency = 1, Text = "", ZIndex = close.ZIndex + 6, Parent = close})
+		hit.Activated:Connect(function()
+			p.Visible = false
+			UI.sfx("close")
+		end)
+	end
 	table.insert(UI.Windows, panel)
 	return panel
 end
@@ -436,6 +450,20 @@ end
 -- and cap their size by the same scale, so they cover the same share of a 1080p screen as of a 1440p one.
 ------------------------------------------------------------------
 local UserInputService = game:GetService("UserInputService")
+-- a phone held sideways: a touch screen under 500 tall (tablets and desktops keep the normal layout). Not "and no
+-- keyboard": Studio's device simulator reports a keyboard and mouse too, so that test never matched there. Before the
+-- screen size is known (scripts starting up), a touch screen without a mouse counts as a phone.
+function UI.phone()
+	if not UserInputService.TouchEnabled then
+		return false
+	end
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize
+	if not vp or vp.Y < 50 then
+		return not UserInputService.MouseEnabled
+	end
+	return vp.Y < 500
+end
 function UI.hudScale()
 	local cam = workspace.CurrentCamera
 	local vp = cam and cam.ViewportSize or Vector2.new(2560, 1440)
@@ -443,7 +471,48 @@ function UI.hudScale()
 		vp = Vector2.new(2560, 1440) -- a minimised window reports a 1x1 viewport
 	end
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	if UI.phone() then
+		-- a phone held sideways (338-440 tall): sized by its height. Dec 1: /560 (0.68 on an iPhone 17 Pro) made the HUD
+		-- far too big for the screen; /680 is about 0.56 there. Small captions are kept readable by UI.floorText (10 px).
+		return math.clamp(vp.Y / 680, 0.5, 0.7)
+	end
 	return math.clamp(math.min(vp.Y / 1200, vp.X / 2000), touch and 0.5 or 0.62, 1.8)
+end
+
+-- How far in from the right edge (canvas units) the top-right buttons (?, music, admin) start. On a PC they keep clear of
+-- Roblox's own buttons and player list up there; a phone has nothing there, so they sit at the right edge.
+function UI.topRightInset()
+	return UI.phone() and 16 or 340
+end
+-- PLACED AGAIN WHENEVER THE SCREEN CHANGES: a phone can start up in portrait (taller than 500, so not yet "a phone") and
+-- turn sideways a moment later. Anything sized or placed once at startup kept the PC layout then: the ? far from the
+-- music button, the right column low over the jump button. These two re-place their objects on every screen change.
+-- The top-right row: slot 0 = ? (help), 1 = music, 2 = HIDE, 3 = admin, side by side from the right edge.
+function UI.topSlot(gui, obj, slot)
+	UI.watchHud(gui, function()
+		local size = UI.phone() and 58 or 46 -- (46 units drew 27 px on a phone: too small to tap)
+		obj.Size = UDim2.fromOffset(size, size)
+		obj.Position = UDim2.new(1, -UI.topRightInset() - slot * (size + 8), 0, 8)
+	end)
+end
+-- The right-hand tile column (PETS at 0, then DOWNLOADS and INSTALLED 128 below). On a phone it starts right under the
+-- top-right row and hugs the right edge, so INSTALLED ends well above Roblox's jump button in the corner.
+-- `below` may be a function (asked each time). Returns the placing function, to call again when `below` changes.
+function UI.rightColumn(gui, obj, below)
+	local function place()
+		local b = type(below) == "function" and below() or below
+		if UI.phone() then
+			obj.Position = UDim2.new(1, -6, 0, 8 + 58 + 8 + b)
+		else
+			obj.Position = UDim2.new(1, -22, 0.5, -174 + b)
+		end
+	end
+	UI.watchHud(gui, place)
+	return place
+end
+-- How big the CASH and SPEED boxes are drawn (and so how much room they take above the menu): smaller on a phone
+function UI.statsScale()
+	return UI.phone() and 0.8 or 1
 end
 
 local canvases = {}
@@ -485,8 +554,68 @@ function UI.canvas(gui)
 		adopt(c)
 	end
 	gui.ChildAdded:Connect(adopt)
+	-- phones: lift tiny text, now, whenever the screen changes, and as text is added later (deferred: its size has been
+	-- set by then). Always hooked up: while scripts start, the screen size may not be known yet (floorOne asks each time)
+	task.defer(UI.floorText, root)
+	scale:GetPropertyChangedSignal("Scale"):Connect(function()
+		task.defer(UI.floorText, root)
+	end)
+	root.DescendantAdded:Connect(function(d)
+		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+			task.defer(function()
+				if d.Parent then
+					UI.floorText(d) -- (floorOne is a local defined further down: not visible here)
+				end
+			end)
+		end
+	end)
 	return root
 end
+-- PHONES: no fixed-size text is drawn smaller than PHONE_MIN_TEXT screen pixels. Every caption on the design canvas was sized
+-- for a 1440p monitor, so on a phone the small ones (CASH, SLOW DOWN, timers, ribbons) came out at 5-9 px. The base size is
+-- kept in the attribute BaseTextSize, so a later rescale works from it; TextScaled text sizes itself and is left alone.
+local PHONE_MIN_TEXT = 10
+local function floorOne(o)
+	if not ((o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox")) and not o.TextScaled) or not UI.phone() then
+		return
+	end
+	local s, a = 1, o
+	while a and not a:IsA("LayerCollector") do
+		local u = a:FindFirstChildOfClass("UIScale")
+		if u then
+			s *= u.Scale
+		end
+		a = a.Parent
+	end
+	local base = o:GetAttribute("BaseTextSize") or o.TextSize
+	o:SetAttribute("BaseTextSize", base)
+	if s > 0 then
+		local want = math.max(base, math.ceil(PHONE_MIN_TEXT / s))
+		o.TextSize = want
+		if want > base and o.TextTruncate ~= Enum.TextTruncate.None then
+			-- text that would be cut short ("Game...") steps back down until it fits, never below its own size
+			task.defer(function()
+				local size = want
+				while o.Parent and not o.TextFits and size > base and o.TextSize == size do
+					size -= 1
+					o.TextSize = size
+					task.wait()
+				end
+			end)
+		end
+	end
+end
+-- lift root and everything in it (call again after changing a UIScale inside it)
+function UI.floorText(root)
+	if not UI.phone() or not root then
+		return
+	end
+	floorOne(root)
+	for _, o in ipairs(root:GetDescendants()) do
+		floorOne(o)
+	end
+end
+
 -- the design-canvas scale an object is drawn at (1 outside any canvas)
 function UI.canvasScale(obj)
 	local root = obj and obj:FindFirstAncestor("Canvas")
@@ -921,8 +1050,60 @@ function UI.closeOthers(keep)
 	end
 end
 
+-- PHONES: a menu window fills most of the screen, so the HUD round it (the left column, cash and speed, the side buttons,
+-- the top buttons) steps aside while one is open instead of drawing over it from a higher layer. HUD pieces join a
+-- full-canvas layer (nothing moves) and the layer hides; their own scripts keep showing and hiding them inside it.
+-- info = a display, not a button (cash, speed, the lock timer, boosts): the HIDE button (MenuUI, player attribute
+-- MenusHidden) hides only the buttons, so these go in a second layer that stays up for it.
+local hudLayers = {}
+function UI.hudLayer(obj, info)
+	local gui = obj:FindFirstAncestorWhichIsA("LayerCollector")
+	local root = gui and UI.canvas(gui)
+	if not root then
+		return
+	end
+	local name = info and "HudInfoLayer" or "HudLayer"
+	local layer = root:FindFirstChild(name)
+	if not layer then
+		layer = new("Frame", {Name = name, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = root})
+		layer:SetAttribute("Info", info == true)
+		table.insert(hudLayers, layer)
+		if #hudLayers == 1 then
+			task.spawn(function()
+				local localPlayer = game:GetService("Players").LocalPlayer
+				while true do
+					local buttonsHidden = localPlayer ~= nil and localPlayer:GetAttribute("MenusHidden") == true
+					local windowOpen = false
+					if UI.phone() then
+						for _, w in ipairs(UI.Windows) do
+							if w.Frame.Parent and w.Frame.Visible then
+								windowOpen = true
+								break
+							end
+						end
+					end
+					for _, l in ipairs(hudLayers) do
+						l.Visible = not (windowOpen or (buttonsHidden and not l:GetAttribute("Info")))
+					end
+					task.wait(0.1)
+				end
+			end)
+		end
+	end
+	obj.Parent = layer
+	return layer
+end
+
 function UI.open(panel)
 	UI.closeOthers(panel)
+	-- phones: a smaller window with a margin all round (its contents scale with it); full size everywhere else
+	local f = panel.Frame
+	local full = f:GetAttribute("FullSize")
+	if not full then
+		full = f.Size
+		f:SetAttribute("FullSize", full)
+	end
+	f.Size = UI.phone() and full.X.Offset == 0 and UDim2.fromScale(math.min(full.X.Scale, 0.72), math.min(full.Y.Scale, 0.8)) or full
 	-- the button that opened it already made its own sound
 	if os.clock() - lastButtonSfx > 0.15 then
 		UI.sfx("open")
@@ -964,6 +1145,16 @@ end
 -- REWARD POP-UPS: every reward reveal lives in RewardFx (queued, with an accent per kind of reward). Required here
 -- rather than at the top because RewardFx requires this module.
 ------------------------------------------------------------------
+-- an emoji's spot filled with a drawing instead (GameArt.Icon): the label stays, so callers keep their reference
+-- (and anything that moves or rotates it moves the picture too); only its text goes
+function UI.art(label, image)
+	label.Text = ""
+	local img = label:FindFirstChild("Art") or UI.new("ImageLabel", {Name = "Art", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = label.ZIndex, Parent = label})
+	img.Image = image
+	return label
+end
+
 function UI.popup(_gui, opts)
 	require(script.Parent:WaitForChild("RewardFx")).reward(opts)
 end

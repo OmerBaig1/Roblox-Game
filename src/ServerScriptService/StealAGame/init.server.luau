@@ -60,7 +60,7 @@ local playtimeFunction = Kit.func("ClaimPlaytime")
 local skipFunction = Kit.func("RequestSkip")
 local areaFunction = Kit.func("ClaimArea")
 local installedEvent = Kit.event("Installed")
-local revealEvent = Kit.event("Reveal") -- Legendary-and-up games revealed at your base: InstallReveal plays the cinematic
+local revealEvent = Kit.event("Reveal") -- Epic-and-up games revealed at your base: InstallReveal plays the cinematic
 local rewardEvent = Kit.event("RewardPopup")
 local alertEvent = Kit.event("Alert")
 local soundEvent = Kit.event("PlaySound")
@@ -80,9 +80,31 @@ do
 	for _, zone in ipairs(C.ZONES) do
 		table.insert(index, {Area = zone.Name, Rarity = zone.Rarity, Color = zone.Color:ToHex(), Games = {}})
 	end
-	for _, L in ipairs(C.LEVELS) do
+	-- Odds[r]: chance a find in this area is rarity r (the same weights rollRarity uses, averaged over the area's levels).
+	-- Pct: how often this game is the one picked on its level (pickGame). The hidden first-games/Epic guarantees aren't in it.
+	local levelsIn = {}
+	for li, L in ipairs(C.LEVELS) do
+		local zone = index[L.ZoneIndex]
+		zone.Odds = zone.Odds or table.create(#C.RARITIES, 0)
+		levelsIn[L.ZoneIndex] = (levelsIn[L.ZoneIndex] or 0) + 1
+		local weights, wTotal = C.rarityWeights(li), 0
+		for _, w in ipairs(weights) do
+			wTotal += w
+		end
+		for r, w in ipairs(weights) do
+			zone.Odds[r] += w / wTotal
+		end
+		local gTotal = 0
 		for _, g in ipairs(L.Games) do
-			table.insert(index[L.ZoneIndex].Games, {Name = g.Name, Chance = g.Chance, Store = L.Store, StoreNumber = L.Index})
+			gTotal += g.Chance
+		end
+		for _, g in ipairs(L.Games) do
+			table.insert(zone.Games, {Name = g.Name, Chance = g.Chance, Pct = g.Chance / gTotal, Store = L.Store, StoreNumber = L.Index})
+		end
+	end
+	for zi, zone in ipairs(index) do
+		for r in ipairs(zone.Odds or {}) do
+			zone.Odds[r] /= levelsIn[zi]
 		end
 	end
 	local v = ReplicatedStorage:FindFirstChild("GameIndexData") or Instance.new("StringValue")
@@ -111,12 +133,12 @@ do
 	end
 	local rarities = {}
 	for _, r in ipairs(C.RARITIES) do
-		table.insert(rarities, {Name = r.Name, Color = r.Color:ToHex()})
+		table.insert(rarities, {Name = r.Name, Color = r.Color:ToHex(), MinArea = r.MinArea or 1})
 	end
 	publish("RarityData", rarities)
 	local daily = {}
 	for i, d in ipairs(C.DAILY) do
-		daily[i] = {Kind = d.Kind, Text = d.Text, Rarity = d.Rarity, Amount = d.Amount}
+		daily[i] = {Kind = d.Kind, Text = d.Text, Rarity = d.Rarity, Amount = d.Amount, Percent = d.Percent, Cash = d.Cash}
 	end
 	publish("DailyData", daily)
 	publish("RobuxShopData", {Passes = C.GAMEPASSES, Products = C.PRODUCTS, Spin = C.SPIN_PRODUCT, SkipPlaytime = C.PLAYTIME_SKIP_PRODUCT, LockReset = C.LOCK_RESET_PRODUCT})
@@ -266,10 +288,34 @@ local function makeRecord(level, gi, installTime, progress, r)
 	local g = L and L.Games[gi]
 	if not g then return nil end
 	r = math.clamp(math.floor(tonumber(r) or 1), 1, #C.RARITIES)
+	installTime = math.min(installTime, C.MAX_INSTALL_TIME) -- every game, saved ones too: never more than 8 minutes
 	local info = C.RARITIES[r]
 	local rec = {Id = HttpService:GenerateGUID(false), L = level, G = gi, R = r, Name = g.Name, Rarity = info.Name, Color = info.Color, Income = C.gameIncome(level, r), InstallTime = installTime, Progress = progress or 0, Seen = true}
 	rec.Installed = rec.Progress >= rec.InstallTime
 	return rec
+end
+
+-- HIDDEN guarantees, called the moment a game finishes installing. Only secret games count (ones from the Vault: rewards
+-- and fused games are shown at once). It hasn't been revealed yet, so nobody sees the rarity change.
+--   * the 2nd and 3rd game a player ever gets are at least Rare and Epic (C.FIRST_GAMES_RARITY, count saved as VaultGot)
+--   * C.EPIC_GUARANTEE_TIME without an Epic-or-better install makes this one Epic
+local function guaranteeEpic(data, rec, now)
+	data.EpicAt = data.EpicAt or now
+	if rec.Seen ~= false then
+		return
+	end
+	data.VaultGot = (data.VaultGot or 0) + 1
+	local floor = C.FIRST_GAMES_RARITY[data.VaultGot] or 1
+	if now - data.EpicAt >= C.EPIC_GUARANTEE_TIME then
+		floor = math.max(floor, C.EPIC_GUARANTEE_R)
+	end
+	if rec.R < floor then
+		local info = C.RARITIES[floor]
+		rec.R, rec.Rarity, rec.Color, rec.Income = floor, info.Name, info.Color, C.gameIncome(rec.L, floor)
+	end
+	if rec.R >= C.EPIC_GUARANTEE_R then
+		data.EpicAt = now
+	end
 end
 
 -- Roll a rarity for a copy found at this level (rare ones are much harder at low levels)
@@ -334,7 +380,7 @@ local function labelText(rec, mode)
 	end
 	local head = string.format('<font color="#%s">%s</font>\n%s', rec.Color:ToHex(), rec.Rarity, rec.Name)
 	if mode == "case" and rec.Installed and (rec.Factor or 1) < 1 then
-		return head .. string.format('\n<font color="#5aff78">+$%s/s</font> <font color="#ffb43c">\u{1F512} %d%%</font>', fmt(rec.Income * rec.Factor), math.max(1, math.floor(rec.Factor * 100)))
+		return head .. string.format('\n<font color="#5aff78">+$%s/s</font> <font color="#ffb43c">capped at %d%%</font>', fmt(rec.Income * rec.Factor), math.max(1, math.floor(rec.Factor * 100)))
 	end
 	if rec.Installed then
 		return head .. '\n<font color="#5aff78">+$' .. fmt(rec.Income) .. '/s</font>'
@@ -823,7 +869,17 @@ end
 
 -- A stolen game reached its new home. placed = it went straight into one of your cases (so it's installing); otherwise
 -- you're carrying it until you put it in a case
+-- still on the first-time tutorial? (Studio: workspace TestTutorial replays it for an account that already finished)
+local function inTutorial(player)
+	local data = playerData[player]
+	return data ~= nil and (not data.TutorialDone or (RunService:IsStudio() and workspace:GetAttribute("TestTutorial") ~= nil))
+end
+
 local function finalizeStolen(player, entry, placed)
+	-- the tutorial's first download is short (time to find the DOWNLOADS button, not to get bored)
+	if inTutorial(player) then
+		entry.Data.InstallTime = math.min(entry.Data.InstallTime, 8)
+	end
 	if entry.Kind == "vault" then
 		entry.Spot.Carried = false
 		-- The deepest vault level you've stolen from decides how much stolen games can earn you
@@ -843,6 +899,9 @@ local function finalizeStolen(player, entry, placed)
 			alertEvent:FireClient(entry.FromOwner, "stolen", player.DisplayName, entry.Data.Name, entry.TheftId)
 		end
 		local data = playerData[player]
+		if data and entry.FromPlot.IsBot then
+			data.BotStolen = true -- one free game from the tutorial's bot, no more
+		end
 		local reach = (data and data.BestLevel or 1) + C.STEAL_LEVEL_GRACE
 		if entry.Data.L > reach then
 			notify(player, "You stole " .. entry.Data.Name .. "! It's from level " .. entry.Data.L .. ", so it only earns part of its money until you steal from level " .. (entry.Data.L - C.STEAL_LEVEL_GRACE) .. " yourself.", GOLD)
@@ -907,6 +966,11 @@ local function onCase(player, plot, slot)
 
 	-- Someone else's base: steal it
 	if not slot.Data then return end
+	-- the tutorial's bot base: each case is one new player's lesson, and only theirs to take
+	if plot.IsBot and slot.BotFor ~= player then
+		notify(player, "That game is for a new player's tutorial!", RED)
+		return
+	end
 	if plot.LockLeft > 0 then
 		notify(player, "This base is locked!", RED)
 		return
@@ -1043,7 +1107,7 @@ local function rebuildTreadmill(plot, reveal)
 	plot.TreadUpgradePrompt:SetAttribute("Maxed", level >= C.TREAD_MAX_LEVEL)
 	plot.TreadUpgradePrompt:SetAttribute("Cost", level < C.TREAD_MAX_LEVEL and C.treadCost(level) or 0)
 	plot.TreadUpgradePrompt:SetAttribute("NextName", level < C.TREAD_MAX_LEVEL and TreadModels.get(level + 1).Name or "")
-	Base.rebuildTreadmill(plot, level, string.format("%s\n%s TIER \u{00B7} +%s \u{1F45F}/s", string.upper(name), string.upper(TreadModels.tier(level).Name), rateText(C.treadGain(level))), reveal)
+	Base.rebuildTreadmill(plot, level, string.format("%s\n%s TIER \u{00B7} +%s speed/s", string.upper(name), string.upper(TreadModels.tier(level).Name), rateText(C.treadGain(level))), reveal)
 	if plot.Runner then
 		setTreadSound(plot, true)
 	end
@@ -1273,7 +1337,7 @@ local function guardCard(g, adornee, offsetY)
 	local cc = corner:Clone()
 	cc.CornerRadius = UDim.new(0.5, 0)
 	cc.Parent = chip
-	text(chip, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.94, 0.84), 'RECOMMENDED SPEED  <font color="#78ff8c">\u{1F45F} ' .. Kit.fmt(g.MustBeat) .. "</font>", Color3.fromRGB(225, 225, 240))
+	text(chip, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.94, 0.84), 'RECOMMENDED SPEED  <font color="#78ff8c">' .. Kit.fmt(g.MustBeat) .. "</font>", Color3.fromRGB(225, 225, 240))
 	bb.Parent = adornee
 	return name
 end
@@ -1300,6 +1364,14 @@ for level = 1, C.NUM_LEVELS do
 		if R.Front then
 			g.Reach = R.Reach
 			g.Standoff = GuardCatch.standoff(R.Front * scale)
+		end
+		-- it must reach where it stops in front of you (Brineback stopped 17 studs out with a 13-stud reach), and its
+		-- body as screens draw it running counts too (Dex swimming flat was over people it couldn't catch)
+		g.Reach = math.max(g.Reach, g.Standoff + 1)
+		local okStrip, strip = pcall(GuardCatch.bodyStrip, C, require(ReplicatedStorage:WaitForChild("GuardKit")), model, root)
+		g.Strip = okStrip and strip or nil
+		if not okStrip then
+			warn("[Guards] no body strip for level " .. level .. ": " .. tostring(strip))
 		end
 		g.ReturnSpeed = math.clamp(g.RealSpeed * C.GUARD_RETURN_FACTOR, C.GUARD_RETURN_MIN, C.GUARD_RETURN_MAX) * (Guards.ROSTER[level].Pace or 1)
 		g.IdleText = guardLabelText(g)
@@ -1464,7 +1536,9 @@ local function canCatch(g, player, tRoot, slack)
 	end
 	local ping = player:GetNetworkPing()
 	local shown = GuardCatch.shown(g.Hist, os.clock() - GuardCatch.delay(C, ping)) or gp
-	if not GuardCatch.inReach(C, g.Reach, gp, shown, tp, tRoot.AssemblyLinearVelocity, ping, slack) then
+	local tv = tRoot.AssemblyLinearVelocity
+	if not GuardCatch.inReach(C, g.Reach, gp, shown, tp, tv, ping, slack)
+		and not (g.Strip and GuardCatch.inStrip(C, g.Strip, root.CFrame.Rotation, gp, shown, tp, tv, ping)) then
 		return false
 	end
 	return clearBetween(gp, tp)
@@ -2102,6 +2176,111 @@ do
 end
 
 ------------------------------------------------------------------
+-- ADMIN PANEL (in-game): only accounts in C.ADMIN_USER_IDS can use it.
+-- Every request is checked here on the server, so the panel can't be faked by others.
+------------------------------------------------------------------
+do
+	local adminRemote = Kit.func("AdminAction")
+	local function isAdmin(p)
+		return table.find(C.ADMIN_USER_IDS or {}, p.UserId) ~= nil
+	end
+	local function markAdmin(p)
+		if isAdmin(p) then
+			p:SetAttribute("IsAdmin", true)
+		end
+	end
+	Players.PlayerAdded:Connect(markAdmin)
+	for _, p in ipairs(Players:GetPlayers()) do
+		markAdmin(p)
+	end
+	adminRemote.OnServerInvoke = function(admin, action, targetId, amount)
+		if not isAdmin(admin) then
+			return false, "Not allowed"
+		end
+		local target = Players:GetPlayerByUserId(tonumber(targetId) or admin.UserId) or admin
+		local data = playerData[target]
+		if not data or not data.Loaded then
+			return false, target.DisplayName .. " isn't fully loaded yet"
+		end
+		amount = tonumber(amount)
+		local who = target == admin and "you" or target.DisplayName
+		if action == "giveCash" or action == "setCash" then
+			if not amount or amount < 0 or amount ~= amount or amount == math.huge then
+				return false, "Enter an amount first"
+			end
+			local cash = target.leaderstats.Cash
+			cash.Value = action == "giveCash" and cash.Value + amount or amount
+			return true, "Cash for " .. who .. " is now $" .. fmt(cash.Value)
+		elseif action == "giveSpeed" or action == "setSpeed" then
+			if not amount or amount < 0 or amount ~= amount or amount == math.huge then
+				return false, "Enter an amount first"
+			end
+			local points = target:GetAttribute("SpeedPoints") or C.START_SPEED
+			points = action == "giveSpeed" and points + amount or math.max(C.START_SPEED, amount)
+			target:SetAttribute("SpeedPoints", points)
+			updateSpeed(target)
+			return true, "Speed for " .. who .. " is now " .. fmt(points)
+		elseif action == "completeIndex" then
+			local n = 0
+			for name in pairs(C.GAME_LEVEL) do
+				if not data.Found[name] then
+					data.Found[name] = 1
+					n += 1
+				end
+			end
+			pushIndex(target)
+			return true, "Added " .. n .. " games to " .. who .. "r Index"
+		elseif action == "installAll" then
+			local n = 0
+			local plot = playerPlots[target]
+			local function finish(rec)
+				if rec and not rec.Installed then
+					rec.Progress = math.max(rec.Progress, rec.InstallTime - 0.5)
+					n += 1
+				end
+			end
+			if plot then
+				for _, slot in pairs(plot.Slots) do
+					finish(slot.Data)
+				end
+			end
+			for _, e in ipairs(heldList(target)) do
+				if e.Kind == "own" then
+					finish(e.Data)
+				end
+			end
+			return true, n .. " game" .. (n == 1 and "" or "s") .. " will finish installing in a second"
+		elseif action == "maxBase" then
+			local plot = playerPlots[target]
+			if not plot then
+				return false, who .. " has no base"
+			end
+			-- buy every remaining upgrade for free (money is put back afterwards)
+			local cash = target.leaderstats.Cash
+			local keep = cash.Value
+			local bought = 0
+			for _ = 1, 400 do
+				local kind, cost = C.nextUpgrade(plot.Floors, plot.Cases, plot.Tier)
+				if not kind then break end
+				cash.Value = cost + 1
+				doUpgrade(target, plot)
+				bought += 1
+			end
+			cash.Value = keep
+			return true, "Bought " .. bought .. " upgrades: " .. who .. "r base is fully upgraded"
+		elseif action == "allTrails" then
+			local list = {}
+			for i = 1, #C.TRAILS do
+				table.insert(list, i)
+			end
+			target:SetAttribute("TrailsOwned", HttpService:JSONEncode(list))
+			return true, "Unlocked all " .. #C.TRAILS .. " trails for " .. who
+		end
+		return false, "Unknown action"
+	end
+end
+
+------------------------------------------------------------------
 -- DAILY LOGIN
 ------------------------------------------------------------------
 local function today()
@@ -2136,8 +2315,14 @@ dailyFunction.OnServerInvoke = function(player)
 	end
 	local reward = C.DAILY[idx]
 	local msg = reward.Text
+	-- Percent of the cash held now, at least the fixed floor
+	local function scaledCash(floor)
+		return math.max(floor, math.floor(player.leaderstats.Cash.Value * (reward.Percent or 0) / 100))
+	end
 	if reward.Kind == "cash" then
-		player.leaderstats.Cash.Value += reward.Amount
+		local amount = scaledCash(reward.Amount)
+		player.leaderstats.Cash.Value += amount
+		msg = "$" .. fmt(amount)
 	elseif reward.Kind == "speed" then
 		player:SetAttribute("SpeedPoints", (player:GetAttribute("SpeedPoints") or C.START_SPEED) + reward.Amount)
 		updateSpeed(player)
@@ -2145,8 +2330,9 @@ dailyFunction.OnServerInvoke = function(player)
 		local rec = giveGame(player, reward.Levels[1], reward.Levels[2], reward.Rarity)
 		msg = rec.Rarity .. " " .. rec.Name .. "!"
 		if reward.Cash then
-			player.leaderstats.Cash.Value += reward.Cash
-			msg ..= " + $" .. fmt(reward.Cash)
+			local amount = scaledCash(reward.Cash)
+			player.leaderstats.Cash.Value += amount
+			msg ..= " + $" .. fmt(amount)
 		end
 	end
 	data.DailyDay = today()
@@ -2278,8 +2464,20 @@ local function grantProduct(player, key)
 			if plot then
 				rebuildTreadmill(plot, true)
 			end
+			notify(player, "Unlocked the " .. TreadModels.get(player:GetAttribute("TreadLevel") or 0).Name .. " treadmill!", GOLD)
+		else
+			-- the Shop won't sell it at max, but a purchase that still lands there (two bought back to back) is never
+			-- for nothing: it pays out the Speed Storm instead (10M speed, a 199 Robux pack)
+			local storm = 10000000
+			for _, p in ipairs(C.PRODUCTS) do
+				if p.Key == "SpeedXL" then
+					storm = p.Amount
+				end
+			end
+			player:SetAttribute("SpeedPoints", (player:GetAttribute("SpeedPoints") or C.START_SPEED) + storm)
+			updateSpeed(player)
+			notify(player, "Your treadmill is already maxed, so you got +" .. fmt(storm) .. " speed instead!", GOLD)
 		end
-		notify(player, "Unlocked the " .. TreadModels.get(player:GetAttribute("TreadLevel") or 0).Name .. " treadmill!", GOLD)
 	else
 		-- a pack's place in its row sets how big its reveal is (the first is tier 2, the fourth and fifth tier 5)
 		local function packTier(p)
@@ -2380,7 +2578,44 @@ local function grantLockReset(player, info)
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
-MarketplaceService.ProcessReceipt = function(info)
+-- EVERY Robux purchase goes through here (Roblox's rule: never say PurchaseGranted before it's safely saved).
+-- 1) a purchase already in the save's Receipts list was delivered before: confirm it again, never give it twice;
+-- 2) handleReceipt delivers it; 3) its PurchaseId joins Receipts; 4) the save is written; only then PurchaseGranted.
+-- If the save fails, Roblox is told NotProcessedYet and retries later: the Receipts entry (still in memory) stops a
+-- second delivery this session, and a player who left before it saved gets it delivered on their next visit.
+local handleReceipt
+local function processReceipt(info) -- (a local too: the Studio test hook calls it; the callback can't be read back)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	local data = player and playerData[player]
+	if not data or not loadedData[player] then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	data.Receipts = data.Receipts or {}
+	if not table.find(data.Receipts, info.PurchaseId) then
+		local ok, decision = pcall(handleReceipt, info)
+		if not ok then
+			warn("[Purchases] " .. tostring(info.ProductId) .. " failed: " .. tostring(decision))
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		if decision ~= Enum.ProductPurchaseDecision.PurchaseGranted then
+			return decision
+		end
+		if not table.find(data.Receipts, info.PurchaseId) then
+			table.insert(data.Receipts, info.PurchaseId)
+		end
+		-- shortcut: only the last 100 receipts are kept, plenty since Roblox retries a receipt within days
+		while #data.Receipts > 100 do
+			table.remove(data.Receipts, 1)
+		end
+	end
+	if not saveNow(player) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+MarketplaceService.ProcessReceipt = processReceipt
+
+handleReceipt = function(info)
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	if not player or not playerData[player] then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
@@ -2579,11 +2814,18 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 -- The first-time tutorial tells us when the player has finished (or skipped) it
-tutorialEvent.OnServerEvent:Connect(function(player)
+-- Finishing it (not skipping) pays TUTORIAL_REWARD once
+local TUTORIAL_REWARD = 1500
+tutorialEvent.OnServerEvent:Connect(function(player, completed)
 	local data = playerData[player]
-	if data and not data.TutorialDone then
+	if data and inTutorial(player) then
 		data.TutorialDone = true
 		player:SetAttribute("TutorialDone", true)
+		if completed == true then
+			player.leaderstats.Cash.Value += TUTORIAL_REWARD
+			-- a full reveal card (not just the coin burst): the cash drawing, confetti, title and amount; the icon key picks GameArt.CashS
+			rewardEvent:FireClient(player, {Title = "TUTORIAL COMPLETE!", Sub = "+$" .. fmt(TUTORIAL_REWARD) .. " cash", Color = GREEN:ToHex(), Icon = "\u{1F4B0}", Kind = "daily", Amount = TUTORIAL_REWARD, Tier = 3, Badge = "REWARD"})
+		end
 	end
 end)
 
@@ -3038,6 +3280,7 @@ local function collectSave(player)
 			return list
 		end)(),
 		TutorialDone = data.TutorialDone,
+		VaultGot = data.VaultGot,
 		BestLevel = data.BestLevel,
 		Pets = Pets.save(player),
 		SavedAt = os.time(),
@@ -3045,10 +3288,16 @@ local function collectSave(player)
 	}
 end
 
+-- Studio only: workspace attribute DevNewPlayer = true plays as a brand-new player (the save is ignored and never written)
+local function devNewPlayer()
+	return RunService:IsStudio() and workspace:GetAttribute("DevNewPlayer") == true
+end
+
 local function writeSave(player, data)
 	if not saveStore then return false end
 	-- Studio tests can switch saving off (set this attribute on the Server) so they never touch the real save
 	if RunService:IsStudio() and ServerStorage:GetAttribute("DevNoSave") then return true end
+	if devNewPlayer() then return true end
 	local key = "Player_" .. player.UserId
 	for attempt = 1, 3 do
 		local ok, err = pcall(function()
@@ -3175,6 +3424,9 @@ if RunService:IsStudio() then
 	end
 	devLockTest.Parent = ServerStorage
 	dev.OnInvoke = function(info, trailIdx)
+		if not trailIdx then
+			return processReceipt(info) -- any product, through the real path (receipts, save)
+		end
 		local player = Players:GetPlayerByUserId(info.PlayerId)
 		return player and grantTrailReceipt(player, info, trailIdx)
 	end
@@ -3182,6 +3434,7 @@ if RunService:IsStudio() then
 end
 
 local function loadSave(player)
+	if devNewPlayer() then return nil, true end -- loaded fine, no save yet: a new player
 	if not saveStore then return nil, false end
 	local key = "Player_" .. player.UserId
 	for attempt = 1, 3 do
@@ -3208,6 +3461,83 @@ local function publishBase(player, plot)
 	player:SetAttribute("BaseFront", front)
 	player:SetAttribute("BaseBack", back)
 end
+
+------------------------------------------------------------------
+-- TUTORIAL BOT BASE: the tutorial's last lesson is stealing from someone else's base. "Bot's Base" is a plot of its
+-- own on the open lawn past the last real base. It is never one of `plots`, so it never takes a real player's spot and
+-- it's there even on a full server. Each player in the tutorial gets their own case in it with one game, and only they
+-- can take it, once (onCase, finalizeStolen). The normal steal rules do the rest: no owner, so no alarm and nobody to
+-- slap you. Its cash pad, lock pad and treadmill are only for looks (the main plot loop never wires them up).
+------------------------------------------------------------------
+local botFunction = Kit.func("TutorialBot")
+-- one at each end of the arc of bases, so nobody's walk to one is long; each player is sent to the nearer one
+local botPlots = {}
+for i, side in ipairs({1, -1}) do
+	local entrance = world.BasesFolder.Parent:GetAttribute("VaultEntrance") or Vector3.zero
+	local a = math.rad(side * (C.BASE_ARC / 2 + 35)) -- one wide step past the end of the arc, beside the vault
+	local pos = entrance + Vector3.new(math.sin(a), 0, -math.cos(a)) * C.BASE_RING_RADIUS
+	local bp = Base.new(C.NUM_PLOTS + i, CFrame.lookAt(pos, Vector3.new(entrance.X, 0, entrance.Z)), world.BasesFolder)
+	bp.Model.Name = "TutorialBotBase" .. i
+	bp.IsBot = true
+	bp.LockLeft = 0
+	-- one case per player doing the tutorial at once (a server holds C.NUM_PLOTS players; tier 1 holds 8 cases)
+	Base.setLayout(bp, 1, C.NUM_PLOTS, caseCallbacks)
+	setPlotOwnerPrompts(bp)
+	rebuildTreadmill(bp)
+	Base.updatePodium(bp, {})
+	bp.SignLabel.Text = ({"Riley's Base", "Jordan's Base"})[i] -- an ordinary-sounding owner, so it reads like any other base
+	botPlots[i] = bp
+end
+local botSlots = {} -- player -> {plot, slot}: their case in a bot's base
+local function clearTutorialBot(player)
+	local mine = botSlots[player]
+	if not mine then return end
+	botSlots[player] = nil
+	local plot, slot = mine[1], mine[2]
+	slot.BotFor, slot.BotGame = nil, nil
+	if slot.Item then
+		slot.Item:Destroy()
+	end
+	slot.Item, slot.Data = nil, nil
+	refreshSlotPrompts(plot, slot)
+end
+-- returns where this player's bot game sits and its name (nil: not in the tutorial, already stolen one, or every case
+-- busy). Asking again refills their case if it's empty, e.g. after the game was dropped and went back.
+botFunction.OnServerInvoke = function(player)
+	local data = playerData[player]
+	if not data or not playerPlots[player] or not inTutorial(player) or data.BotStolen then return nil end
+	if not botSlots[player] then
+		-- a free case in the bot base nearest their own base (the other one if that's full)
+		local home = playerPlots[player].CF.Position
+		local order = table.clone(botPlots)
+		table.sort(order, function(x, y)
+			return (x.CF.Position - home).Magnitude < (y.CF.Position - home).Magnitude
+		end)
+		for _, bp in ipairs(order) do
+			for i = 1, bp.Cases do
+				local s = bp.Slots[i]
+				if s and not s.BotFor and not s.Reserved and not s.Item then
+					s.BotFor = player
+					botSlots[player] = {bp, s}
+					break
+				end
+			end
+			if botSlots[player] then break end
+		end
+		if not botSlots[player] then return nil end
+	end
+	local plot, slot = botSlots[player][1], botSlots[player][2]
+	if not slot.Item and not slot.Reserved then
+		local rec = makeRecord(1, pickGame(1), 30, 30, 1) -- a Common from level 1, already installed
+		placeInSlot(plot, slot, createItem(rec), rec)
+		slot.BotGame = rec.Name
+	end
+	return slot.ItemCF.Position, slot.BotGame
+end
+tutorialEvent.OnServerEvent:Connect(function(player)
+	task.delay(2, clearTutorialBot, player)
+end)
+Players.PlayerRemoving:Connect(clearTutorialBot)
 
 local function claimPlot(player)
 	for _, plot in ipairs(plots) do
@@ -3289,6 +3619,8 @@ end
 -- switched off to match, but a client that ignores that is still refused), using the same held list and the same
 -- Vault boundary the guards use. The cooldown belongs to the player, so a respawn doesn't reset it.
 local slapNext = {} -- player -> os.clock() when their next slap is allowed
+local slapOpen = {} -- player -> os.clock() of a swing still waiting for its hit (SlapHit)
+local slapHitEvent = Kit.event("SlapHit")
 local function slapBlock(player)
 	if #heldList(player) > 0 then
 		return "carrying"
@@ -3301,6 +3633,64 @@ local function slapBlock(player)
 end
 Players.PlayerRemoving:Connect(function(player)
 	slapNext[player] = nil
+	slapOpen[player] = nil
+end)
+
+-- a swing everyone else sees (the swinger animates their own on click)
+local function startSlap(player, now)
+	slapNext[player] = now + C.SLAP_COOLDOWN
+	slapOpen[player] = now
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= player then
+			slapSwingEvent:FireClient(other, player)
+		end
+	end
+end
+
+-- THE HIT. The server used to judge it 0.14 s after the click from where it had last heard both players were, with 3
+-- studs to spare: at this game's speeds (100+ studs/s) a thief moved 14+ studs in that moment alone, so slaps that
+-- clearly landed on screen missed. Now the slapper's screen names who the hand hit, and the server only checks that
+-- it's believable: close enough, allowing for how fast both are moving and both players' lag.
+slapHitEvent.OnServerEvent:Connect(function(player, target)
+	local now = os.clock()
+	if slapBlock(player) then
+		slapOpen[player] = nil
+		return
+	end
+	if not slapOpen[player] or now - slapOpen[player] > 1 then
+		-- the tool's own click never reached the server: this is the swing
+		if now < (slapNext[player] or 0) - 0.08 then
+			return
+		end
+		startSlap(player, now)
+	end
+	slapOpen[player] = nil
+	if typeof(target) ~= "Instance" or not target:IsA("Player") or target == player or target.Parent ~= Players then
+		return
+	end
+	local root, otherRoot = getRoot(player), getRoot(target)
+	if not root or not otherRoot or otherRoot.Anchored then
+		return
+	end
+	local offset = otherRoot.Position - root.Position
+	local function flatSpeed(part)
+		local v = part.AssemblyLinearVelocity
+		return Vector3.new(v.X, 0, v.Z).Magnitude
+	end
+	local lag = math.clamp(player:GetNetworkPing(), 0, 0.5) + math.clamp(target:GetNetworkPing(), 0, 0.5) + 0.3
+	local reach = C.SLAP_RANGE + 3 + (flatSpeed(root) + flatSpeed(otherRoot)) * lag
+	if Vector3.new(offset.X, 0, offset.Z).Magnitude > reach or math.abs(offset.Y) > 10 then
+		return
+	end
+	soundEvent:FireClient(player, "slap")
+	soundEvent:FireClient(target, "slap")
+	-- knocked flat and shoved the way the slapper faces (the client lays them down: Knockback)
+	knockEvent:FireClient(target, root.CFrame.LookVector * 70 + Vector3.new(0, 35, 0))
+	if stolenCount(target) > 0 then
+		dropStolen(target)
+		notify(target, player.DisplayName .. " slapped you! You dropped it.", RED)
+		notify(player, "You made " .. target.DisplayName .. " drop it!", GREEN)
+	end
 end)
 -- keep every player's hotbar slap (and its "why not" hint on their screen) in step with the rule
 task.spawn(function()
@@ -3367,42 +3757,8 @@ local function giveSlap(player)
 		if now < (slapNext[player] or 0) - 0.08 or slapBlock(player) then
 			return
 		end
-		slapNext[player] = now + C.SLAP_COOLDOWN
-		-- everyone else sees your arm swing too (the swinger animates their own on click)
-		for _, other in ipairs(Players:GetPlayers()) do
-			if other ~= player then
-				slapSwingEvent:FireClient(other, player)
-			end
-		end
-		-- the hit lands when the swinging arm reaches the front (matches the client's swing); picking up a game or
-		-- stepping into the Vault during the swing still cancels it
-		task.wait(C.SLAP_HIT_DELAY)
-		local root = getRoot(player)
-		if not root or slapBlock(player) then return end
-		local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
-		for _, other in ipairs(Players:GetPlayers()) do
-			if other ~= player then
-				local otherRoot = getRoot(other)
-				if otherRoot and not otherRoot.Anchored then
-					-- judged on the ground plan (a jump doesn't dodge it, a different floor does); the target's
-					-- position reaches the server a moment late, so allow for a little of their own movement
-					local offset = otherRoot.Position - root.Position
-					local flat = Vector3.new(offset.X, 0, offset.Z)
-					local v = otherRoot.AssemblyLinearVelocity
-					local reach = C.SLAP_RANGE + math.min(Vector3.new(v.X, 0, v.Z).Magnitude * 0.1, 3)
-					if flat.Magnitude <= reach and math.abs(offset.Y) < 6 and (flat.Magnitude < 1.5 or look:Dot(flat.Unit) > 0.2) then
-						soundEvent:FireClient(player, "slap")
-						soundEvent:FireClient(other, "slap")
-						knockEvent:FireClient(other, root.CFrame.LookVector * 70 + Vector3.new(0, 35, 0))
-						if stolenCount(other) > 0 then
-							dropStolen(other)
-							notify(other, player.DisplayName .. " slapped you! You dropped it.", RED)
-							notify(player, "You made " .. other.DisplayName .. " drop it!", GREEN)
-						end
-					end
-				end
-			end
-		end
+		-- the swing; the hit comes from the slapper's screen when the hand lands (SlapHit)
+		startSlap(player, now)
 	end)
 	tool.Parent = backpack
 end
@@ -3459,6 +3815,8 @@ local function onPlayerAdded(player)
 	stats.Parent = player
 	player:SetAttribute("SpeedPoints", C.START_SPEED)
 	player:SetAttribute("SlapCooldown", C.SLAP_COOLDOWN)
+	player:SetAttribute("SlapRange", C.SLAP_RANGE) -- the client picks who its hand hit with this
+	player:SetAttribute("SlapHitDelay", C.SLAP_HIT_DELAY)
 	player:SetAttribute("TreadLevel", 0)
 	player:SetAttribute("TrailsOwned", "[]")
 	player:SetAttribute("TrailEquipped", 0)
@@ -3518,6 +3876,9 @@ local function onPlayerAdded(player)
 			data.LastSpin = tonumber(saved.LastSpin)
 			data.ExtraSpins = tonumber(saved.ExtraSpins) or 0
 			data.TutorialDone = saved.TutorialDone == true
+			-- games got from the Vault so far (the 2nd/3rd game guarantees); saves from before it count as done
+			data.VaultGot = tonumber(saved.VaultGot)
+				or ((data.TutorialDone or (type(saved.Games) == "table" and #saved.Games > 0)) and 3 or 0) -- 3 = past the last guaranteed game
 			local legacy = saved.V ~= C.SAVE_VERSION
 			if legacy and type(saved.Games) == "table" then
 				local kept = {}
@@ -3620,6 +3981,26 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	dropStolen(player)
+	-- a thief still carrying one of this player's games: it goes back in its case first, so their save keeps it (it used to
+	-- be left out of the save, then destroyed when the thief dropped it with nobody's base to go back to)
+	for other, list in pairs(held) do
+		if other ~= player then
+			local changed = false
+			for i = #list, 1, -1 do
+				local e = list[i]
+				if e.Kind == "base" and e.FromOwner == player then
+					table.remove(list, i)
+					returnEntry(e)
+					notify(other, e.Data.Name .. "'s owner left, so it went back to their base.", BLUE)
+					changed = true
+				end
+			end
+			if changed then
+				syncHeld(other)
+				refreshLockFor(other)
+			end
+		end
+	end
 	local data = loadedData[player] and player:FindFirstChild("leaderstats") and collectSave(player)
 	loadedData[player] = nil
 	for _, e in ipairs(heldList(player)) do
@@ -3736,7 +4117,7 @@ do
 	local function write(p)
 		local data = playerData[p]
 		local v = valuesOf(p)
-		if not (data and data.Loaded and v) then return end
+		if not (data and data.Loaded and v) or devNewPlayer() then return end
 		for key, store in pairs(stores) do
 			pcall(function()
 				store:SetAsync("U" .. p.UserId, encode(v[key]))
@@ -3826,7 +4207,7 @@ end
 -- THE REVEAL: an installed game's rarity is lifted only while its owner is in their base. Everything that was hiding it
 -- (case art, label, aura, Index, sell prompt, lists) switches over here, once: rec.Seen is saved, so a game is never
 -- revealed twice and one still waiting survives leaving. Returns what the owner's screen needs to present it.
-local REVEAL_CINEMATIC = 5 -- Legendary and up get the full cinematic (InstallReveal); the rest the small toast
+local REVEAL_CINEMATIC = 4 -- Epic and up get the full cinematic (InstallReveal); the rest the small toast
 local function revealGame(owner, rec, item, mode)
 	rec.Seen = true
 	rec.JustRevealed = true
@@ -3881,6 +4262,9 @@ task.spawn(function()
 				local installing, installed, ranked = {}, {}, {}
 				local ownerRoot = getRoot(owner)
 				local ownerData = playerData[owner]
+				if ownerData then
+					ownerData.EpicAt = ownerData.EpicAt or now -- the Epic guarantee's clock starts when they arrive
+				end
 				local home = ownerRoot ~= nil and ownerData ~= nil and ownerData.Loaded == true and now >= (plot.RevealAfter or 0)
 					and Base.insidePlot(plot, ownerRoot.Position)
 				local reveals = {}
@@ -3898,6 +4282,9 @@ task.spawn(function()
 						if rec.Progress >= rec.InstallTime then
 							rec.Progress = rec.InstallTime
 							rec.Installed = true
+							if ownerData then
+								guaranteeEpic(ownerData, rec, now)
+							end
 							if rec.Seen ~= false then
 								installedEvent:FireClient(owner, {Name = rec.Name, Rarity = rec.Rarity, R = rec.R, Color = rec.Color:ToHex(), Income = math.floor(rec.Income * (rec.Factor or 1))})
 								if item then

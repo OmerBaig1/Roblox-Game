@@ -319,6 +319,12 @@ function K.window(gui, opts)
 	-- this game's HUD (at 1440p): cash/speed pills and the menu buttons reach ~310 px on the left, the side buttons
 	-- ~154 px on the right. Both, and the largest size a window may take, follow UI.hudScale(), so a window covers the
 	-- same share of a 1080p screen as of a 1440p one instead of growing to the same pixel size on both.
+	-- PHONES: an invisible, much bigger touch area round the X (the X itself drew about 20 px on a phone: too small to hit)
+	local closeHit
+	if UI.phone() and close then
+		closeHit = new("TextButton", {Name = "CloseHit", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60),
+			BackgroundTransparency = 1, Text = "", ZIndex = close.Button.ZIndex + 6, Parent = close.Button})
+	end
 	local safe = opts.Safe or {Left = 326, Right = 156}
 	local function refit()
 		local cam = workspace.CurrentCamera
@@ -329,14 +335,34 @@ function K.window(gui, opts)
 		local left, right = safe.Left * hud, safe.Right * hud
 		local cap = (opts.MaxScale or 1.2) * hud
 		local s = math.min((vp.X - left - right) / W, availH / H, cap)
-		if s < 0.8 * hud then
+		if UI.phone() then
+			-- a phone: the HUD steps aside while a window is open (UI.hudLayer), so the window sits in the middle with a
+			-- clear margin all round (edge to edge looked far too big; held to the HUD's gap it was unreadable)
+			left, right = 0, 0
+			s = math.min(vp.X * 0.86 / W, availH * 0.9 / H)
+		elseif s < 0.8 * hud then
 			-- a small screen: keeping the HUD clear would make the window unreadable, so it covers the HUD instead
 			left, right = 12, 12
 			s = math.min((vp.X - 24) / W, availH / H, cap)
 		end
 		fitScale.Scale = s
 		fit.Position = UDim2.fromOffset(left + (vp.X - left - right) / 2, top + availH / 2)
+		-- the X's touch area: at least 56 screen pixels across on a phone, however small the window is drawn
+		if closeHit then
+			local units = math.max(60, 56 / math.max(s, 0.1))
+			closeHit.Size = UDim2.fromOffset(units, units)
+		end
+		UI.floorText(holder) -- phones: no text under 10 px at this scale
 	end
+	holder.DescendantAdded:Connect(function(d)
+		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+			task.defer(function()
+				if d.Parent then
+					UI.floorText(d)
+				end
+			end)
+		end
+	end)
 	refit()
 	local function watchCamera()
 		local cam = workspace.CurrentCamera
@@ -401,6 +427,11 @@ function K.window(gui, opts)
 	close.Activated:Connect(function()
 		win.Hide()
 	end)
+	if closeHit then
+		closeHit.Activated:Connect(function()
+			win.Hide()
+		end)
+	end
 	table.insert(UI.Windows, win)
 	return win
 end
@@ -458,7 +489,10 @@ function K.sideTabs(props)
 		if it.Image then
 			new("ImageLabel", {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(36, 36), BackgroundTransparency = 1, Image = it.Image, ScaleType = Enum.ScaleType.Fit, ZIndex = z + 1, Parent = b})
 		else
-			new("TextLabel", {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1, Text = it.Icon or "", TextScaled = true, ZIndex = z + 1, Parent = b})
+			local tabIcon = new("TextLabel", {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1, Text = it.Icon or "", TextScaled = true, ZIndex = z + 1, Parent = b})
+			if it.Image then
+				UI.art(tabIcon, it.Image)
+			end
 		end
 		local lbl = K.text({Text = it.Text, TextSize = props.TextSize or 17, TextColor3 = K.C.Text2, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -112, 1, 0), ZIndex = z + 1, Parent = b})
 		local note = K.text({Text = "", TextSize = 14, TextColor3 = K.C.Muted, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0, 60, 1, 0), ZIndex = z + 1, Parent = b})

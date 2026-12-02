@@ -111,6 +111,86 @@ function GC.inReach(C, reach, gp, shownGp, tp, tv, ping, slack)
 	return screen <= reach * slack and server <= reach * slack + flat(gp - shownGp).Magnitude
 end
 
+-- UNDER THE BODY: the reach above is measured from the body standing up, but on screens a guard runs in its chase gait
+-- (a diver laid out flat swimming, a rider on a long mount, a gorilla's arms out front) and its body can be right over
+-- a player who is still outside that reach. bodyStrip solves the gait the way GuardMotion draws it, at points through
+-- the stride, and returns the strip of floor ahead of the root the body covers: Ahead studs forward, Half to each side.
+local JOINT_ORDER = {"Root", "Neck", "LS", "RS", "LH", "RH", "LK", "RK", "LE", "RE"} -- parents before children
+function GC.bodyStrip(C, K, model, root)
+	local rig = K.measure(model)
+	local torso = model:FindFirstChild("Torso")
+	if not rig or not torso then
+		return nil
+	end
+	local m = K.MOTION[model:GetAttribute("Motion")] or K.MOTION.brutus
+	local half = torso.Size.X / 2 + C.GUARD_GRAB_MARGIN
+	-- each visible part rides on a skeleton part (gear and mounts are jointed to one)
+	local skel = {[root] = true}
+	for _, key in ipairs(JOINT_ORDER) do
+		if rig.J[key] then
+			skel[rig.J[key].Part1] = true
+		end
+	end
+	local parentOf = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if (d:IsA("JointInstance") or d:IsA("WeldConstraint")) and d.Part0 and d.Part1 then
+			if not skel[d.Part1] then
+				parentOf[d.Part1] = d.Part0
+			elseif not skel[d.Part0] then
+				parentOf[d.Part0] = d.Part1
+			end
+		end
+	end
+	local parts = {}
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p ~= root and p.Transparency < 1 then
+			local c, n = p, 0
+			while c and not skel[c] and n < 20 do
+				c, n = parentOf[c], n + 1
+			end
+			table.insert(parts, {p, c and skel[c] and c or torso})
+		end
+	end
+	local ahead = GC.front(root.CFrame, torso)
+	for i = 0, 11 do
+		local pose = K.newPose()
+		m.Gait(pose, i / 12 * 2 * math.pi, {T = i * 0.37, Run = 1})
+		local out = K.solve(rig, pose)
+		local posed = {[root] = root.CFrame}
+		for _, key in ipairs(JOINT_ORDER) do
+			local j = rig.J[key]
+			if j and posed[j.Part0] then
+				posed[j.Part1] = posed[j.Part0] * rig.C0[key] * (out[key] or CFrame.identity) * rig.C1i[key]
+			end
+		end
+		for _, e in ipairs(parts) do
+			local p, c = e[1], e[2]
+			local cf = (posed[c] or c.CFrame) * c.CFrame:ToObjectSpace(p.CFrame)
+			local h = p.Size / 2
+			for _, corner in ipairs({Vector3.new(1, 1, 1), Vector3.new(1, 1, -1), Vector3.new(1, -1, 1), Vector3.new(1, -1, -1), Vector3.new(-1, 1, 1), Vector3.new(-1, 1, -1), Vector3.new(-1, -1, 1), Vector3.new(-1, -1, -1)}) do
+				local d = root.CFrame:PointToObjectSpace(cf * (h * corner))
+				if math.abs(d.X) <= half then -- only what is over the strip, not an arm flung out to the side
+					ahead = math.max(ahead, -d.Z)
+				end
+			end
+		end
+	end
+	return {Ahead = ahead, Half = half}
+end
+
+-- is `you` under the strip of a guard at gp facing rot? `extra` widens it all round (the server's lag allowance)
+function GC.underBody(strip, rot, gp, you, extra)
+	local d = rot:VectorToObjectSpace(flat(you - gp))
+	return -d.Z >= -extra and -d.Z <= strip.Ahead + extra and math.abs(d.X) <= strip.Half + extra
+end
+
+-- the same two views as inReach: under the body on the player's own screen, and on the server's (allowed only the
+-- distance the guard really covered in that moment)
+function GC.inStrip(C, strip, rot, gp, shownGp, tp, tv, ping)
+	local you = GC.now(C, tp, tv, ping)
+	return GC.underBody(strip, rot, shownGp, you, 0) and GC.underBody(strip, rot, gp, you, flat(gp - shownGp).Magnitude)
+end
+
 -- where to run so the guard on the player's screen meets them: where they are now, plus how far they'll go before
 -- the guard's movement reaches their screen
 function GC.aim(C, tp, tv, ping)

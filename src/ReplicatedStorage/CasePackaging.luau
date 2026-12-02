@@ -583,7 +583,7 @@ G("Undertail", "PC", "E10+", "rpg", "1 PLAYER", "Nobody has to die.", "A child f
 G("Grand Turismo", "NOVA", "E", "racing", "1-2 PLAYERS", "The real sea racing simulator.", "Race 400 lovingly modelled sea-cars across the waves of the seven seas.", "400 sea-cars|Licence tests|Photo mode")
 G("Crossy Toad", "POCKET", "E", "runner", "1 PLAYER", "Why did the toad cross the road?", "Hop a blocky toad across endless roads, rivers and train tracks without getting flattened.", "Endless hopping|Unlockable critters|Blocky")
 G("Assassin's Greed: Odd-yssey", "XENO", "M", "adventure", "1 PLAYER", "Steal from the gods.", "Climb Greek temples, leap into haystacks and pocket every coin in ancient Greece.", "Open world|Ship battles|Coin heists")
-G("League of Leggings", "PC", "T", "fighting", "5V5 ONLINE", "Welcome to Summoner's Rift.", "Pick a champion and push three lanes with your team to destroy the enemy Nexus.", "5v5 MOBA|160 champions|Ranked")
+G("League of Legendz", "PC", "T", "fighting", "5V5 ONLINE", "Welcome to Summoner's Rift.", "Pick a champion and push three lanes with your team to destroy the enemy Nexus.", "5v5 MOBA|160 champions|Ranked")
 G("Chill Climb Racing", "POCKET", "E", "racing", "1 PLAYER", "Hold the gas. Don't flip.", "Drive a wobbly jeep up endless hills and try not to land on your head when the fuel runs out.", "Physics driving|Upgrades|Hills")
 -- Desert Pyramids
 G("Prince of Pursia", "PC", "T", "platformer", "1 PLAYER", "Rewind time. Keep the purse.", "Leap across palace rooftops with a stolen purse and a dagger that turns back time.", "Wall running|Time rewind|Sand traps")

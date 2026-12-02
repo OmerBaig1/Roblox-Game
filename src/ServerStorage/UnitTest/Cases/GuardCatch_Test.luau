@@ -77,6 +77,31 @@ return function(t)
 		local huge = {Position = V(0, 10, 0), Size = V(8, 10, 60)}
 		expect.equal(GC.reach(C, CFrame.new(0, 8, 0), huge), C.GUARD_REACH_MAX)
 	end)
+	t.test("under the body: a long running body catches what is beneath it, not beside or behind it", function()
+		local strip = {Ahead = 20, Half = 8}
+		local rot = CFrame.identity -- facing -Z
+		local g = V(0, 10, 0)
+		expect.truthy(GC.inStrip(C, strip, rot, g, g, V(0, 3, -15), Z, 0)) -- under the chest, past the 7-stud reach
+		expect.truthy(GC.inStrip(C, strip, rot, g, g, V(6, 3, -19), Z, 0)) -- under the reaching arm
+		expect.falsy(GC.inStrip(C, strip, rot, g, g, V(0, 3, -24), Z, 0)) -- in front of the hands
+		expect.falsy(GC.inStrip(C, strip, rot, g, g, V(12, 3, -10), Z, 0)) -- off to the side
+		expect.falsy(GC.inStrip(C, strip, rot, g, g, V(0, 3, 15), Z, 0)) -- behind it
+		-- turned to face +X, the strip turns with it
+		expect.truthy(GC.inStrip(C, strip, CFrame.Angles(0, -math.pi / 2, 0), g, g, V(15, 3, 0), Z, 0))
+		-- the player's screen still shows the guard 30 studs back: not under it there, so no catch
+		expect.falsy(GC.inStrip(C, strip, rot, g, V(0, 10, 30), V(0, 3, -15), Z, 0))
+	end)
+	t.test("the body strip of a real guard covers at least its standing front", function()
+		local K = require(game:GetService("ReplicatedStorage").GuardKit)
+		local map = workspace:FindFirstChild("StealAGameMap")
+		local model = map and map:FindFirstChild("Shopkeepers") and map.Shopkeepers:FindFirstChild("21_Dex")
+		if not model then
+			return -- guards only exist while the game runs
+		end
+		local strip = GC.bodyStrip(C, K, model, model.PrimaryPart)
+		expect.truthy(strip.Ahead >= GC.front(model.PrimaryPart.CFrame, model.Torso))
+		expect.truthy(strip.Ahead > 15) -- swimming flat, his body reaches far past his standing reach
+	end)
 	t.test("the backstop: a runner the guard has reached or passed is in contact, one pulling clear is not", function()
 		local v = V(0, 0, -170)
 		expect.truthy(GC.contact(REACH, V(0, 10, -38), V(0, 3, 0), v)) -- run past, 38 studs ahead

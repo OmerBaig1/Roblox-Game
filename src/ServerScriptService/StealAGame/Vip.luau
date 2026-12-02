@@ -42,53 +42,36 @@ function Vip.character(player, on)
 	weld.Parent = crown
 	crown.Parent = look
 	-- the title beside the name, in place of the usual name tag
+	-- (Dec 1 redesign: a glossy gold badge over a big gold-tinted name, instead of a small pill beside plain text)
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "VipTitle"
 	tag.Adornee = head
-	tag.Size = UDim2.fromOffset(340, 34)
-	tag.StudsOffsetWorldSpace = Vector3.new(0, head.Size.Y / 2 + crown.Size.Y + 1.3, 0)
+	tag.Size = UDim2.fromOffset(360, 72)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, head.Size.Y / 2 + crown.Size.Y + 1.9, 0)
 	tag.MaxDistance = 110
 	tag.AlwaysOnTop = false -- on top, it didn't draw in play captures; off also keeps names from showing through walls
 	tag.Parent = look
-	local row = Instance.new("UIListLayout")
-	row.FillDirection = Enum.FillDirection.Horizontal
-	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	row.VerticalAlignment = Enum.VerticalAlignment.Center
-	row.Padding = UDim.new(0, 6)
-	row.SortOrder = Enum.SortOrder.LayoutOrder
-	row.Parent = tag
-	local pill = Instance.new("TextLabel")
-	pill.LayoutOrder = 1
-	pill.Size = UDim2.fromOffset(46, 24)
-	pill.BackgroundColor3 = Color3.new(1, 1, 1)
-	pill.Font = Enum.Font.FredokaOne
-	pill.Text = "VIP"
-	pill.TextSize = 18
-	pill.TextColor3 = Color3.fromRGB(70, 34, 0)
-	pill.Parent = tag
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 7)
-	corner.Parent = pill
-	local shine = Instance.new("UIGradient")
-	shine.Rotation = 90
-	shine.Color = ColorSequence.new(Color3.fromRGB(255, 236, 140), DEEP)
-	shine.Parent = pill
-	local edge = Instance.new("UIStroke")
-	edge.Color = Color3.fromRGB(90, 46, 0)
-	edge.Thickness = 1.5
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Parent = pill
-	local name = Instance.new("TextLabel")
-	name.LayoutOrder = 2
-	name.AutomaticSize = Enum.AutomaticSize.X
-	name.Size = UDim2.fromOffset(0, 28)
-	name.BackgroundTransparency = 1
-	name.Font = Enum.Font.GothamBold
-	name.Text = player.DisplayName
-	name.TextSize = 20
-	name.TextColor3 = Color3.fromRGB(255, 240, 190)
-	name.TextStrokeTransparency = 0.35
-	name.Parent = tag
+	local function make(class, props, parent)
+		local o = Instance.new(class)
+		for k, v in pairs(props) do
+			o[k] = v
+		end
+		o.Parent = parent
+		return o
+	end
+	-- the badge: a gold pill with a soft gloss on its top half and a dark gold rim
+	local badge = make("Frame", {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(104, 28), BackgroundColor3 = Color3.new(1, 1, 1)}, tag)
+	make("UICorner", {CornerRadius = UDim.new(1, 0)}, badge)
+	make("UIGradient", {Rotation = 90, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 170)), ColorSequenceKeypoint.new(0.5, GOLD), ColorSequenceKeypoint.new(1, DEEP)})}, badge)
+	make("UIStroke", {Color = Color3.fromRGB(110, 56, 0), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, badge)
+	local gloss = make("Frame", {Position = UDim2.new(0, 8, 0, 3), Size = UDim2.new(1, -16, 0.4, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.55, BorderSizePixel = 0}, badge)
+	make("UICorner", {CornerRadius = UDim.new(1, 0)}, gloss)
+	make("TextLabel", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.FredokaOne, Text = "\u{2726} VIP \u{2726}", TextSize = 19, TextColor3 = Color3.fromRGB(86, 40, 0), ZIndex = 2}, badge)
+	-- the name: big, gold-tinted, with a dark outline so it reads against sky and floor alike
+	local name = make("TextLabel", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1,
+		Font = Enum.Font.FredokaOne, Text = player.DisplayName, TextSize = 30, TextColor3 = Color3.new(1, 1, 1)}, tag)
+	make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 252, 225), Color3.fromRGB(255, 196, 60))}, name)
+	make("UIStroke", {Color = Color3.fromRGB(60, 30, 0), Thickness = 2.5}, name)
 	-- a slow gold shimmer round the body, and a soft ring of it at the feet
 	local aura = Instance.new("Attachment")
 	aura.Name = "VipAura"
@@ -167,11 +150,14 @@ function Vip.base(plot, C, Kit, player, on)
 		-- gold edging up the path
 		piece({Name = "VipPathEdge", Size = Vector3.new(0.7, 0.1, C.BASE_YARD), CFrame = at(sx * 7.1, 0.34, front - C.BASE_YARD / 2), Color = GOLD, Material = Enum.Material.Neon})
 	end
-	-- the crown over the entrance
+	-- the crown over the entrance: on top of the owner's name sign, never over it (it used to sit right on the name).
+	-- The sign's billboard is 110/28 studs tall, 3 studs above its part (Kit.billboard), so the crown starts just above that
 	local crown = ReplicatedStorage.VipCrown:Clone()
 	crown.Anchored = true
-	crown.Size = crown.Size * (11 / crown.Size.X)
-	crown.CFrame = at(0, archTop + 3.2 + crown.Size.Y / 2, front - 0.5)
+	crown.Size = crown.Size * (9 / crown.Size.X)
+	local signY = plot.SignPart and plot.CF:PointToObjectSpace(plot.SignPart.Position).Y or archTop + 4
+	local crownBottom = signY + 3 + (110 / 28) / 2 + 0.8
+	crown.CFrame = at(0, crownBottom + crown.Size.Y / 2, front - 0.5)
 	crown.Parent = decor
 end
 

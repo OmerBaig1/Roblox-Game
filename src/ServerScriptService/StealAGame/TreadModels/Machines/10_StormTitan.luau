@@ -89,7 +89,7 @@ return {Name = "Storm Titan", Build = function(k)
 	-- THE CONSOLE: a domed turbine and a voltage dial for the runner
 	k.box(0, 0.95, -5.9, 3.4, 1.6, 1.3, steel, M.Metal, {name = "Generator"})
 	local warnPlate = k.box(0, 0.95, -6.56, 2.9, 1.1, 0.03, warn, M.SmoothPlastic, {name = "WarnPlate"})
-	k.text(warnPlate, "Front", "\u{26A1} HIGH VOLTAGE \u{26A1}", BLACK, 46)
+	k.sign(warnPlate, "Front", k.Icon.Bolt, "HIGH VOLTAGE", BLACK, 46)
 	k.cyl(0, 1.85, -5.9, 0.2, 2.5, dark, M.Metal, "y", {name = "DomeRing"})
 	local turbine = {}
 	for i = 0, 5 do

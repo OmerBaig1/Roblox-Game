@@ -459,6 +459,22 @@ def hud_index(c):
     c.sparkle(62, 62, 36)
 
 
+def hud_gift(c):
+    # a wrapped present: pink box, a wider lid, a gold ribbon both ways and a two-loop bow on top
+    c.paint(c.box(256, 352, 340, 236, 18), *PINK, ink=10)
+    c.paint(c.box(256, 352, 64, 236, 4), *GOLD, ink=7, shade=.2)
+    c.paint(c.box(256, 210, 392, 82, 18), (255, 190, 225), (240, 90, 170), ink=10)
+    c.paint(c.box(256, 210, 74, 82, 4), *GOLD, ink=7, shade=.2)
+    # the bow: two loops with their holes, two tails, a knot
+    for s in (-1, 1):
+        c.paint(c.poly([(256 + s * 18, 166), (256 + s * 70, 150), (256 + s * 56, 128), (256 + s * 30, 170)], 6), *GOLD, ink=7, shade=.2)
+        loop = c.ell(256 + s * 78, 112, 74, 48, s * 22)
+        c.paint(c.cut(loop, c.ell(256 + s * 76, 112, 34, 18, s * 22)), *GOLD, ink=8, gloss=c.ell(256 + s * 92, 84, 16, 7, s * 22))
+    c.paint(c.circ(256, 136, 34), *GOLD, ink=8, gloss=c.ell(244, 122, 10, 6, -30))
+    c.sparkle(78, 96, 34)
+    c.sparkle(448, 300, 26)
+
+
 def hud_plus(c):
     # one shape: the union of the two bars is outlined once, so nothing overlaps
     s = 128
@@ -545,7 +561,7 @@ ALL = {
     "starter": item_starter, "money2": item_money2, "speed2": item_speed2, "steal2": item_steal2, "treadmill": item_treadmill, "spin": item_spin,
     "speedS": item_speedS, "speedM": item_speedM, "speedL": item_speedL, "speedXL": item_speedXL, "speedXXL": item_speedXXL,
     "cash5": item_cash5, "cashS": item_cashS, "cashL": item_cashL, "cashXL": item_cashXL, "cashXXL": item_cashXXL,
-    "hud_shop": hud_shop, "hud_index": hud_index, "hud_fuse": hud_fuse, "mystery": item_mystery,
+    "hud_shop": hud_shop, "hud_index": hud_index, "hud_fuse": hud_fuse, "hud_gift": hud_gift, "mystery": item_mystery,
     "hud_plus": (hud_plus, 128, 128),
     "tortoise_body": tortoise_body, "tortoise_head": (tortoise_head, 288, 288),
 }

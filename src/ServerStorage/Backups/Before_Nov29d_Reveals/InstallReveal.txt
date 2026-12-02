@@ -1,0 +1,1117 @@
+--[[
+	INSTALL REVEAL: a Legendary-or-better game that finished installing is revealed when you get home (the server decides,
+	StealAGame revealGame, and sends a list on the "Reveal" remote). Each one plays a short cinematic on THIS client only:
+	the camera leaves your base for a stage built far above the map, a copy of the case dressed with its real art is
+	revealed under its rarity's own direction, then the camera comes back. Your real game never moves; other players see
+	nothing. Skip ends the current reveal at once. Everything a reveal makes (parts, lights, sounds, effects, Lighting
+	changes, hidden HUD, camera) is undone when it ends.
+]]
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local GuiService = game:GetService("GuiService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+
+local CP = require(ReplicatedStorage:WaitForChild("CasePackaging"))
+local UI = require(ReplicatedStorage:WaitForChild("UIKit"))
+local remotes = ReplicatedStorage:WaitForChild("StealAGameRemotes")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local S = Vector3.new(0, 7000, 0) -- the stage's centre (top of the floor is S.Y - 0.5)
+local rgb = Color3.fromRGB
+local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local FIRE = "rbxasset://textures/particles/fire_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local TAU = 2 * math.pi
+-- only sounds the game already uses (UIKit's SFX list), layered and re-pitched per rarity
+local SND = {
+	celebrate = "rbxassetid://117728785646872", fanfare = "rbxassetid://85218505327576", sparkle = "rbxassetid://135257162986933",
+	hatch = "rbxassetid://119620526223720", rare = "rbxassetid://1840076509", legend = "rbxassetid://128460880879263",
+	whoosh = "rbxassetid://123796710194563", rise = "rbxassetid://127898241244912", tick = "rbxassetid://118050128378427",
+	crack = "rbxassetid://9113959343", coin = "rbxassetid://98466697920863",
+}
+
+local function clamp01(x) return math.clamp(x, 0, 1) end
+local function seg(t, a, b) return clamp01((t - a) / (b - a)) end
+local function smooth(x) x = clamp01(x) return x * x * (3 - 2 * x) end
+local function outCubic(x) x = clamp01(x) return 1 - (1 - x) ^ 3 end
+local function inCubic(x) x = clamp01(x) return x * x * x end
+local function num(...)
+	local a, k = {...}, {}
+	for i, v in ipairs(a) do
+		k[i] = NumberSequenceKeypoint.new((i - 1) / (#a - 1), v)
+	end
+	return NumberSequence.new(k)
+end
+local function cseq(a, b) return ColorSequence.new(a, b or a) end
+local RAINBOW = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, rgb(255, 70, 90)), ColorSequenceKeypoint.new(0.2, rgb(255, 190, 60)), ColorSequenceKeypoint.new(0.4, rgb(120, 255, 110)),
+	ColorSequenceKeypoint.new(0.6, rgb(70, 225, 255)), ColorSequenceKeypoint.new(0.8, rgb(130, 110, 255)), ColorSequenceKeypoint.new(1, rgb(255, 110, 230)),
+})
+
+------------------------------------------------------------------
+-- THE SCENE KIT: everything one reveal builds goes through here, so ending it removes all of it
+------------------------------------------------------------------
+local function newScene()
+	local sc = {Events = {}, Steps = {}, Sounds = {}, Skipped = false}
+	sc.Folder = Instance.new("Folder")
+	sc.Folder.Name = "InstallRevealStage"
+	function sc.part(props)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Material = Enum.Material.SmoothPlastic
+		for k, v in pairs(props) do
+			p[k] = v
+		end
+		p.Parent = sc.Folder
+		return p
+	end
+	function sc.ball(pos, d, color, props)
+		local p = sc.part({Shape = Enum.PartType.Ball, Size = Vector3.one * d, CFrame = CFrame.new(pos), Color = color, Material = Enum.Material.Neon})
+		for k, v in pairs(props or {}) do
+			p[k] = v
+		end
+		return p
+	end
+	-- a flat disc lying on the floor (cylinders run along X, so turn it up)
+	function sc.disk(cf, r, color, props)
+		local p = sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.06, r * 2, r * 2), CFrame = cf * CFrame.Angles(0, 0, math.pi / 2), Color = color, Material = Enum.Material.Neon})
+		for k, v in pairs(props or {}) do
+			p[k] = v
+		end
+		return p
+	end
+	function sc.att(parent, pos)
+		local a = Instance.new("Attachment")
+		a.Position = pos or Vector3.zero
+		a.Parent = parent
+		return a
+	end
+	function sc.emitter(parent, props)
+		local e = Instance.new("ParticleEmitter")
+		e.LightInfluence, e.LightEmission, e.Rate = 0, 0, 0
+		e.Texture = SPARK
+		for k, v in pairs(props) do
+			e[k] = v
+		end
+		e.Parent = parent
+		return e
+	end
+	function sc.light(parent, class, props)
+		local l = Instance.new(class)
+		l.Shadows = false
+		for k, v in pairs(props) do
+			l[k] = v
+		end
+		l.Parent = parent
+		return l
+	end
+	function sc.beam(a0, a1, props)
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = a0, a1
+		b.FaceCamera, b.LightEmission, b.LightInfluence, b.Segments = true, 0.6, 0, 6
+		for k, v in pairs(props) do
+			b[k] = v
+		end
+		b.Parent = a0.Parent
+		return b
+	end
+	function sc.trail(a0, a1, props)
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.FaceCamera, tr.LightEmission, tr.LightInfluence, tr.MinLength = true, 0.7, 0, 0.05
+		for k, v in pairs(props) do
+			tr[k] = v
+		end
+		tr.Parent = a0.Parent
+		return tr
+	end
+	-- a ring of glowing segments; setRadius/setCF move it, paint(i -> color) recolours it, fade(t) sets transparency
+	function sc.ring(cf, r, thick, color, n, transparency)
+		local ring = {Parts = {}, CF = cf, R = r}
+		for i = 1, n do
+			ring.Parts[i] = sc.part({Material = Enum.Material.Neon, Color = color, Transparency = transparency or 0})
+		end
+		function ring.place()
+			local arc = TAU * ring.R / n * 0.97
+			for i, p in ipairs(ring.Parts) do
+				p.Size = Vector3.new(thick, thick, math.max(arc, 0.05))
+				p.CFrame = ring.CF * CFrame.Angles(0, (i - 1) / n * TAU, 0) * CFrame.new(ring.R, 0, 0)
+			end
+		end
+		function ring.set(cfNew, rNew)
+			ring.CF, ring.R = cfNew or ring.CF, rNew or ring.R
+			ring.place()
+		end
+		function ring.fade(tr)
+			for _, p in ipairs(ring.Parts) do
+				p.Transparency = tr
+			end
+		end
+		function ring.paint(fn)
+			for i, p in ipairs(ring.Parts) do
+				p.Color = fn(i, n)
+			end
+		end
+		ring.place()
+		return ring
+	end
+	function sc.at(t, fn)
+		table.insert(sc.Events, {T = t, Fn = fn})
+	end
+	function sc.every(fn)
+		table.insert(sc.Steps, fn)
+	end
+	-- a glowing disc that sweeps out from the floor and fades
+	function sc.shock(t0, cf, color, r0, r1, dur)
+		local d = sc.disk(cf, r0, color, {Transparency = 1})
+		sc.every(function(t)
+			local k = seg(t, t0, t0 + dur)
+			if t < t0 or k >= 1 then
+				d.Transparency = 1
+				return
+			end
+			local r = r0 + (r1 - r0) * outCubic(k)
+			d.Size = Vector3.new(0.06, r * 2, r * 2)
+			d.Transparency = 0.5 + 0.5 * k
+		end)
+		return d
+	end
+	function sc.burst(pos, color, count, props)
+		local holder = sc.part({Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(pos)})
+		local e = sc.emitter(holder, {Color = cseq(color, WHITE), Size = num(0.6, 0.3, 0), Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(10, 20),
+			SpreadAngle = Vector2.new(180, 180), Drag = 3, Acceleration = Vector3.new(0, -4, 0)})
+		for k, v in pairs(props or {}) do
+			e[k] = v
+		end
+		e:Emit(count)
+		return e
+	end
+	function sc.sound(id, volume, speed, reverb)
+		local snd = Instance.new("Sound")
+		snd.SoundId, snd.Volume, snd.PlaybackSpeed = id, volume, speed or 1
+		snd.SoundGroup = UI.SoundGroup -- the player's interface volume applies
+		if reverb then
+			local rv = Instance.new("ReverbSoundEffect")
+			rv.DecayTime, rv.WetLevel, rv.DryLevel = reverb, -6, 0
+			rv.Parent = snd
+		end
+		snd.Parent = SoundService
+		snd:Play()
+		table.insert(sc.Sounds, snd)
+		return snd
+	end
+	return sc
+end
+
+------------------------------------------------------------------
+-- STAGE PIECES shared by the directions below
+------------------------------------------------------------------
+local function room(sc, wall, floor, floorMaterial)
+	local walls = {}
+	walls.Floor = sc.part({Size = Vector3.new(170, 2, 170), CFrame = CFrame.new(S + Vector3.new(0, -1.5, 0)), Color = floor, Material = floorMaterial or Enum.Material.SmoothPlastic, CastShadow = true})
+	walls[#walls + 1] = sc.part({Size = Vector3.new(170, 2, 170), CFrame = CFrame.new(S + Vector3.new(0, 72, 0)), Color = wall, CastShadow = true})
+	for _, d in ipairs({{84, 0}, {-84, 0}, {0, 84}, {0, -84}}) do
+		walls[#walls + 1] = sc.part({Size = d[1] == 0 and Vector3.new(170, 76, 2) or Vector3.new(2, 76, 170), CFrame = CFrame.new(S + Vector3.new(d[1], 35, d[2])), Color = wall, CastShadow = true})
+	end
+	return walls
+end
+-- the display plinth: a dark drum, a glowing rim and a lit top the case lands on
+local function pedestal(sc, body, glow)
+	local drum = sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, 9.4, 9.4), CFrame = CFrame.new(S) * CFrame.Angles(0, 0, math.pi / 2), Color = body, Material = Enum.Material.Metal})
+	local top = sc.disk(CFrame.new(S + Vector3.new(0, 0.53, 0)), 3.9, glow, {Transparency = 0.93})
+	local rim = sc.ring(CFrame.new(S + Vector3.new(0, 0.52, 0)), 4.7, 0.09, glow, 72, 0.4)
+	return {Drum = drum, Top = top, Rim = rim}
+end
+-- sparkle emitters hugging both sides of the case (its body hides anything inside it)
+local function aura(sc, case, size, props)
+	local list = {}
+	for _, sx in ipairs({-1, 1}) do
+		local e = sc.emitter(sc.att(case, Vector3.new(sx * (size.X / 2 + 0.3), 0, 0)), table.clone(props))
+		table.insert(list, e)
+	end
+	return function(rate)
+		for _, e in ipairs(list) do
+			e.Rate = rate
+		end
+	end
+end
+
+------------------------------------------------------------------
+-- THE DIRECTIONS: one per rarity, each its own place, camera, light, effects and sound.
+-- d(sc, info, H, size, api) -> {Duration, Climax, Update(t)}; H is where the case rests, facing the camera at -Z.
+------------------------------------------------------------------
+local DIRECT = {}
+
+-- LEGENDARY: a dark vault. A single gold spotlight snaps on and the case drifts down its beam, turning once to face you.
+DIRECT[5] = function(sc, info, H, size, api)
+	local gold, deep, warm = rgb(255, 196, 64), rgb(255, 128, 24), rgb(255, 228, 175)
+	room(sc, rgb(22, 16, 10), rgb(13, 10, 7))
+	api.look({Ambient = rgb(26, 20, 12), Tint = rgb(255, 238, 212), Contrast = 0.18, Saturation = 0.1, Bloom = 0.8})
+	local ped = pedestal(sc, rgb(48, 36, 20), gold)
+	for i = 0, 11 do
+		sc.part({Size = Vector3.new(0.16, 0.05, 30), CFrame = CFrame.new(S + Vector3.new(0, -0.47, 0)) * CFrame.Angles(0, i / 12 * TAU, 0) * CFrame.new(0, 0, -21), Color = gold, Material = Enum.Material.Neon, Transparency = 0.82})
+	end
+	local rig = sc.part({Size = Vector3.one, Transparency = 1, CFrame = CFrame.new(H.Position + Vector3.new(0, 34, 0))})
+	local spot = sc.light(rig, "SpotLight", {Face = Enum.NormalId.Bottom, Angle = 24, Range = 80, Brightness = 0, Color = warm})
+	local fill = sc.light(ped.Top, "PointLight", {Range = 18, Brightness = 0, Color = gold})
+	local beam = sc.beam(sc.att(rig), sc.att(ped.Top), {Color = cseq(warm, gold), Width0 = 1.2, Width1 = 5, LightEmission = 1, Transparency = num(1, 1)})
+	local embers = sc.emitter(ped.Top, {Color = cseq(gold, deep), Size = num(0.32, 0.18, 0), Lifetime = NumberRange.new(1.6, 2.6), Speed = NumberRange.new(2, 4.5),
+		SpreadAngle = Vector2.new(25, 25), EmissionDirection = Enum.NormalId.Top, Acceleration = Vector3.new(0, 0.8, 0)})
+	local glow = aura(sc, api.Case, size, {Color = cseq(rgb(255, 242, 200), gold), Size = num(0, 0.42, 0), Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(0.3, 0.9), SpreadAngle = Vector2.new(180, 180)})
+	ped.Rim.fade(1)
+	sc.at(0.45, function() sc.sound(SND.rise, 0.4, 0.62, 1.5) end)
+	sc.at(0.72, function() sc.sound(SND.tick, 0.7, 0.5, 1.2) end)
+	sc.at(3.2, function()
+		sc.sound(SND.legend, 0.55, 1, 1.5)
+		sc.burst(H.Position - Vector3.new(0, size.Y / 2, 0), gold, 60)
+	end)
+	sc.at(3.7, function() sc.sound(SND.fanfare, 0.45, 1) end)
+	sc.shock(3.2, CFrame.new(S + Vector3.new(0, 0.58, 0)), gold, 4.5, 26, 1.2)
+	return {Duration = 6.6, Climax = 3.7, Update = function(t)
+		local on = seg(t, 0.72, 0.85)
+		spot.Brightness = 8 * on
+		local shaft = on * (1 - seg(t, 3.4, 4.3))
+		beam.Transparency = num(1 - 0.2 * shaft, 1 - 0.34 * shaft, 1 - 0.14 * shaft)
+		fill.Brightness = 1.6 * seg(t, 3.2, 3.6)
+		embers.Rate = 26 * on
+		ped.Rim.fade(1 - 0.85 * seg(t, 3.15, 3.5))
+		glow(t > 3.2 and 9 or 0)
+		local d = outCubic(seg(t, 0.85, 3.2))
+		local y = (1 - d) * 13
+		api.setCase(H * CFrame.new(0, y + math.sin(t * 1.6) * 0.1 * seg(t, 3.4, 4.2), 0) * CFrame.Angles(0, (1 - d) * TAU, 0))
+		local c1, c2 = smooth(seg(t, 0, 3.4)), smooth(seg(t, 3.2, 6.6))
+		local pos = H.Position + Vector3.new(4 * (1 - c1) - 0.6 * c2, 0.4 + 1.6 * (1 - c1), -26 + 12 * c1 + 4.3 * c2)
+		api.cam(pos, H.Position + Vector3.new(0, y * 0.75, 0), 40)
+	end}
+end
+
+-- MYTHIC: a crimson forge. Six braziers roar alight one by one, then the case rises spiralling out of a ring of fire.
+DIRECT[6] = function(sc, info, H, size, api)
+	local red, hot, ember = rgb(255, 46, 70), rgb(255, 150, 60), rgb(255, 90, 40)
+	room(sc, rgb(26, 6, 9), rgb(14, 4, 6), Enum.Material.Slate)
+	api.look({Ambient = rgb(40, 8, 10), Tint = rgb(255, 222, 215), Contrast = 0.25, Saturation = 0.15, Bloom = 0.9, Fog = {Color = rgb(70, 10, 16), Start = 20, End = 90}})
+	local ped = pedestal(sc, rgb(40, 12, 14), red)
+	local braziers = {}
+	for i = 0, 5 do
+		local a = math.rad(-80 + i * 32)
+		local p = S + Vector3.new(math.sin(a) * 12, 0, math.cos(a) * 12)
+		sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(5, 1.6, 1.6), CFrame = CFrame.new(p + Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color = rgb(30, 10, 10), Material = Enum.Material.Basalt})
+		local bowl = sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 2.6, 2.6), CFrame = CFrame.new(p + Vector3.new(0, 4.7, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color = rgb(60, 20, 14), Material = Enum.Material.Metal})
+		local fire = sc.emitter(bowl, {Texture = FIRE, Color = cseq(hot, red), LightEmission = 0.4, Size = num(1.6, 2.3, 0.2), Transparency = num(0.1, 0.25, 1), Lifetime = NumberRange.new(0.5, 0.9),
+			Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(10, 10), EmissionDirection = Enum.NormalId.Right, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90)})
+		local light = sc.light(bowl, "PointLight", {Range = 16, Brightness = 0, Color = ember})
+		braziers[i + 1] = {Fire = fire, Light = light, At = 0.45 + i * 0.27, Pos = p + Vector3.new(0, 5, 0)}
+		sc.at(braziers[i + 1].At, function() sc.sound(SND.whoosh, 0.35, 0.55 + i * 0.04, 0.8) end)
+	end
+	-- the burning ring round the plinth
+	local flames = {}
+	for i = 0, 13 do
+		local a = i / 14 * TAU
+		local holder = sc.part({Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(S + Vector3.new(math.sin(a) * 5.6, 0, math.cos(a) * 5.6))})
+		flames[#flames + 1] = sc.emitter(holder, {Texture = FIRE, Color = cseq(hot, red), LightEmission = 0.35, Size = num(1.1, 1.6, 0), Transparency = num(0.15, 1), Lifetime = NumberRange.new(0.4, 0.8),
+			Speed = NumberRange.new(3, 6), SpreadAngle = Vector2.new(8, 8), EmissionDirection = Enum.NormalId.Top})
+	end
+	-- two flame comets spiral up with the case
+	local trails = {}
+	for i = 1, 2 do
+		local holder = sc.part({Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(H.Position)})
+		local a0, a1 = sc.att(holder, Vector3.new(0, 0.35, 0)), sc.att(holder, Vector3.new(0, -0.35, 0))
+		sc.trail(a0, a1, {Color = cseq(hot, red), Lifetime = 0.45, Transparency = num(0, 1), WidthScale = num(1, 0.1)})
+		trails[i] = holder
+	end
+	local underGlow = sc.light(ped.Top, "PointLight", {Range = 20, Brightness = 0, Color = red})
+	local glow = aura(sc, api.Case, size, {Color = cseq(hot, red), Size = num(0, 0.4, 0), Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(1, 2.5), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(30, 30), Acceleration = Vector3.new(0, 3, 0)})
+	sc.at(2.2, function() sc.sound(SND.rise, 0.4, 0.5, 2) end)
+	sc.at(3.8, function()
+		sc.sound(SND.rare, 0.55, 0.82, 1.8)
+		sc.sound(SND.crack, 0.4, 0.6)
+		sc.burst(H.Position, ember, 90, {Speed = NumberRange.new(14, 26)})
+	end)
+	sc.at(4.4, function() sc.sound(SND.fanfare, 0.42, 0.9) end)
+	sc.shock(3.8, CFrame.new(S + Vector3.new(0, 0.58, 0)), red, 5, 30, 1.3)
+	return {Duration = 7, Climax = 4.4, Update = function(t)
+		for _, b in ipairs(braziers) do
+			local k = seg(t, b.At, b.At + 0.25)
+			b.Fire.Rate = 26 * k
+			b.Light.Brightness = (1.8 + math.sin(t * 13 + b.At * 7) * 0.25) * k
+		end
+		local ring = seg(t, 2.0, 2.5)
+		for _, f in ipairs(flames) do
+			f.Rate = 10 * ring
+		end
+		underGlow.Brightness = 2 * ring + 2 * (1 - seg(t, 3.8, 4.8)) * seg(t, 3.7, 3.8)
+		ped.Rim.fade(1 - 0.85 * ring)
+		local d = outCubic(seg(t, 2.2, 3.8))
+		local y = -7 * (1 - d)
+		local yaw = (1 - d) * TAU * 1.5
+		api.setCase(H * CFrame.new(0, y + math.sin(t * 1.4) * 0.1 * seg(t, 4, 4.8), 0) * CFrame.Angles(0, yaw, 0))
+		for i, h in ipairs(trails) do
+			local a = t * 6 + i * math.pi
+			local k = seg(t, 2.2, 3.9)
+			h.CFrame = CFrame.new(H.Position + Vector3.new(math.cos(a) * 3.4, -2.5 + k * 7, math.sin(a) * 3.4))
+		end
+		glow(t > 3.8 and 12 or 0)
+		local a = -1.75 * (1 - smooth(seg(t, 0, 4.6)))
+		local r = 24 - 13.5 * smooth(seg(t, 0, 4.8)) - 0.8 * smooth(seg(t, 4.8, 7))
+		local h = 3.5 - 2.9 * smooth(seg(t, 0, 4.6))
+		local sway = Vector3.new(math.sin(t * 0.9) * 0.15, math.sin(t * 1.3) * 0.1, 0)
+		api.cam(H.Position + Vector3.new(math.sin(a) * r, h, -math.cos(a) * r) + sway, H.Position + Vector3.new(0, math.max(y, -1.5) * 0.4, 0), 42)
+	end}
+end
+
+-- GODLY: a sun temple in daylight. A great sun rises behind the plinth, rays turning, and the case descends with a halo.
+DIRECT[7] = function(sc, info, H, size, api)
+	local pale, sun, gold = rgb(255, 246, 214), rgb(255, 205, 80), rgb(255, 180, 40)
+	room(sc, rgb(120, 104, 80), rgb(150, 136, 112), Enum.Material.Marble)
+	api.look({Ambient = rgb(92, 82, 66), Tint = rgb(255, 244, 222), Contrast = 0.14, Saturation = 0, Bloom = 0.9})
+	local ped = pedestal(sc, rgb(238, 230, 210), gold)
+	for i = 0, 9 do
+		local a = i / 10 * TAU
+		local p = S + Vector3.new(math.sin(a) * 19, 0, math.cos(a) * 19)
+		sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(24, 2.4, 2.4), CFrame = CFrame.new(p + Vector3.new(0, 11.5, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color = rgb(240, 234, 220), Material = Enum.Material.Marble, CastShadow = true})
+		sc.part({Size = Vector3.new(3.2, 0.7, 3.2), CFrame = CFrame.new(p + Vector3.new(0, 23.6, 0)), Color = gold, Material = Enum.Material.Metal})
+	end
+	local sunPos = H.Position + Vector3.new(0, 4, 22)
+	local disc = sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 11, 11), CFrame = CFrame.new(sunPos) * CFrame.Angles(0, math.pi / 2, 0), Color = sun, Material = Enum.Material.Neon, Transparency = 1})
+	local halo = sc.part({Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 17, 17), CFrame = CFrame.new(sunPos + Vector3.new(0, 0, 0.3)) * CFrame.Angles(0, math.pi / 2, 0), Color = pale, Material = Enum.Material.Neon, Transparency = 1})
+	local core = sc.att(disc)
+	local rays = {}
+	for i = 1, 12 do
+		local tip = sc.att(disc)
+		rays[i] = {Tip = tip, Beam = sc.beam(core, tip, {Color = cseq(pale, gold), Width0 = 2.6, Width1 = 0.2, Transparency = num(1, 1), FaceCamera = true})}
+	end
+	local sunLight = sc.light(disc, "PointLight", {Range = 40, Brightness = 0, Color = sun})
+	local crown = sc.ring(CFrame.new(H.Position), 1.7, 0.16, gold, 26, 1)
+	local feathers = sc.emitter(sc.part({Size = Vector3.new(30, 1, 30), Transparency = 1, CFrame = CFrame.new(S + Vector3.new(0, 30, 0))}),
+		{Color = cseq(WHITE, pale), Size = num(0, 0.7, 0), Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(1, 2), EmissionDirection = Enum.NormalId.Bottom, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40)})
+	local glow = aura(sc, api.Case, size, {Color = cseq(WHITE, gold), Size = num(0, 0.5, 0), Lifetime = NumberRange.new(0.9, 1.5), Speed = NumberRange.new(0.2, 0.7), SpreadAngle = Vector2.new(180, 180)})
+	sc.at(0.2, function() sc.sound(SND.rise, 0.35, 0.75, 2.5) end)
+	sc.at(1.0, function() sc.sound(SND.sparkle, 0.4, 0.7, 2.5) end)
+	sc.at(3.4, function()
+		sc.sound(SND.legend, 0.55, 1.12, 2.5)
+		api.flash(WHITE, 0.55, 0.5)
+		sc.burst(H.Position + Vector3.new(0, size.Y / 2, 0), sun, 80, {Acceleration = Vector3.new(0, -2, 0)})
+	end)
+	sc.at(4.8, function() sc.sound(SND.fanfare, 0.45, 1.05, 1.5) end)
+	sc.shock(3.4, CFrame.new(S + Vector3.new(0, 0.58, 0)), sun, 5, 30, 1.4)
+	return {Duration = 7.4, Climax = 4.8, Update = function(t)
+		local rise = smooth(seg(t, 0, 1.4))
+		disc.Transparency = 1 - 0.9 * rise
+		halo.Transparency = 1 - 0.2 * rise
+		sunLight.Brightness = 2.5 * rise
+		for i, r in ipairs(rays) do
+			local a = (i - 1) / 12 * TAU + t * 0.25
+			local len = 16 + math.sin(t * 2 + i) * 2 + (i % 2) * 6
+			r.Tip.Position = Vector3.new(0, math.sin(a) * len, math.cos(a) * len)
+			r.Beam.Transparency = num(1 - 0.55 * rise, 1)
+		end
+		local d = outCubic(seg(t, 1.0, 3.4))
+		local y = (1 - d) * 16
+		api.setCase(H * CFrame.new(0, y + math.sin(t * 1.5) * 0.1 * seg(t, 3.6, 4.4), 0))
+		crown.set(CFrame.new(H.Position + Vector3.new(0, y + size.Y / 2 + 0.9, 0)) * CFrame.Angles(0, t * 0.8, 0))
+		crown.fade(1 - 0.9 * seg(t, 1.0, 1.6))
+		ped.Rim.fade(1 - 0.85 * seg(t, 3.3, 3.6))
+		feathers.Rate = t > 3.4 and 26 or 0
+		glow(t > 3.4 and 10 or 0)
+		local c = smooth(seg(t, 0.6, 5.0))
+		local pos = H.Position + Vector3.new(0, -1.6 + 2.2 * c, -14 + 4 * c) + Vector3.new(math.sin(t * 0.6) * 0.25 * c, 0, 0)
+		api.cam(pos, H.Position + Vector3.new(0, 6 * (1 - c) + y * 0.4 * (1 - c), 0), 44 - 4 * c)
+	end}
+end
+
+-- SECRET: a void with a glowing grid. Hard cuts between angles as cubes of data fly in and lock together into the case.
+DIRECT[8] = function(sc, info, H, size, api)
+	local cyan, blue, pink = rgb(0, 240, 215), rgb(0, 110, 255), rgb(255, 50, 200)
+	room(sc, rgb(4, 6, 10), rgb(2, 3, 6))
+	api.look({Ambient = rgb(6, 14, 20), Tint = rgb(210, 255, 250), Contrast = 0.32, Saturation = -0.1, Bloom = 0.9})
+	local ped = pedestal(sc, rgb(10, 14, 20), cyan)
+	local grid = {}
+	for i = -7, 7 do
+		grid[#grid + 1] = sc.part({Size = Vector3.new(0.08, 0.04, 70), CFrame = CFrame.new(S + Vector3.new(i * 5, -0.47, 0)), Color = cyan, Material = Enum.Material.Neon, Transparency = 0.7})
+		grid[#grid + 1] = sc.part({Size = Vector3.new(70, 0.04, 0.08), CFrame = CFrame.new(S + Vector3.new(0, -0.47, i * 5)), Color = cyan, Material = Enum.Material.Neon, Transparency = 0.7})
+	end
+	local rng = Random.new(#info.Name)
+	local cubes = {}
+	for i = 1, 36 do
+		local dir = rng:NextUnitVector()
+		local from = H.Position + Vector3.new(dir.X * 26, math.abs(dir.Y) * 14 + 1, dir.Z * 26)
+		local to = H.Position + Vector3.new(rng:NextNumber(-0.5, 0.5) * size.X, rng:NextNumber(-0.5, 0.5) * size.Y, rng:NextNumber(-0.5, 0.5) * size.Z)
+		cubes[i] = {Part = sc.part({Size = Vector3.one * rng:NextNumber(0.35, 0.6), Color = i % 5 == 0 and pink or cyan, Material = Enum.Material.Neon}), From = from, To = to,
+			Delay = rng:NextNumber(0, 0.7), Spin = rng:NextUnitVector() * 8}
+	end
+	local data = sc.emitter(sc.part({Size = Vector3.new(26, 0.2, 26), Transparency = 1, CFrame = CFrame.new(S)}), {Texture = "", Color = cseq(cyan, blue), Size = NumberSequence.new(0.18),
+		Transparency = num(0, 0.2, 1), Lifetime = NumberRange.new(1.2, 2.4), Speed = NumberRange.new(2, 4), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(4, 4)})
+	local orbit = sc.ring(CFrame.new(H.Position), 3.7, 0.08, cyan, 24, 1)
+	local glow = aura(sc, api.Case, size, {Texture = "", Color = cseq(cyan, pink), Size = NumberSequence.new(0.16), Transparency = num(0, 1), Lifetime = NumberRange.new(0.4, 0.9), Speed = NumberRange.new(1, 3), SpreadAngle = Vector2.new(180, 180)})
+	local rngJ = Random.new()
+	for i, cut in ipairs({0.0, 0.95, 1.75}) do
+		sc.at(cut + 0.02, function() sc.sound(SND.tick, 0.55, 1.6 + i * 0.15) end)
+	end
+	for i = 1, 8 do
+		sc.at(0.3 + i * 0.25, function() sc.sound(SND.tick, 0.25, 2.2 + rngJ:NextNumber(-0.3, 0.3)) end)
+	end
+	sc.at(2.6, function()
+		sc.sound(SND.crack, 0.5, 1.4)
+		sc.sound(SND.rare, 0.5, 1.25, 1)
+		sc.burst(H.Position, cyan, 60, {Texture = "", Size = NumberSequence.new(0.25)})
+	end)
+	sc.at(4.2, function() sc.sound(SND.fanfare, 0.42, 1.2) end)
+	sc.shock(2.6, CFrame.new(S + Vector3.new(0, 0.58, 0)), cyan, 4.5, 24, 1)
+	api.scanlines(0, 3.2)
+	return {Duration = 6.8, Climax = 4.2, Update = function(t)
+		for i, g in ipairs(grid) do
+			g.Transparency = 0.55 + 0.35 * (0.5 + 0.5 * math.sin(t * 3 - i * 0.4))
+		end
+		for _, c in ipairs(cubes) do
+			local k = inCubic(seg(t, 0.25 + c.Delay, 2.55))
+			c.Part.CFrame = CFrame.new(c.From:Lerp(c.To, k)) * CFrame.Angles(c.Spin.X * t * (1 - k), c.Spin.Y * t * (1 - k), c.Spin.Z * t * (1 - k))
+			c.Part.Transparency = t >= 2.6 and 1 or 0
+		end
+		data.Rate = 18
+		-- assembled, then a moment of glitching before it holds still
+		if t < 2.6 then
+			api.setCase(nil)
+		elseif t < 3.05 then
+			local flick = math.floor(t * 24) % 3 ~= 0
+			api.setCase(flick and H * CFrame.new(rngJ:NextNumber(-0.25, 0.25), rngJ:NextNumber(-0.1, 0.1), 0) * CFrame.Angles(0, 0, rngJ:NextNumber(-0.04, 0.04)) or nil)
+		else
+			api.setCase(H * CFrame.new(0, math.sin(t * 1.7) * 0.08, 0))
+		end
+		api.glitch(t >= 2.6 and t < 3.05)
+		orbit.set(CFrame.new(H.Position + Vector3.new(0, 0, 1.8)) * CFrame.Angles(math.pi / 2, t * 1.4, 0))
+		orbit.fade(t > 2.6 and 0.2 or 1)
+		ped.Rim.fade(t > 2.6 and 0.15 or 0.7)
+		glow(t > 2.6 and 14 or 0)
+		-- three hard cuts, then one smooth move onto the case
+		local look = H.Position
+		if t < 0.95 then
+			api.cam(H.Position + Vector3.new(13 - t * 1.5, 7, -9), look, 50)
+		elseif t < 1.75 then
+			api.cam(H.Position + Vector3.new(-10 + (t - 0.95) * 1.2, 0.3, -12), look + Vector3.new(0, 1.5, 0), 46)
+		elseif t < 2.6 then
+			api.cam(H.Position + Vector3.new(0.01, 15 - (t - 1.75) * 2, -5), look, 48)
+		else
+			local c = smooth(seg(t, 2.6, 4.4))
+			api.cam(H.Position + Vector3.new(0, 1.4 - 0.8 * c, -16 + 6.2 * c), look, 42 - 2 * c)
+		end
+	end}
+end
+
+-- CELESTIAL: deep space. Worlds orbit an empty plinth, a star is born over it and goes supernova; the case is inside.
+DIRECT[9] = function(sc, info, H, size, api)
+	local pink, blue, gold = rgb(255, 80, 215), rgb(90, 110, 255), rgb(255, 214, 120)
+	room(sc, rgb(3, 3, 10), rgb(4, 4, 12))
+	api.look({Ambient = rgb(14, 12, 30), Tint = rgb(235, 230, 255), Contrast = 0.2, Saturation = 0.25, Bloom = 1.0})
+	local ped = pedestal(sc, rgb(16, 14, 30), pink)
+	local rng = Random.new(42)
+	for _ = 1, 170 do
+		local side = rng:NextInteger(1, 5)
+		local u, v = rng:NextNumber(-80, 80), rng:NextNumber(2, 70)
+		local pos = side == 1 and Vector3.new(u, v, 82.5) or side == 2 and Vector3.new(-82.5, v, u) or side == 3 and Vector3.new(82.5, v, u) or side == 4 and Vector3.new(u, 70.5, rng:NextNumber(-80, 80)) or Vector3.new(u, v, -82.5)
+		sc.ball(S + pos, rng:NextNumber(0.15, 0.5), rng:NextNumber() < 0.2 and gold or WHITE)
+	end
+	local nebula = {}
+	for i, c in ipairs({pink, blue, rgb(150, 80, 255)}) do
+		nebula[i] = sc.emitter(sc.part({Size = Vector3.new(20, 10, 4), Transparency = 1, CFrame = CFrame.new(S + Vector3.new((i - 2) * 16, 14 + i * 2, 40))}),
+			{Texture = SMOKE, Color = cseq(c), LightEmission = 0.3, Size = num(10, 18), Transparency = num(0.75, 0.6, 1), Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(0.3, 1), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-10, 10), SpreadAngle = Vector2.new(180, 180)})
+	end
+	local planets = {}
+	for i, p in ipairs({{R = 9, S = 1.4, Sp = 0.6, Tilt = 0.25, C = rgb(255, 150, 90)}, {R = 12.5, S = 0.9, Sp = -0.45, Tilt = -0.35, C = rgb(110, 200, 255)}, {R = 16, S = 2, Sp = 0.3, Tilt = 0.1, C = rgb(200, 120, 255)}}) do
+		p.Part = sc.ball(H.Position, p.S, p.C, {Material = Enum.Material.SmoothPlastic})
+		p.Phase = i * 2
+		planets[i] = p
+	end
+	local star = sc.ball(H.Position, 0.3, WHITE)
+	local starLight = sc.light(star, "PointLight", {Range = 30, Brightness = 0, Color = rgb(255, 230, 250)})
+	local rings = {sc.ring(CFrame.new(H.Position), 3.6, 0.08, pink, 48, 1), sc.ring(CFrame.new(H.Position), 4.3, 0.08, blue, 48, 1)}
+	local shockA = sc.shock(3.0, CFrame.new(H.Position) * CFrame.Angles(0.5, 0, 0.3), pink, 2, 26, 1.4)
+	local shockB = sc.shock(3.08, CFrame.new(H.Position) * CFrame.Angles(-0.4, 0, -0.5), blue, 2, 22, 1.4)
+	local glow = aura(sc, api.Case, size, {Color = cseq(WHITE, pink), Size = num(0, 0.5, 0), Lifetime = NumberRange.new(1, 1.6), Speed = NumberRange.new(0.2, 0.6), SpreadAngle = Vector2.new(180, 180)})
+	sc.at(0.3, function() sc.sound(SND.rise, 0.35, 0.5, 3) end)
+	sc.at(1.3, function() sc.sound(SND.sparkle, 0.45, 0.6, 3) end)
+	sc.at(2.3, function() sc.sound(SND.sparkle, 0.4, 0.9, 3) end)
+	sc.at(3.0, function()
+		sc.sound(SND.legend, 0.6, 0.9, 3)
+		sc.sound(SND.celebrate, 0.35, 0.8, 2)
+		api.flash(rgb(255, 235, 255), 0.7, 0.6)
+		sc.burst(H.Position, pink, 90, {Acceleration = Vector3.zero, Drag = 1.5})
+		sc.burst(H.Position, blue, 60, {Acceleration = Vector3.zero, Drag = 1.5})
+	end)
+	sc.at(5.2, function() sc.sound(SND.fanfare, 0.42, 0.95, 2) end)
+	return {Duration = 7.8, Climax = 5.2, Update = function(t)
+		for _, n in ipairs(nebula) do
+			n.Rate = 3
+		end
+		for _, p in ipairs(planets) do
+			local a = p.Phase + t * p.Sp
+			p.Part.CFrame = CFrame.new(H.Position) * CFrame.Angles(p.Tilt, 0, 0) * CFrame.new(math.cos(a) * p.R, 0, math.sin(a) * p.R)
+		end
+		-- the star: born, swelling and pulsing, then it bursts outward and is gone
+		local grow = smooth(seg(t, 0.8, 2.95))
+		local d = 0.3 + 3.2 * grow + math.sin(t * 9) * 0.12 * grow
+		if t >= 3.0 then
+			local k = outCubic(seg(t, 3.0, 3.45))
+			d = 3.5 + 16 * k
+			star.Transparency = k
+		end
+		star.Size = Vector3.one * d
+		starLight.Brightness = 3 * grow * (1 - seg(t, 3.0, 4.0)) + 1.2 * seg(t, 3.2, 4)
+		api.setCase(t >= 3.02 and H * CFrame.new(0, math.sin(t * 1.2) * 0.12, 0) * CFrame.Angles(0, (1 - outCubic(seg(t, 3.02, 4.4))) * -0.6, 0) or nil)
+		for i, r in ipairs(rings) do
+			r.set(CFrame.new(H.Position + Vector3.new(0, 0, 2 + i * 0.4)) * CFrame.Angles(math.pi / 2 + (i == 1 and 0.18 or -0.18), t * (i == 1 and 0.7 or -0.55), 0))
+			r.fade(t > 3.0 and 0.15 or 1)
+		end
+		ped.Rim.fade(t > 3.0 and 0.15 or 0.75)
+		glow(t > 3.1 and 10 or 0)
+		local a = -2.3 * (1 - smooth(seg(t, 0, 5.4))) + math.sin(t * 0.25) * 0.05
+		local r = 19 - 9 * smooth(seg(t, 0, 5.4))
+		api.cam(H.Position + Vector3.new(math.sin(a) * r, 4.2 - 3.6 * smooth(seg(t, 0, 5.4)), -math.cos(a) * r), H.Position + Vector3.new(0, 0.3, 0), 44 - 4 * smooth(seg(t, 0, 5.4)))
+	end}
+end
+
+-- INFINITY: it opens on the artwork itself, filling the screen, and pulls back into a prism world. Time stops, the case
+-- turns full circle, and the light breaks into every colour.
+DIRECT[10] = function(sc, info, H, size, api)
+	local walls = room(sc, rgb(245, 245, 255), rgb(240, 240, 250))
+	api.look({Ambient = rgb(200, 200, 215), Tint = WHITE, Contrast = 0.15, Saturation = 0.2, Bloom = 1.1})
+	local ped = pedestal(sc, rgb(30, 28, 44), WHITE)
+	local rings = {}
+	for i, r in ipairs({4.4, 5.4, 6.4}) do
+		rings[i] = {Ring = sc.ring(CFrame.new(H.Position), r - 0.4, 0.09, WHITE, 60, 1), Axis = i, Speed = ({0.9, -0.7, 0.5})[i], Angle = 0, Tilt = ({0.28, -0.3, 0})[i]}
+	end
+	local heads = {}
+	for i = 1, 2 do
+		local holder = sc.part({Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(H.Position)})
+		local a0, a1 = sc.att(holder, Vector3.new(0, 0.3, 0)), sc.att(holder, Vector3.new(0, -0.3, 0))
+		sc.trail(a0, a1, {Color = RAINBOW, Lifetime = 1.3, Transparency = num(0, 1), WidthScale = num(1, 0.2), Enabled = false})
+		heads[i] = holder
+	end
+	local light = sc.light(ped.Top, "PointLight", {Range = 24, Brightness = 0, Color = WHITE})
+	local prism = sc.emitter(sc.part({Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(H.Position)}), {Color = RAINBOW, Size = num(0, 0.7, 0), Lifetime = NumberRange.new(0.8, 1.6), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180), Drag = 1})
+	local glow = aura(sc, api.Case, size, {Color = RAINBOW, Size = num(0, 0.45, 0), Lifetime = NumberRange.new(0.8, 1.3), Speed = NumberRange.new(0.3, 1), SpreadAngle = Vector2.new(180, 180)})
+	for i = 0, 5 do
+		sc.shock(4.9 + i * 0.07, CFrame.new(S + Vector3.new(0, 0.58 + i * 0.01, 0)), Color3.fromHSV(i / 6, 0.8, 1), 4.5, 30 - i * 2, 1.3)
+	end
+	api.flash(WHITE, 1, 0.9) -- opens out of white
+	sc.at(0.2, function() sc.sound(SND.sparkle, 0.4, 0.8, 3) end)
+	sc.at(1.4, function() sc.sound(SND.rise, 0.4, 0.6, 3) end)
+	sc.at(3.6, function() sc.sound(SND.tick, 0.6, 0.4, 3) end) -- time stops
+	sc.at(4.0, function() sc.sound(SND.whoosh, 0.5, 0.75, 1.5) end)
+	sc.at(4.9, function()
+		sc.sound(SND.legend, 0.6, 1.2, 3)
+		sc.sound(SND.celebrate, 0.4, 1.15, 2)
+		api.flash(WHITE, 0.6, 0.5)
+		sc.burst(H.Position, WHITE, 120, {Color = RAINBOW, Acceleration = Vector3.zero, Drag = 1.2})
+	end)
+	sc.at(5.9, function() sc.sound(SND.fanfare, 0.45, 1.15, 2) end)
+	local last = 0
+	return {Duration = 8.4, Climax = 5.9, Update = function(t)
+		local dt = t - last
+		last = t
+		-- the white world drains away to night while the camera pulls back
+		local dark = smooth(seg(t, 0.8, 2.8))
+		for _, w in ipairs(walls) do
+			w.Color = rgb(245, 245, 255):Lerp(rgb(8, 6, 18), dark)
+		end
+		walls.Floor.Color = rgb(240, 240, 250):Lerp(rgb(6, 5, 14), dark)
+		api.look({Ambient = rgb(200, 200, 215):Lerp(rgb(20, 16, 34), dark)})
+		local frozen = t >= 3.6 and t < 4.0
+		local hue = (t * 0.18) % 1
+		for i, r in ipairs(rings) do
+			local speed = frozen and 0 or r.Speed * (1 + 1.5 * seg(t, 4.9, 5.4))
+			r.Angle += speed * dt
+			local cf = CFrame.new(H.Position + Vector3.new(0, 0.3, 2.6)) * CFrame.Angles(math.pi / 2 + r.Tilt, math.sin(t * 0.7 + i) * 0.2, 0) * CFrame.Angles(0, r.Angle, 0)
+			r.Ring.set(cf)
+			r.Ring.fade(1 - 0.85 * seg(t, 1.6, 2.4))
+			r.Ring.paint(function(k, n) return Color3.fromHSV((hue + k / n + i * 0.1) % 1, 0.75, 1) end)
+		end
+		for i, h in ipairs(heads) do
+			local u = (frozen and 3.6 or t) * 1.6 + i * math.pi
+			local den = 1 + math.sin(u) ^ 2
+			h.CFrame = CFrame.new(H.Position + Vector3.new(6 * math.cos(u) / den, 0.4 + 6 * math.sin(u) * math.cos(u) / den, -0.3))
+			h:FindFirstChildOfClass("Trail").Enabled = t > 1.4
+		end
+		api.grey(frozen)
+		light.Color = Color3.fromHSV(hue, 0.6, 1)
+		light.Brightness = 2 * seg(t, 1.4, 2.4)
+		prism.Rate = t > 4.9 and 30 or 0
+		glow(t > 4.9 and 12 or 0)
+		ped.Rim.paint(function(k, n) return Color3.fromHSV((hue + k / n) % 1, 0.7, 1) end)
+		-- the full turn after time stops, landing exactly on the front again
+		local spin = outCubic(seg(t, 4.0, 4.9))
+		api.setCase(H * CFrame.new(0, math.sin(t * 1.4) * 0.1 * seg(t, 5, 6), 0) * CFrame.Angles(0, spin * TAU, 0))
+		-- from the artwork filling the screen, back to the whole case
+		local pull = smooth(seg(t, 0.5, 3.4))
+		local dist = 3.3 + 7.6 * pull
+		local fov = 32 + 8 * pull
+		api.cam(H.Position + Vector3.new(math.sin(t * 0.4) * 0.3 * pull, 0.15 + 0.5 * pull, -dist), H.Position + Vector3.new(0, 0.1, 0), fov)
+	end}
+end
+
+------------------------------------------------------------------
+-- THE SCREEN: letterbox, title card, skip button, fades
+------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "InstallRevealGui"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 60
+gui.Enabled = false
+gui.Parent = player:WaitForChild("PlayerGui")
+local function frame(props, children)
+	local f = Instance.new("Frame")
+	f.BorderSizePixel = 0
+	for k, v in pairs(props) do
+		f[k] = v
+	end
+	for _, c in ipairs(children or {}) do
+		c.Parent = f
+	end
+	return f
+end
+local barTop = frame({AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromScale(1, 0.11), BackgroundColor3 = BLACK, ZIndex = 5, Parent = gui})
+local barLow = frame({AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromScale(1, 0.11), BackgroundColor3 = BLACK, ZIndex = 5, Parent = gui})
+local flashFrame = frame({Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 1, ZIndex = 8, Parent = gui})
+local fade = frame({Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, BackgroundTransparency = 1, ZIndex = 20, Parent = gui})
+local lines = frame({Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, ClipsDescendants = true, Visible = false, Parent = gui})
+for i = 0, 59 do
+	frame({Position = UDim2.fromScale(0, i / 60), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = rgb(0, 255, 220), BackgroundTransparency = 0.9, ZIndex = 7, Parent = lines})
+end
+-- the title card sits just above the lower bar
+local card = frame({AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.885), Size = UDim2.fromScale(0.8, 0.21), BackgroundTransparency = 1, ZIndex = 10, Parent = gui})
+local shade = frame({AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromScale(1.25, 1.35), BackgroundColor3 = BLACK, ZIndex = 10, Parent = card})
+local shadeGrad = Instance.new("UIGradient")
+shadeGrad.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.45), NumberSequenceKeypoint.new(0.7, 0.45), NumberSequenceKeypoint.new(1, 1)})
+shadeGrad.Parent = shade
+local function text(props)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency, t.TextScaled, t.TextColor3, t.ZIndex = 1, true, WHITE, 11
+	t.Font = Enum.Font.GothamBlack
+	for k, v in pairs(props) do
+		t[k] = v
+	end
+	t.Parent = card
+	return t
+end
+local kicker = text({AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 0.11), Font = Enum.Font.GothamBold, Text = "N E W   G A M E   I N S T A L L E D", TextColor3 = rgb(225, 225, 235)})
+local rarityWord = text({AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromScale(1, 0.4), Text = ""})
+local rarityStroke = Instance.new("UIStroke")
+rarityStroke.Thickness, rarityStroke.Parent = 3, rarityWord
+local rarityGrad = Instance.new("UIGradient")
+rarityGrad.Rotation, rarityGrad.Parent = 90, rarityWord
+local rarityScale = Instance.new("UIScale")
+rarityScale.Parent = rarityWord
+local rule = frame({AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = WHITE, ZIndex = 11, Parent = card})
+local gameName = text({AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.65), Size = UDim2.fromScale(1, 0.2), Font = Enum.Font.GothamBold, Text = ""})
+local nameStroke = Instance.new("UIStroke")
+nameStroke.Thickness, nameStroke.Color, nameStroke.Parent = 2, BLACK, gameName
+local earn = text({AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.87), Size = UDim2.fromScale(1, 0.12), Font = Enum.Font.GothamBold, Text = "", TextColor3 = rgb(120, 255, 150)})
+-- skip: a dark glass pill on the top bar, top right, clear of Roblox's own buttons
+local skip = Instance.new("TextButton")
+skip.Name = "Skip"
+skip.AnchorPoint = Vector2.new(1, 0)
+skip.Size = UDim2.fromOffset(148, 46)
+skip.BackgroundColor3 = rgb(20, 20, 28)
+skip.BackgroundTransparency = 0.2
+skip.AutoButtonColor = false
+skip.Text = ""
+skip.ZIndex = 30
+skip.Parent = gui
+Instance.new("UICorner", skip).CornerRadius = UDim.new(1, 0)
+local skipStroke = Instance.new("UIStroke")
+skipStroke.Color, skipStroke.Thickness, skipStroke.Transparency, skipStroke.ApplyStrokeMode, skipStroke.Parent = WHITE, 1.5, 0.45, Enum.ApplyStrokeMode.Border, skip
+local skipText = Instance.new("TextLabel")
+skipText.BackgroundTransparency, skipText.Size, skipText.Position = 1, UDim2.new(1, -28, 0.5, 0), UDim2.fromOffset(18, 11)
+skipText.Font, skipText.TextScaled, skipText.TextColor3, skipText.ZIndex = Enum.Font.GothamBold, true, WHITE, 31
+skipText.TextXAlignment = Enum.TextXAlignment.Left
+skipText.Text = "SKIP  \u{25B6}\u{25B6}"
+skipText.Parent = skip
+local counter = Instance.new("TextLabel")
+counter.AnchorPoint, counter.BackgroundTransparency, counter.Size = Vector2.new(1, 0.5), 1, UDim2.fromOffset(90, 22)
+counter.Font, counter.TextScaled, counter.TextColor3, counter.ZIndex = Enum.Font.GothamBold, true, rgb(200, 200, 215), 31
+counter.TextXAlignment = Enum.TextXAlignment.Right
+counter.Parent = gui
+local skipScale = Instance.new("UIScale")
+skipScale.Parent = skip
+skip.MouseEnter:Connect(function()
+	TweenService:Create(skipScale, TweenInfo.new(0.15), {Scale = 1.05}):Play()
+	TweenService:Create(skipStroke, TweenInfo.new(0.15), {Transparency = 0.1}):Play()
+end)
+skip.MouseLeave:Connect(function()
+	TweenService:Create(skipScale, TweenInfo.new(0.15), {Scale = 1}):Play()
+	TweenService:Create(skipStroke, TweenInfo.new(0.15), {Transparency = 0.45}):Play()
+end)
+local function placeSkip()
+	local inset = GuiService:GetGuiInset().Y
+	skip.Position = UDim2.new(1, -22, 0, math.max(inset, 8) + 10)
+	counter.Position = UDim2.new(1, -184, 0, math.max(inset, 8) + 33)
+end
+
+local function tween(obj, time, props, style, dir)
+	local tw = TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+	tw:Play()
+	return tw
+end
+
+------------------------------------------------------------------
+-- ENTERING AND LEAVING: what the player's own view was, kept and put back exactly
+------------------------------------------------------------------
+local saved
+local LIGHT_PROPS = {"Ambient", "OutdoorAmbient", "Brightness", "ClockTime", "ExposureCompensation", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "FogColor", "FogStart", "FogEnd", "GlobalShadows"}
+local CORE = {Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health}
+local post -- our own effects for the stage
+local function enter()
+	saved = {Camera = {Type = camera.CameraType, Subject = camera.CameraSubject, FOV = camera.FieldOfView, CF = camera.CFrame}, Light = {}, Effects = {}, Guis = {}, Core = {}}
+	for _, p in ipairs(LIGHT_PROPS) do
+		saved.Light[p] = Lighting[p]
+	end
+	for _, e in ipairs(Lighting:GetChildren()) do
+		if e:IsA("PostEffect") and e.Enabled then
+			saved.Effects[e] = true
+			e.Enabled = false
+		elseif e:IsA("Atmosphere") then
+			saved.Atmosphere = {Obj = e, Density = e.Density, Haze = e.Haze, Glare = e.Glare}
+			e.Density, e.Haze, e.Glare = 0, 0, 0
+		end
+	end
+	for _, g in ipairs(player.PlayerGui:GetChildren()) do
+		if g:IsA("ScreenGui") and g ~= gui and g.Enabled then
+			saved.Guis[g] = true
+			g.Enabled = false
+		end
+	end
+	for _, c in ipairs(CORE) do
+		local ok, on = pcall(StarterGui.GetCoreGuiEnabled, StarterGui, c)
+		if ok and on then
+			saved.Core[c] = true
+			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, c, false)
+		end
+	end
+	-- you stay where you are: the root is held still (on this client, which owns it) and movement keys go nowhere
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root and not root.Anchored then
+		root.Anchored = true
+		saved.Root = root
+	end
+	ContextActionService:BindActionAtPriority("InstallRevealFreeze", function()
+		return Enum.ContextActionResult.Sink
+	end, false, 3000, Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D, Enum.KeyCode.Up, Enum.KeyCode.Down, Enum.KeyCode.Left, Enum.KeyCode.Right,
+		Enum.KeyCode.Space, Enum.KeyCode.ButtonA, Enum.KeyCode.Thumbstick1, Enum.PlayerActions.CharacterForward, Enum.PlayerActions.CharacterBackward,
+		Enum.PlayerActions.CharacterLeft, Enum.PlayerActions.CharacterRight, Enum.PlayerActions.CharacterJump)
+	SoundService:SetAttribute("Cinematic", true) -- the music steps back (BackgroundMusic)
+	post = {
+		CC = Instance.new("ColorCorrectionEffect"), Bloom = Instance.new("BloomEffect"), DOF = Instance.new("DepthOfFieldEffect"),
+	}
+	post.Bloom.Intensity, post.Bloom.Size, post.Bloom.Threshold = 0.5, 24, 0.95
+	post.DOF.FarIntensity, post.DOF.NearIntensity, post.DOF.InFocusRadius = 0.35, 0, 6
+	for name, e in pairs(post) do
+		e.Name = "InstallReveal" .. name
+		e.Parent = Lighting
+	end
+	gui.Enabled = true
+	placeSkip()
+end
+local function leave()
+	if not saved then
+		return
+	end
+	for _, e in pairs(post or {}) do
+		e:Destroy()
+	end
+	post = nil
+	for p, v in pairs(saved.Light) do
+		Lighting[p] = v
+	end
+	for e in pairs(saved.Effects) do
+		if e.Parent then
+			e.Enabled = true
+		end
+	end
+	if saved.Atmosphere then
+		local a = saved.Atmosphere
+		a.Obj.Parent = Lighting
+		a.Obj.Density, a.Obj.Haze, a.Obj.Glare = a.Density, a.Haze, a.Glare
+	end
+	for g in pairs(saved.Guis) do
+		if g.Parent then
+			g.Enabled = true
+		end
+	end
+	for c in pairs(saved.Core) do
+		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, c, true)
+	end
+	ContextActionService:UnbindAction("InstallRevealFreeze")
+	if saved.Root and saved.Root.Parent then
+		saved.Root.Anchored = false
+	end
+	SoundService:SetAttribute("Cinematic", nil)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	camera.FieldOfView = saved.Camera.FOV
+	camera.CFrame = saved.Camera.CF
+	camera.CameraSubject = hum or saved.Camera.Subject
+	camera.CameraType = saved.Camera.Type == Enum.CameraType.Scriptable and Enum.CameraType.Custom or saved.Camera.Type
+	gui.Enabled = false
+	saved = nil
+end
+
+------------------------------------------------------------------
+-- PLAYING ONE REVEAL
+------------------------------------------------------------------
+local current -- the scene playing, so Skip reaches it
+local function playOne(info, index, total)
+	local sc = newScene()
+	current = sc
+	local r = math.clamp(info.R or 5, 5, 10)
+	local color = Color3.fromHex(info.Color or "ffffff")
+	-- the display copy: the same case and art as the real one, built here and only here
+	local size = CP.size(info.Name)
+	local case = sc.part({Name = "RevealCase", Size = size, Color = CP.plastic(info.Name), Reflectance = 0.06, CFrame = CFrame.new(S + Vector3.new(0, -300, 0))})
+	CP.dress(case, {Name = info.Name, Rarity = info.Rarity, Color = color}, false)
+	for _, g in ipairs(case:GetChildren()) do
+		if g:IsA("SurfaceGui") then
+			g.PixelsPerStud *= 3 -- crisp up close
+			g.LightInfluence = 0.12
+		end
+	end
+	local H = CFrame.new(S + Vector3.new(0, 0.55 + size.Y / 2 + 0.25, 0))
+	local hidden = CFrame.new(S + Vector3.new(0, -300, 0))
+	local api = {Case = case}
+	function api.setCase(cf)
+		case.CFrame = cf or hidden
+	end
+	function api.cam(pos, look, fov)
+		local f = api.Frame or 0
+		if f > 0 then
+			local back = (pos - look).Unit
+			pos += back * 2.6 * f
+			look -= Vector3.new(0, 0.8 * f, 0)
+			pos -= Vector3.new(0, 0.3 * f, 0)
+		end
+		-- held every frame: other scripts put the camera back to Custom, and lights render around Camera.Focus
+		camera.CameraType = Enum.CameraType.Scriptable
+		camera.CFrame = CFrame.lookAt(pos, look)
+		camera.Focus = CFrame.new(look)
+		camera.FieldOfView = fov or 40
+		post.DOF.FocusDistance = (pos - look).Magnitude
+	end
+	local fog
+	function api.look(o)
+		if o.Ambient then
+			Lighting.Ambient, Lighting.OutdoorAmbient = o.Ambient, o.Ambient
+		end
+		if o.Tint then post.CC.TintColor = o.Tint end
+		if o.Contrast then post.CC.Contrast = o.Contrast end
+		if o.Saturation then post.CC.Saturation = o.Saturation end
+		if o.Bloom then post.Bloom.Intensity = o.Bloom * 0.6 end
+		if o.Fog then
+			fog = o.Fog
+		end
+		Lighting.Brightness = o.Brightness or Lighting.Brightness
+	end
+	local baseSat
+	function api.grey(on)
+		baseSat = baseSat or post.CC.Saturation
+		post.CC.Saturation = on and -1 or baseSat
+	end
+	function api.glitch(on)
+		post.CC.TintColor = on and (math.floor(os.clock() * 30) % 2 == 0 and rgb(255, 160, 230) or rgb(150, 255, 245)) or (sc.Tint or post.CC.TintColor)
+	end
+	function api.flash(c, peak, dur)
+		flashFrame.BackgroundColor3 = c
+		flashFrame.BackgroundTransparency = 1 - peak
+		tween(flashFrame, dur, {BackgroundTransparency = 1})
+	end
+	function api.scanlines(a, b)
+		sc.every(function(t)
+			lines.Visible = t >= a and t < b
+			lines.Position = UDim2.fromOffset(0, (t * 40) % 12)
+		end)
+	end
+	-- the stage's own light: night outside, our lights inside
+	Lighting.ClockTime, Lighting.Brightness, Lighting.GlobalShadows = 0, 0, true
+	Lighting.ExposureCompensation, Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = 0, 0.2, 0.4
+	Lighting.FogEnd, Lighting.FogStart = 100000, 0
+	local dir = DIRECT[r](sc, info, H, size, api)
+	sc.Tint = post.CC.TintColor
+	local atmosphere = saved.Atmosphere and saved.Atmosphere.Obj
+	if fog then
+		-- an Atmosphere would override the fog: it steps out for this reveal only
+		if atmosphere then
+			atmosphere.Parent = nil
+		end
+		Lighting.FogColor, Lighting.FogStart, Lighting.FogEnd = fog.Color, fog.Start, fog.End
+	end
+	sc.Folder.Parent = workspace
+	camera.CameraType = Enum.CameraType.Scriptable
+	-- the title card waits off stage
+	card.Visible = false
+	counter.Text = total > 1 and (index .. " of " .. total) or ""
+	-- run it
+	local t0 = os.clock()
+	local function clock()
+		local hold = RunService:IsStudio() and script:GetAttribute("DevHoldAt")
+		return hold or (os.clock() - t0)
+	end
+	RunService:BindToRenderStep("InstallReveal", Enum.RenderPriority.Camera.Value + 1, function()
+		local t = clock()
+		api.Frame = smooth(seg(t, dir.Climax - 0.5, dir.Climax + 0.6))
+		for _, e in ipairs(sc.Events) do
+			if not e.Done and t >= e.T then
+				e.Done = true
+				e.Fn()
+			end
+		end
+		dir.Update(t)
+		for _, f in ipairs(sc.Steps) do
+			f(t)
+		end
+	end)
+	tween(fade, 0.45, {BackgroundTransparency = 1})
+	-- the title arrives at the climax
+	local titleShown = false
+	while not sc.Skipped do
+		local t = clock()
+		if t >= dir.Duration then
+			break
+		end
+		if not player.Character or not player.Character.Parent then
+			sc.Skipped = true
+			break
+		end
+		if not titleShown and t >= dir.Climax then
+			titleShown = true
+			card.Visible = true
+			shade.BackgroundTransparency = 1
+			tween(shade, 0.5, {BackgroundTransparency = 0})
+			kicker.TextTransparency, rarityWord.TextTransparency, gameName.TextTransparency, earn.TextTransparency = 1, 1, 1, 1
+			rarityStroke.Transparency, nameStroke.Transparency = 1, 1
+			rarityWord.Text = string.upper(info.Rarity or "")
+			rarityGrad.Color = r == 10 and RAINBOW or ColorSequence.new(color:Lerp(WHITE, 0.55), color)
+			rarityStroke.Color = color:Lerp(BLACK, 0.6)
+			gameName.Text = info.Name
+			earn.Text = info.Income and ("+$" .. UI.fmt(info.Income) .. "/s") or ""
+			rule.Size = UDim2.new(0, 0, 0, 2)
+			rule.BackgroundColor3 = color:Lerp(WHITE, 0.3)
+			rarityScale.Scale = 1.5
+			tween(rarityScale, 0.55, {Scale = 1}, Enum.EasingStyle.Back)
+			tween(rarityWord, 0.35, {TextTransparency = 0})
+			tween(rarityStroke, 0.35, {Transparency = 0})
+			tween(kicker, 0.5, {TextTransparency = 0.15})
+			tween(rule, 0.6, {Size = UDim2.new(0.34, 0, 0, 2)}, Enum.EasingStyle.Quint)
+			task.delay(0.25, function()
+				if card.Visible then
+					tween(gameName, 0.45, {TextTransparency = 0})
+					tween(nameStroke, 0.45, {Transparency = 0.2})
+					tween(earn, 0.6, {TextTransparency = 0})
+				end
+			end)
+		end
+		if titleShown and r == 10 then
+			rarityGrad.Offset = Vector2.new(0, math.sin(os.clock() * 2) * 0.3)
+			rarityGrad.Rotation = (os.clock() * 40) % 360
+		elseif titleShown and r == 8 and t < dir.Climax + 0.45 then
+			-- the word decodes out of noise
+			local word, out = string.upper(info.Rarity or ""), {}
+			for i = 1, #word do
+				out[i] = math.random() < (t - dir.Climax) / 0.45 and word:sub(i, i) or string.char(math.random(65, 90))
+			end
+			rarityWord.Text = table.concat(out)
+		end
+		task.wait()
+	end
+	-- out to black, then tear it all down
+	local out = tween(fade, sc.Skipped and 0.22 or 0.45, {BackgroundTransparency = 0})
+	out.Completed:Wait()
+	RunService:UnbindFromRenderStep("InstallReveal")
+	for _, snd in ipairs(sc.Sounds) do
+		snd:Stop()
+		snd:Destroy()
+	end
+	sc.Folder:Destroy()
+	if atmosphere and saved and saved.Atmosphere then
+		atmosphere.Parent = Lighting
+	end
+	card.Visible, lines.Visible = false, false
+	flashFrame.BackgroundTransparency = 1
+	current = nil
+end
+
+skip.Activated:Connect(function()
+	if current then
+		current.Skipped = true
+	end
+end)
+UserInputService.InputBegan:Connect(function(input)
+	if current and input.KeyCode == Enum.KeyCode.ButtonB then
+		current.Skipped = true
+	end
+end)
+
+------------------------------------------------------------------
+-- THE QUEUE: one at a time, never the same game twice
+------------------------------------------------------------------
+local queue, playing, played = {}, false, {}
+local function runQueue()
+	playing = true
+	-- into black from the base, then each reveal in turn, then back to the base
+	gui.Enabled = true
+	fade.BackgroundTransparency = 1
+	barTop.Position, barLow.Position = UDim2.fromScale(0, 0), UDim2.fromScale(0, 1)
+	tween(fade, 0.4, {BackgroundTransparency = 0}).Completed:Wait()
+	enter()
+	tween(barTop, 0.5, {Position = UDim2.fromScale(0, 0.11)}, Enum.EasingStyle.Quint)
+	tween(barLow, 0.5, {Position = UDim2.fromScale(0, 0.89)}, Enum.EasingStyle.Quint)
+	local index, total = 0, #queue
+	while #queue > 0 do
+		local info = table.remove(queue, 1)
+		index += 1
+		total = math.max(total, index + #queue)
+		local ok, err = pcall(playOne, info, index, total)
+		if not ok then
+			warn("[InstallReveal] " .. tostring(err))
+			RunService:UnbindFromRenderStep("InstallReveal")
+			current = nil
+			for _, c in ipairs(workspace:GetChildren()) do
+				if c.Name == "InstallRevealStage" then
+					c:Destroy()
+				end
+			end
+		end
+	end
+	leave()
+	gui.Enabled = true -- only the fade, to come back out of black
+	skip.Visible, counter.Visible, barTop.Visible, barLow.Visible = false, false, false, false
+	tween(fade, 0.5, {BackgroundTransparency = 1}).Completed:Wait()
+	skip.Visible, counter.Visible, barTop.Visible, barLow.Visible = true, true, true, true
+	gui.Enabled = false
+	playing = false
+end
+local function enqueue(list)
+	for _, info in ipairs(list) do
+		if type(info) == "table" and info.Id and not played[info.Id] then
+			played[info.Id] = true
+			table.insert(queue, info)
+		end
+	end
+	if #queue > 0 and not playing then
+		task.spawn(runQueue)
+	end
+end
+remotes:WaitForChild("Reveal").OnClientEvent:Connect(enqueue)
+
+-- Studio only: lets a test play any reveal without a real install
+if RunService:IsStudio() then
+	local dev = Instance.new("BindableEvent")
+	dev.Name = "DevInstallReveal"
+	dev.Event:Connect(enqueue)
+	dev.Parent = script
+end

@@ -60,6 +60,10 @@ local function showToast()
 	local accent = o.Accent or K.C.Green
 	local W, H = 392, 74
 	local top = math.max(6, (GuiService:GetGuiInset().Y - H * screenScale()) / 2)
+	if UI.phone() then
+		-- a phone: the music and ? buttons sit in the middle of the top bar, so it drops in just below the bar instead
+		top = math.max(GuiService:GetGuiInset().Y, 66 * UI.hudScale()) + 6 -- the top buttons are 58 units tall at y 8
+	end
 	-- starts above the screen and drops in (a plain Frame: a CanvasGroup would render the text soft and dim)
 	local card = new("Frame", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -10), Size = UDim2.fromOffset(W, H), BackgroundColor3 = WHITE, ZIndex = 5, Parent = layer()},
 		{K.corner(20), new("UIGradient", {Rotation = 90, Color = ColorSequence.new(K.C.Surface:Lerp(accent, 0.18), K.C.PanelLow)}),
@@ -86,7 +90,8 @@ local function showToast()
 	elseif o.Image then
 		new("ImageLabel", {Size = UDim2.fromScale(0.8, 0.8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Image = o.Image, ScaleType = Enum.ScaleType.Fit, ZIndex = 8, Parent = face})
 	else
-		new("TextLabel", {Size = UDim2.fromScale(0.72, 0.72), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Text = o.Icon or "\u{2B50}", TextScaled = true, ZIndex = 8, Parent = face})
+		-- never an emoji: the drawing for this icon key, else the gift
+		new("ImageLabel", {Size = UDim2.fromScale(0.8, 0.8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Image = GameArt.forIcon(o.Icon) or GameArt.Gift, ScaleType = Enum.ScaleType.Fit, ZIndex = 8, Parent = face})
 	end
 
 	-- without a gain pill the words get its room
@@ -109,6 +114,7 @@ local function showToast()
 
 	-- in: drop down from above the screen with a small scale-up; the gain pops a beat later
 	local s = screenScale()
+	UI.floorText(card) -- phones: its small lines were 6-7 px
 	tween(card, 0.45, {Position = UDim2.new(0.5, 0, 0, top + H * s)})
 	tween(scale, 0.5, {Scale = s}, Enum.EasingStyle.Back)
 	UI.sfx(o.Sfx or "coin")
@@ -380,7 +386,7 @@ local function showReward()
 	-- the picture: the reward's own drawing (an emoji only for something that has none)
 	local art = GameArt.forReward(o)
 	local icon = art and new("ImageLabel", {AnchorPoint = Vector2.new(0.5, 0.5), Position = MID, Size = UDim2.fromOffset(190, 190), BackgroundTransparency = 1, Image = art, ScaleType = Enum.ScaleType.Fit, ZIndex = 52, Parent = holder})
-		or UI.label({AnchorPoint = Vector2.new(0.5, 0.5), Position = MID, Size = UDim2.fromOffset(150, 150), Text = o.Icon or "\u{1F381}", Outline = false, ZIndex = 52, Parent = holder})
+		or UI.label({AnchorPoint = Vector2.new(0.5, 0.5), Position = MID, Size = UDim2.fromOffset(150, 150), Text = "", Outline = false, ZIndex = 52, Parent = holder})
 	local iconScale = new("UIScale", {Parent = icon})
 	local ph, phScale
 	if o.Poster then
